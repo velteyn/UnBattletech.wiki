@@ -1,117 +1,67 @@
-# BattleTech: The Crescent Hawk's Inception - Reverse Engineering Analysis
+# Technical Analysis: BattleTech Crescent Hawk's Inception (Verified)
 
-## 1. Executive Summary
-This document details the reverse engineering findings for *BattleTech: The Crescent Hawk's Inception* (1988). The analysis focuses on the game's core loop, player movement system, collision detection, and data structures.
+This document contains **verified** reverse-engineering findings. All information here has been confirmed via memory dumps, disassembly analysis, or hex patterns.
 
-**Key Findings:**
-- **Code Architecture**: 16-bit Real Mode x86. The game uses a split-segment architecture (Code in `1000`, Data in `2000`/`3000`).
-- **Player Coordinates**: Stored as split-byte values (High Byte = Map Chunk, Low Byte = Local Tile).
-- **Movement**: Logic handles local tile updates and map chunk switching (scrolling) seamlessly.
-- **Collision**: Tile-based collision detection using a global threshold value.
-- **Strings**: Packed null-terminated string lists without explicit index tables in the immediate vicinity.
+## 1. Global Memory Map
+| Segment | Linear Start | Usage | Verified Content |
+|---|---|---|---|
+| **1000** | `0x10000` | **Code** | Main Game Loop, Story Dispatcher, Movement Logic |
+| **3000** | `0x30000` | **Data** | Strings, Unit Data, Story State, File Lists |
+| **2A02** | `0x2A020` | **Map Data** | Fog of War Array (at Offset `C724`) |
+| **384B** | `0x384B0` | **Script/Heap** | Global Flags / Script State (e.g., `4FC0`) |
 
----
+## 2. Story Logic
 
-## 2. Memory Map & Global Variables
+### Story Dispatcher
+- **Location**: `1000:0D10` (Linear `0x10D10`)
+- **Signature**: `3D 02 00 74 42` (CMP AX, 2; JZ ...)
+- **Function**: Switches on the **Story Event ID** (passed in `AX`).
+- **Verified Handlers**:
+  - **ID 1 (Flee Mode)**: Jumps to `10D2C`. Sets Sub-State `C79C` to `0xFF`.
+  - **ID 2 (Citadel Destroyed)**: Jumps to `10D54`. Increments Chapter `C79B`.
 
-### Segment Map
-| Segment | Type | Description |
-| :--- | :--- | :--- |
-| **`1000`** | Code | Main game logic, movement functions, collision checks. |
-| **`2000`** | Data | Global state variables (Player X/Y, Flags). |
-| **`3000`** | Data | Strings, UI text, Script data. |
-| **`ES`** | Varies | Frequently switched to access Map Data, Video Memory, or Data Segments. |
+### Story Trigger Mechanism ("Plot Twist")
+The transition from Training (State 0) to Flee Mode (State 1) is controlled by a specific flag.
+1.  **Story Index Getter**: `0170:19F3` (Linear `0x30F3`) calls `19EF:0BC0`.
+2.  **Flag Check**: `19EF:0BC0` reads `384B:4FC0`.
+    - It extracts **Bit 2** (via two `SHR` instructions).
+3.  **Result**: If Bit 2 is set, `0170:19F3` returns `1`.
+4.  **Outcome**: Story Dispatcher sees ID 1 and activates Flee Mode.
+5.  **Conclusion**: The "Trigger" is the script (likely `TRAINING.BLD`) setting Bit 2 of `384B:4FC0` upon completion.
 
-### Global Variables
-| Address | Name | Type | Description |
-| :--- | :--- | :--- | :--- |
-| **`2000:820b`** | `g_PlayerPosX` | `uint16` | **Player X Coordinate**.<br>• **High Byte**: Map Chunk X (Screen Index).<br>• **Low Byte**: Tile Offset X (0-127). |
-| **`2000:820d`** | `g_PlayerPosY` | `uint16` | **Player Y Coordinate**.<br>• **High Byte**: Map Chunk Y (Screen Index).<br>• **Low Byte**: Tile Offset Y (0-127). |
-| **`1000:0150`** | `g_CollisionThreshold` | `uint16` | Tile ID threshold. Tiles > this value are solid/blocking. |
+### Story State Variables
+Located in Segment `3000` (Data).
+- **`3000:C79B`**: **Main Chapter Index**
+  - `0`: Training / Pre-Attack.
+  - `1`: Flee Mode (Attack Started).
+  - `2`: Citadel Destroyed (Open World).
+- **`3000:C79C`**: **Sub-State Flag**
+  - Used during Flee Mode (Set to `0xFF`).
 
----
+### Story Strings
+Verified locations in Segment `3000`:
+- **Katrina**: `3000:A740`
+- **Kurita Attack**: `3000:BA8C` ("He's a Kurita double agent!")
+- **Citadel Destroyed**: `3000:B81D` ("You look around and see the citadel has been destroyed!")
 
-## 3. Movement System
+## 3. Unit & Movement Logic
 
-The game uses a **split-coordinate system** to handle large maps. The world is divided into "Chunks" (screens), and the player's position is local to the current chunk until they cross a border.
+### Unit Data Structure
+- **Base Address**: `3000:C748`
+- **Content**: **Mech Parts / Component Status**
+  - Strings found here: "Foot Casting", "Foot Actuator", "Shoulder Joint".
+  - This area stores the health/status of specific mech components.
 
-### Coordinate Logic
-When the player moves, the game updates the **Low Byte** of the coordinate.
-- **Move Right**: Increment Low Byte. If `> 127`, Increment High Byte (Next Chunk) & Reset Low Byte.
-- **Move Left**: Decrement Low Byte. If `< 0`, Decrement High Byte (Prev Chunk) & Set Low Byte to 127.
+### Movement Blocking ("Collision")
+- **Function**: `1000:3DDC` (Linear `0x13DDC`)
+- **Logic**:
+  - Reads `3000:C748` (Unit Parts).
+  - Executes `TEST AL, 08` (Checks **Bit 3**).
+  - **Verified Meaning**: This is a **Mechanical Failure Check**, not a map wall check. If a specific component (Leg/Actuator) has Bit 3 set (Destroyed/Broken), movement is blocked.
 
-### Code Analysis: `Player_MoveRight_UpdateMap` (`1000:b6b5`)
-This function handles moving the player East.
-
-```asm
-1000:b6b5: PUSH BP
-1000:b6b6: MOV BP, SP
-...
-1000:b6c0: MOV AX, [0xa44b]        ; Read g_PlayerPosX (DS:A44B -> 2000:820B)
-1000:b6c3: INC AL                  ; Increment Local Tile X (Low Byte)
-1000:b6c5: JS 0x1000:b6cd          ; Check Sign (Overflow > 127 interpreted as neg)
-1000:b6c7: MOV [0xa44b], AX        ; Update Pos if still in chunk
-1000:b6ca: JMP 0x1000:b771         ; Done
-1000:b6cd: CMP AH, 0xf             ; Check Map Limit (Max Chunk X = 15)
-1000:b6d0: JZ 0x1000:b6ca          ; If at edge, don't move
-1000:b6d2: INC AH                  ; Increment Map Chunk X (High Byte)
-1000:b6d4: XOR AL, AL              ; Reset Local Tile X to 0
-1000:b6d6: MOV [0xa44b], AX        ; Update Global Pos
-1000:b6d9: PUSH ES                 ; Begin Map Scroll Logic...
-...
-```
-
----
-
-## 4. Collision Detection
-
-Collision is checked **before** the movement update function is called. The game calculates the target tile address and compares its ID against a "solid" threshold.
-
-### Logic Flow
-1. **Input**: Player presses Direction Key.
-2. **Calculate Target**: `Map_CalculateTileAddress` (`1000:bce8`) computes the memory address of the target tile.
-3. **Check Tile**: `Entity_MoveAndCheckCollision` (`1000:160e`) reads the tile value.
-4. **Compare**: `CMP TileValue, [CollisionThreshold]`.
-5. **Result**: If TileValue > Threshold, movement is blocked (Logic branches to stop animation).
-
-### Code Analysis: `Entity_MoveAndCheckCollision` (`1000:160e`)
-```asm
-1000:16a6: MOV AL, byte ptr ES:[BX + 0x7ad]  ; Read Tile ID from Map Memory
-...
-1000:16b4: CMP word ptr ES:[0x150], AX       ; Compare vs Collision Threshold
-1000:16b9: JLE 0x1000:16be                   ; If Threshold <= Tile, BLOCK (JLE logic varies)
-1000:16bb: JMP 0x1000:176c                   ; Handle Collision (Stop)
-```
-
----
-
-## 5. String Data Analysis
-
-The string data located at **`3000:cb30`** consists of a sequential list of **null-terminated strings**.
-
-**Structure:**
-- Strings are packed one after another.
-- Terminator: `00` (Null Byte).
-- Some strings include `0D` (Carriage Return) before the null.
-
-**Dump (`3000:cb30`):**
-```text
-Offset  Bytes                   ASCII
-3cb30   63 6b 20 68... 00       "ck here!\0"
-3cb39   44 65 66 48 65 73 0d 00 "DefHes\r\0"  (Defiance Hespherus)
-3cb41   4e 61 73 44 69 76 0d 00 "NasDiv\r\0"  (Nashan Diversified)
-3cb49   42 61 6b 50 68 61 72... "BakPhar\r\0" (Baker Pharmaceuticals)
-```
-
----
-
-## 6. Function Table
-
-| Address (Seg:Off) | Renamed Name | Purpose |
-| :--- | :--- | :--- |
-| `1000:b6b5` | `Player_MoveRight_UpdateMap` | Updates Player X (East), handles map scrolling. |
-| `1000:b5d3` | `Player_MoveLeft_UpdateMap` | Updates Player X (West), handles map scrolling. |
-| `1000:bce8` | `Map_CalculateTileAddress` | Converts Player X/Y to a memory offset for tile lookup. |
-| `1000:160e` | `Entity_MoveAndCheckCollision`| Generic entity update loop with collision checks. |
-| `1000:05c5` | `Math_ManhattanDistance` | Calculates distance between two points (likely for AI). |
-| `1000:398c` | `Input_Dispatch_Table` | Main input/game state switch (JMP Table at `1000:2049`). |
+## 4. File Systems
+- **Building List**: `3000:CC30`
+  - Contains filenames: `TRAINING.BLD`, `CITADEL.BLD`, `KURITA.BLD`, etc.
+- **File Open Wrapper**: `1000:D2C0` (Linear `0x1D2C0`)
+  - Called via `FAR CALL 19EF:33D0` (at `0000:4A1A`).
+  - Takes Filename Pointer in `DS:DX` (passed via stack).
