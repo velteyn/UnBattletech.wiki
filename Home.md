@@ -1,47 +1,4 @@
-# Here are all notes from the game as discovered by TRAE AI with MCP connection to ghidra using GHidra assist MCP plugin
-
-### How the Game Handles Movement & Collision
-1. Coordinate System :
-   The player's global coordinates are stored in memory at:
-   
-   - X-Coordinate : ES:[0xa44b] (Segment 0x5582 )
-   - Y-Coordinate : ES:[0xa44d] (Segment 0x5584 )
-2. Movement Logic ( EntityUpdate_Collision at 1000:160e ) :
-   When you press an arrow key, the game calculates a "target" position based on the direction.
-   
-   - It uses a lookup table (e.g., 0x328a , 0x32aa ) to determine the delta (change) for X and Y.
-   - It iteratively updates the potential next position:
-     ```
-     1000:16cf: MOV AX, word ptr 
-     [SI + 0x328a] ; Load Delta X
-     1000:16d3: ADD word ptr [BP + 
-     -0x4], AX    ; Apply to Next X
-     ```
-3. Collision Logic ("House Border" Check) :
-   Before moving the player to the new coordinates, the game checks the Tile Attribute at that location.
-   
-   - It calculates a map index BX based on the target coordinates.
-   - It reads the tile value from the map data:
-     ```
-     1000:16a6: MOV AL, byte ptr ES:
-     [BX + 0x7ad] ; Read Tile Value
-     ```
-   - It compares this value against a Collision Threshold :
-     ```
-     1000:16b4: CMP word ptr ES:
-     [0x150], AX    ; Compare Tile 
-     vs Limit
-     1000:16b9: JLE 
-     0x1000:16be                 ; 
-     If Safe, Continue
-     1000:16bb: JMP 
-     0x1000:176c                 ; 
-     If Blocked, Stop!
-     ```
-   - If the tile value is too high (representing a wall, house, or obstacle), the jump is taken, and the movement update is skipped. This is why the player "stops" when hitting a border.
-4. Distance Calculation ( CalculateDistance at 1000:05c5 ) :
-   The game also constantly calculates the distance between entities using a custom Manhattan-like distance function to trigger events or interactions.
-You can verify this by observing 1000:160e in Ghidra. The CMP instruction at 1000:16b4 is the "gatekeeper" that prevents you from walking through walls.
+ # Technical Analysis: BattleTech Crescent Hawk's Inception
 
 ## 1. Memory Map & Segments
 - **Segment 1000**: Main Code Segment. Contains the game loop, movement logic, and event handling.
@@ -64,6 +21,48 @@ You can verify this by observing 1000:160e in Ghidra. The CMP instruction at 100
   - `2a02:32c6`: Tile Attribute Table (30 bytes per tile).
 
 ## 2. Story Logic & Triggers
+
+### Story Dispatcher (1000:0D10 / Linear 0x10D10)
+The function at `1000:0D10` acts as the central dispatcher for story events. It switches on `AX` (Story Index).
+
+#### Dispatcher Logic (Dump Verification)
+- **Entry**: `10D10: 3d 02 00 74 42 ...` (CMP AX, 2; JZ 10D54)
+- **Index 2 & 5 (State Advance)**:
+  - **Jump Target**: `10D54` (Linear `0x10D54`).
+  - **Instruction**: `26 80 bf 9b c7 02` (CMP ES:[BX+C79B], 2).
+  - **Logic**: If `State < 2`, it executes `INC byte ptr ES:[BX+C79B]`.
+  - **Transitions**:
+    - **0 -> 1**: Triggers "Flee" Mode (Plot Twist).
+    - **1 -> 2**: Triggers "Citadel Destroyed" Mode (Open World).
+
+- **Index 1 & 6 (Event Done)**:
+  - **Jump Target**: `10D2C` (Linear `0x10D2C`).
+  - **Logic**: Checks `ES:[BX+C79C]`. If 0, sets to 0xFF.
+
+- **Index 3 (Reset)**:
+  - **Jump Target**: `10D7D` (Linear `0x10D7D`).
+
+- **Index 4 (Location Entry)**:
+  - **Jump Target**: `10DA3` (Linear `0x10DA3`).
+  - **Logic**: Calls Location Handler (likely `1104F`).
+
+### Map Structure & Collision
+- **Collision Function**: `1000:3D6C` (Linear `0x13D6C`).
+- **Critical Check**:
+  - Address `0x13DDC`: `a8 08` (TEST AL, 0x08).
+  - Address `0x13DDE`: `75 19` (JNZ ...).
+  - **Meaning**: If **Bit 3** (0x08) of the Tile Attribute is set, the tile is impassable (Water, Walls).
+  - **Patch Opportunity**: NOP out the jump at `0x13DDE` to walk through walls/water.
+
+### Story Images & Strings
+- **Image/Message Display**: Function `1656:03F5`.
+- **State 1 (Flee)**: Uses ID `292D` (Graphics/Message data at `3000:292D`).
+- **State 2 (Citadel Destroyed)**: Uses ID `2964` (Graphics/Message data at `3000:2964`).
+- **"You look around..." String**: Located at `3000:B81D` (Linear `0x3B81D`). This text is likely displayed in conjunction with the State 2 image.
+
+### Building List (.BLD Files)
+Located at `3000:CC30` (Linear `0x3CC30`). Contains 26 entries including `TRAINING.BLD`, `CITY.BLD`, `STINER.BLD` (Steiner?), `KURITA.BLD`. These likely contain the script logic that returns the Story Index to the Dispatcher.
+
 ### Story Strings
 Strings are stored in Segment 3000 as null-terminated text. The exact pointer table appears to be dynamic or calculated, but the strings are persistent.
 - **Katrina**: `3000:a740` ("You want to radio Katrina...").
