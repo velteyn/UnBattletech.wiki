@@ -2,11 +2,10 @@
 
 ## 1. World Map Data Location
 - **Hypothesis**: Map data (125x125 tiles) should be in Segment `2A02`.
-- **Status**: The dump at `0x2A020` (Linear) was all zeros.
+- **Status**: Fog of War is at `2A02:C724`. The tile data itself might be loaded dynamically into `384B` (Heap) or exist in `2A02` (but dump was zero).
 - **Investigation Needed**: 
-  - Find the code that writes to `2A02`.
-  - Is the map loaded dynamically from disk (`MAP.DAT`?) or decompressed into memory?
-  - Check `1000:0BBB` (Fog of War update) to see where it reads the *actual* tile ID to determine visibility blocking.
+  - Trace `19EF:0BC0` deeper to see if other bits of `384B:4FC0` relate to map tiles.
+  - Locate where `TRAINING.BLD` or `MAP.DAT` is loaded into memory.
 
 ## 2. Tile Attributes & Terrain Collision
 - **Hypothesis**: `3000:32C6` contains tile properties (Movement cost, blocking).
@@ -24,13 +23,7 @@
   - Analyze the file header/format.
   - Determine how `TRAINING.BLD` signals "Training Complete" to the engine (likely setting a flag that `19EF:0BC0` reads).
 
-## 4. Event Source (`19EF:0BC0`)
-- **Hypothesis**: `0170:19F3` calls `19EF:0BC0` to get the Story Index.
-- **Status**: We saw the call in disassembly.
-- **Investigation Needed**:
-  - What does `19EF:0BC0` do? Does it check a global variable? Does it run a script?
-  - This is the key to finding the *exact* condition for the Plot Twist.
-
-## 5. Story Images
-- **Hypothesis**: `1656:03F5` draws story images.
-- **Status**: Inferred from previous analysis, but needs verified dump/trace.
+## 4. "Palace" Dialogue
+- **Hypothesis**: The "Palace" mentioned by the user is the "Citadel".
+- **Status**: Found "Citadel" strings. Did not find "Palace" string in memory.
+- **Theory**: The specific text might be in `CITADEL.BLD` or compressed.
