@@ -77,3 +77,60 @@ The function at `1000:0D10` is the central story event handler. It switches on `
 - Confirm exact bitmask for "Water" vs "Wall" collision.
 - Trace the "Citadel Destroyed" state transition (likely sets a global flag in Segment 2000).
 - Analyze `TRAINING.BLD` loading to find the exact end-of-training trigger.
+
+---------------------------------- VERIFIED
+# Technical Analysis: BattleTech Crescent Hawk's Inception (Verified)
+
+This document contains **verified** reverse-engineering findings. All information here has been confirmed via memory dumps, disassembly analysis, or hex patterns.
+
+## 1. Global Memory Map
+| Segment | Linear Start | Usage | Verified Content |
+|---|---|---|---|
+| **1000** | `0x10000` | **Code** | Main Game Loop, Story Dispatcher, Movement Logic |
+| **3000** | `0x30000` | **Data** | Strings, Unit Data, Story State, File Lists |
+| **2A02** | `0x2A020` | **Map Data** | Fog of War Array (at Offset `C724`) |
+
+## 2. Story Logic
+
+### Story Dispatcher
+- **Location**: `1000:0D10` (Linear `0x10D10`)
+- **Signature**: `3D 02 00 74 42` (CMP AX, 2; JZ ...)
+- **Function**: Switches on the **Story Event ID** (passed in `AX`).
+- **Verified Handlers**:
+  - **ID 1 (Flee Mode)**: Jumps to `10D2C`. Sets Sub-State `C79C` to `0xFF`.
+  - **ID 2 (Citadel Destroyed)**: Jumps to `10D54`. Increments Chapter `C79B`.
+
+### Story State Variables
+Located in Segment `3000` (Data).
+- **`3000:C79B`**: **Main Chapter Index**
+  - `0`: Training / Pre-Attack.
+  - `1`: Flee Mode (Attack Started).
+  - `2`: Citadel Destroyed (Open World).
+- **`3000:C79C`**: **Sub-State Flag**
+  - Used during Flee Mode (Set to `0xFF`).
+
+### Story Strings
+Verified locations in Segment `3000`:
+- **Katrina**: `3000:A740`
+- **Kurita Attack**: `3000:BA8C`
+- **Citadel Destroyed**: `3000:B81D` ("You look around and see the citadel has been destroyed!")
+
+## 3. Unit & Movement Logic
+
+### Unit Data Structure
+- **Base Address**: `3000:C748`
+- **Content**: **Mech Parts / Component Status**
+  - Strings found here: "Foot Casting", "Foot Actuator", "Shoulder Joint".
+  - This area stores the health/status of specific mech components.
+
+### Movement Blocking ("Collision")
+- **Function**: `1000:3DDC` (Linear `0x13DDC`)
+- **Logic**:
+  - Reads `3000:C748` (Unit Parts).
+  - Executes `TEST AL, 08` (Checks **Bit 3**).
+  - **Verified Meaning**: This is a **Mechanical Failure Check**, not a map wall check. If a specific component (Leg/Actuator) has Bit 3 set (Destroyed/Broken), movement is blocked.
+
+## 4. File Systems
+- **Building List**: `3000:CC30`
+  - Contains filenames: `TRAINING.BLD`, `CITADEL.BLD`, `KURITA.BLD`, etc.
+
