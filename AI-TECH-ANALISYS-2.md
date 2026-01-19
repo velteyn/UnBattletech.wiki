@@ -270,3 +270,43 @@ These coordinates are **purely static**: they describe all tiles in the on‑dis
   - Those helpers in turn set up parameters in the `56xxh` and `55EAh` structures that drive which building name string is printed after `"Will you enter the"`, and which `.MTP`/`.BLD` combination is loaded by the generic loader in segment `1FC5`.
 
 ### Identified Destination Maps
+  
+   274→- **MAP1.MTP**: Training Center (Start location).
+   275→- **MAP2.MTP**: Main City (Chameleon training, Arena).
+   276→- **MAP3.MTP**: Small outpost/village.
+   277→- **MAP4.MTP**: Large industrial complex / city.
+   278→- **MAP5.MTP**: Medium settlement.
+   279→- **MAP6.MTP**: Medium settlement.
+   280→- **MAP7.MTP**: Medium settlement.
+   281→- **MAP8.MTP**: Medium settlement.
+   282→- **MAP9.MTP**: Outpost.
+   283→- **MAP10.MTP**: Medium settlement.
+   284→- **MAP11.MTP**: Destroyed Training Center (Post-attack).
+   285→- **MAP12.MTP**: Large city/base.
+   286→- **MAP13.MTP**: Medium settlement.
+   287→- **MAP14.MTP**: Cave / Underground complex.
+   288→
+   289→## Combat Data Structures (Reko Analysis)
+   290→
+   291→Based on decompiled C code (`UNBTECH_183B.c`, `UNBTECH_1631.c`), the combat engine uses a primary state structure `Eq_72109` (often pointed to by `ds_20->ptr55D4` or similar).
+   292→
+   293→### Key Arrays in Eq_72109
+   294→- **aD457**: Array of bytes. Likely combatant status or type.
+   295→- **aD497**: Array of bytes. Appears to hold ID or Team flags.
+   296→- **aD4D7**: Array of bytes. Initial positions or movement state.
+   297→- **tD557**: Index/Counter used to iterate through active combatants in the loop.
+   298→
+   299→### Combat Loop Functions
+   300→- **fn183B_27C9**: **Combat Entry Point**. Initializes structures, sets up the battlefield.
+   301→- **fn183B_28DB**: **Main Combat Loop**. Iterates through turns/ticks.
+   302→- **fn1631_0006**: **Entity Action Handler**. Called for each combatant to process movement and attacks.
+   303→- **fn207F_0BC0**: **RNG**. Linear Feedback Shift Register used for hit/damage rolls.
+   304→- **fn207F_0971**: **Pathfinding/Direction**. Calculates vector between combatants.
+   305→
+   306→### Story & Encounter Flags
+   307→- **Eq_57354.b0057**: Story state byte.
+   308→  - 0: Training.
+   309→  - 1: Citadel Attack / Flee.
+   310→  - 2: Post-Attack.
+   311→- **Eq_57354.C61C**: Per-slot enemy presence flag on world map.
+   312→- **Eq_57354.C620**: Per-slot encounter status (0x08 = hostile).
