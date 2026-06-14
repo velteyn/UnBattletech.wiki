@@ -1,1 +1,1 @@
-BattleTech: The Crescent Hawk's Inception — Reverse Engineering Project. RE status: 95%. Godot rebuild: Phase 3.2.
+BattleTech: The Crescent Hawk's Inception — Reverse Engineering Project. RE status: 95%. Godot rebuild: Phase 4 (Combat system implemented).

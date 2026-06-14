@@ -2,7 +2,7 @@
 
 The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI).
 
-## Current State: Phase 3.2
+## Current State: Phase 4 — Combat System
 
 ```
 BattleTechCHI/
@@ -11,6 +11,7 @@ BattleTechCHI/
 │   ├── Data/       # GameEnums, GameState, DataModels, WeaponData, CipherDecoder
 │   ├── Maps/       # MapLoader, RleDecompressor, TileManager, WorldMapView, LocalMapView
 │   ├── BLD/        # BldLoader, BldInterpreter, Fn1CD3Dispatcher
+│   ├── Combat/     # CombatManager, CombatResolver, CombatState, CombatTypes, AiController
 │   ├── UI/         # EgaPalette, BorderPanel, StartupSequence, ShopScreen
 │   └── Main.cs     # Entry point
 ├── Scenes/
@@ -52,17 +53,27 @@ bash run.sh        # Run via xvfb-run godot
 - Location→BLD mapping (22 entries)
 - World/local/ interior transitions
 
-### Phase 3: BLD Interpreter 🔄
-- ✅ BLD loader with decryption
-- ✅ Cipher decoder
-- ✅ Opcode dispatch (26 opcodes)
-- ✅ Narrative markers
-- ✅ Dialogue UI
-- ✅ fn1CD3_0004 dispatch (47 cases)
-- ✅ Conditional system (RNG, state, credit checks)
-- ✅ Shop system (display/buy/sell/heal)
-- 🔄 Room handlers (fn11B8 dispatch)
-- ✅ All 26 BLD files supported
+### Phase 3: BLD Interpreter ✅
+- BLD loader with decryption
+- Cipher decoder
+- Opcode dispatch (26 opcodes)
+- Narrative markers
+- Dialogue UI
+- fn1CD3_0004 dispatch (all 47 cases, real implementations)
+- Conditional system (RNG, state, credit checks)
+- Shop system (display/buy/sell/heal)
+- Room handlers (fn11B8 dispatch)
+- All 26 BLD files supported
 
-## Next: Phase 4 — Combat System
-Not started. All mechanics documented in [`docs/TECHNICAL_ANALYSIS.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/TECHNICAL_ANALYSIS.md).
+### Phase 4: Combat System 🔄
+Implemented (August 2026):
+- **CombatTypes.cs**: `MechState` class with full 11-location armour/structure arrays, 10 ammo bins, heat, crit flags; `HitLocation` enum (11 body parts); `AmmoBin` struct
+- **CombatState.cs**: Twin 12×24 fog grids, 24 unit slots, phase tracking, kill chain state management
+- **CombatManager.cs**: 12-phase state machine — Init → UnitLoop → Movement → Targeting → ToHit → Fire → PostFire → HeatDissipation → Complete. Features: movement approach toward target, collision/bounds checks, full 2D6 to-hit formula (skill popcount + terrain + heat thresholds + story state), hit location table, armour→structure damage flow, critical hits, cluster weapons (LRM/SRM per-missile via cluster hits table), ammo decrement, kill chain, combat→world transition with story state update
+- **CombatResolver.cs**: 24-bit LFSR RNG, Bresenham ray-cast LoS, to-hit computation, heat dissipation (pool→penalty→clear), hit location via `RNG & 0x0A` front table, criticals via `2D6 ≥ 8`, ammo explosion, kill chain
+- **AiController.cs**: AI targeting from story state properties (offsets 0x33-0x55), action code by distance (short ≤3 / medium ≤6 / long ≤10), weapon selection by best range+damage with ammo check
+
+**Entry**: BLD `SHOP_DISPATCH 0x2D` → `Fn1CD3Dispatcher.CombatEncounter()` → `GameMode.Combat` → `GameLoop.StartCombatEncounter()` → `CombatManager.StartCombat()`
+
+## Next: Phase 5+ — Economy, Animations, Story Integration
+Pending. Combat system is functional via script dispatch.
