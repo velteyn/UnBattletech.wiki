@@ -65,15 +65,27 @@ bash run.sh        # Run via xvfb-run godot
 - Room handlers (fn11B8 dispatch)
 - All 26 BLD files supported
 
-### Phase 4: Combat System 🔄
-Implemented (August 2026):
-- **CombatTypes.cs**: `MechState` class with full 11-location armour/structure arrays, 10 ammo bins, heat, crit flags; `HitLocation` enum (11 body parts); `AmmoBin` struct
-- **CombatState.cs**: Twin 12×24 fog grids, 24 unit slots, phase tracking, kill chain state management
-- **CombatManager.cs**: 12-phase state machine — Init → UnitLoop → Movement → Targeting → ToHit → Fire → PostFire → HeatDissipation → Complete. Features: movement approach toward target, collision/bounds checks, full 2D6 to-hit formula (skill popcount + terrain + heat thresholds + story state), hit location table, armour→structure damage flow, critical hits, cluster weapons (LRM/SRM per-missile via cluster hits table), ammo decrement, kill chain, combat→world transition with story state update
+### Phase 4: Combat System ✅
+Complete (June 2026):
+
+**Core combat (5 files, 540+ lines):**
+- **CombatTypes.cs**: `MechState` class with full 11-location armour/structure arrays, 10 ammo bins, heat, crit flags; `HitLocation` enum (11 body parts); `AmmoBin` struct; `CombatInputState` enum
+- **CombatState.cs**: Twin 12×24 fog grids, 24 unit slots, phase tracking, kill chain state management, player input state tracking
+- **CombatManager.cs**: 12-phase state machine — Init → UnitLoop → Movement → Targeting → ToHit → Fire → PostFire → HeatDissipation → Complete. Features: movement approach toward target, collision/bounds checks, full 2D6 to-hit formula (skill popcount + terrain + heat thresholds + story state), hit location table, armour→structure damage flow, critical hits, cluster weapons (LRM/SRM per-missile via cluster hits table), ammo decrement, kill chain, combat→world transition with story state update. Player input methods: `MovePlayerCursor`, `SelectNextWeapon`, `SelectWeaponByNumber`, `ConfirmPlayerAction`, `CancelPlayerAction`
 - **CombatResolver.cs**: 24-bit LFSR RNG, Bresenham ray-cast LoS, to-hit computation, heat dissipation (pool→penalty→clear), hit location via `RNG & 0x0A` front table, criticals via `2D6 ≥ 8`, ammo explosion, kill chain
 - **AiController.cs**: AI targeting from story state properties (offsets 0x33-0x55), action code by distance (short ≤3 / medium ≤6 / long ≤10), weapon selection by best range+damage with ammo check
+
+**Combat UI (2 files, 400+ lines):**
+- **CombatView.cs**: TileMap-based 24×12 grid renderer with 15×12 viewport, unit sprites (player/enemy/infantry), fog overlay, green cursor box, red target reticle
+- **CombatHUD.cs**: Left panel (80px) info overlay with unit stats, weapon list (with ammo counts and selection marker), target info, combat message log, input prompts in all states
+
+**Input integration:**
+- `GameLoop._Input()` handles arrow/WASD (cursor movement), Space/Enter (confirm), Escape (cancel), 1-9 (weapon select) during combat mode
+- `InputHandler` defers to GameLoop during combat mode
+- Two-step confirm flow: target select → weapon select → fire
+- `BorderPanel` shows combat grid coordinates during combat
 
 **Entry**: BLD `SHOP_DISPATCH 0x2D` → `Fn1CD3Dispatcher.CombatEncounter()` → `GameMode.Combat` → `GameLoop.StartCombatEncounter()` → `CombatManager.StartCombat()`
 
 ## Next: Phase 5+ — Economy, Animations, Story Integration
-Pending. Combat system is functional via script dispatch.
+Pending. All 47 Fn1CD3Dispatcher cases are real. Combat has full player input + visual grid.
