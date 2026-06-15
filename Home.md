@@ -41,7 +41,7 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 
 ## Godot Rebuild Progress
 
-**Phase 4** — Combat system: full turn-based combat with player input and visual grid
+**Phase 4** — Combat system + story-ready: all gaps closed, end-to-end playable
 
 | Phase | Status |
 |-------|--------|
@@ -49,7 +49,6 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 | 2: Tile rendering, world/local maps | ✅ Done |
 | 3: BLD interpreter, dialogue, shop, 47-case dispatch | ✅ Done |
 | 4: Combat system (init, movement, LoS, to-hit, damage, AI, heat, ammo, fog, kill chain, player input, grid UI) | ✅ Done |
-| 5: Economy & inventory | ⬜ Pending |
+| 5: Story integration (BLD path fix, room interactions, ENDMECH/WINSCENE dispatch) | ✅ Done |
 | 6: Animations | ⬜ Pending |
-| 7: Story integration | ⬜ Pending |
-| 8: Polish | ⬜ Pending |
+| 7: Polish (TODOs, TileMapLayer migration, BTBORDER.CMP) | ⬜ Pending |

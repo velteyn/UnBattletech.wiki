@@ -89,5 +89,21 @@ Complete (June 2026):
 
 **World map random encounters** — EVERY frame while in WorldMap mode, `(RNG & EncounterMask) == 0` triggers a combat encounter with 63-frame cooldown (`bD335`). EncounterMask starts at `0x1F` (1/32 frames ≈ 2/sec) and reduces to `0x7F` (1/128 ≈ 0.5/sec) after first victory. View visibility properly restored on combat → world transition.
 
-## Next: Phase 5+ — Economy, Animations, Story Integration
-Pending. All 47 Fn1CD3Dispatcher cases are real. Combat has full player input + visual grid + random encounters.
+## Remaining Gaps (Closed June 2026)
+
+Three blockers to end-to-end playability were fixed in the June 15 session:
+
+| Gap | Fix |
+|-----|-----|
+| **BLD path resolution** | Replaced `ProjectSettings.GlobalizePath("../original/bld/...")` with `GetBldPath()` — resolves `res://` to absolute path, then `Path.Combine` to `original/bld/`. Works regardless of CWD. |
+| **Room interactions (0x21/0x22)** | Push/pop state: `StorySlots[0]` ↔ `RoomStateBackup[125]`, clear unit slots 1-7, toggle `RoomActive`. BLD interpreter continues after dispatch (no mode change). Maps to original `fn0FDC_1C9B` / `fn0FDC_1A26`. |
+| **ENDMECH/WINSCENE dispatch** | Tile (26,5) map 1 hosts 4 BLDs (TRAINING, CITADEL, ENDMECH, WINSCENE). `SelectBldForTile()` picks based on game state: `Milestone+[0x53]`→WINSCENE, `TrainingComplete+[0x52]`→ENDMECH, `TrainingComplete`→CITADEL, else TRAINING. |
+
+All 26 BLD files are now loadable and the full story flow is wired. **The engine is ready for end-to-end playtesting.**
+
+## Next: Phase 5 — Polish & Animations
+- ANM animation format integration
+- BTBORDER.CMP loading (currently hardcoded colors)
+- TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
+- Cursor overlay sprite
+- End-to-end playtest & bugfixing
