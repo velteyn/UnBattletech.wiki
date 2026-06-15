@@ -87,5 +87,7 @@ Complete (June 2026):
 
 **Entry**: BLD `SHOP_DISPATCH 0x2D` → `Fn1CD3Dispatcher.CombatEncounter()` → `GameMode.Combat` → `GameLoop.StartCombatEncounter()` → `CombatManager.StartCombat()`
 
+**World map random encounters** — EVERY frame while in WorldMap mode, `(RNG & EncounterMask) == 0` triggers a combat encounter with 63-frame cooldown (`bD335`). EncounterMask starts at `0x1F` (1/32 frames ≈ 2/sec) and reduces to `0x7F` (1/128 ≈ 0.5/sec) after first victory. View visibility properly restored on combat → world transition.
+
 ## Next: Phase 5+ — Economy, Animations, Story Integration
-Pending. All 47 Fn1CD3Dispatcher cases are real. Combat has full player input + visual grid.
+Pending. All 47 Fn1CD3Dispatcher cases are real. Combat has full player input + visual grid + random encounters.
