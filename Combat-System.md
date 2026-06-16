@@ -37,4 +37,4 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 
 ## Rebuild Status
 
-The combat system is **Phase 4** in the Godot rebuild — **implemented** (August 2026). See [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI/Scripts/Combat) for the C# implementation, and [Rebuild-Progress](Rebuild-Progress) for details.
+The combat system is **Phase 4** in the Godot rebuild — **implemented** (June 2026). See [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI/Scripts/Combat) for the C# implementation, and [Rebuild-Progress](Rebuild-Progress) for details.

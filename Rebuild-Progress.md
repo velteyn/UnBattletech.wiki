@@ -2,17 +2,17 @@
 
 The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI).
 
-## Current State: Phase 4 — Combat System
+## Current State: Phase 5 — ANM Animation + ViewportManager
 
 ```
 BattleTechCHI/
 ├── Scripts/
 │   ├── Core/       # GameLoop, StateManager, InputHandler, SaveManager
 │   ├── Data/       # GameEnums, GameState, DataModels, WeaponData, CipherDecoder
-│   ├── Maps/       # MapLoader, RleDecompressor, TileManager, WorldMapView, LocalMapView
+│   ├── Maps/       # MapLoader, RleDecompressor, TileManager, WorldMapView, LocalMapView, DispatchTables
 │   ├── BLD/        # BldLoader, BldInterpreter, Fn1CD3Dispatcher
 │   ├── Combat/     # CombatManager, CombatResolver, CombatState, CombatTypes, AiController
-│   ├── UI/         # EgaPalette, BorderPanel, StartupSequence, ShopScreen
+│   ├── UI/         # EgaPalette, BorderPanel, StartupSequence, ShopScreen, AnmPlayer, ViewportManager, ViewportRegion, ViewportLayout
 │   └── Main.cs     # Entry point
 ├── Scenes/
 │   ├── Main.tscn
@@ -101,9 +101,41 @@ Three blockers to end-to-end playability were fixed in the June 15 session:
 
 All 26 BLD files are now loadable and the full story flow is wired. **The engine is ready for end-to-end playtesting.**
 
-## Next: Phase 5 — Polish & Animations
-- ANM animation format integration
-- BTBORDER.CMP loading (currently hardcoded colors)
+### Phase 5: ANM Animation & ViewportManager ✅
+
+Completed June 2026:
+
+**ANM Runtime Decompression:**
+- `RleDecompressor.DecompressAnimationFrames()` — XOR-delta RLE decompression of raw .ANM files (3872 byte buffer → 88×88 frame)
+- `AnmPlayer.LoadRaw()` — loads .ANM binary with PNG fallback, timer-based playback at configurable FPS
+- `AnmFramesToImage()` — converts decompressed nibble frames to PNG Image
+
+**Dispatch Tables:**
+- `DispatchTables.cs` — `PositionInteractionTable` (33-entry static, from DGROUP:0x21CE) + `AnimationDispatchTable` (12-entry runtime, from LocationMapper)
+- `GameLoop.DispatchCursorMove()` — wired for cursor-hover building name display
+
+**ViewportManager:**
+- `ViewportLayout.cs` — enum with 6 values (WorldMap, LocalTiles, TextScreen, BuildingName, Combat, Stats)
+- `ViewportRegion.cs` — `Control` wrapper with `SetRegionRect()`, clipping, background
+- `ViewportManager.cs` — `Node2D` managing 3 regions per layout (LeftPanel 80×200, Viewport 240×192, BottomBar 320×8), layout switching, EGA-style border drawing, content reparenting
+- `BorderPanel` refactored — content only (AnmPlayer, labels), no layout elements
+- `GameLoop` wired — creates ViewportManager, assigns views to regions, calls `SetLayout()` in `OnGameModeChanged()`
+
+**w4FBA Documentation Corrected:**
+- 4 docs (AGENTS.md, CONTEXT.md, TECHNICAL_ANALYSIS.md, BLD_BYTECODE.md): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
+
+**w4FBA Truth:**
+- 3 writes total: (1) keycode 0x31-0x34 stored at pseudocode L5922, (2) render toggle to 1 at L6113 (only if w4FBA==0), (3) restore to 0 at L6130
+- Normalized to 0-3 at L5961 (`-= 0x31`)
+- Values: 0=WorldMap, 1=LocalTiles, 2=Text, 3=BuildingName
+- w4FBC (offset 0x4FBC) is the ACTUAL mechanism for combat/building/menu narrow-panel — NOT w4FBA
+- 3-pass pipeline: fn207F_18EF → fn1F3D_06C3 → fn1E56_03F5 (unchanged by mode)
+- Protection screen is custom pre-loop text I/O via `fn1F3D_0259`, NOT a viewport mode
+
+## Next: Phase 6 — Combat Mech Panel ANM & Polish
+- Combat left-panel ANM per mech state (idle/move/fire/damage)
+- Map cursor ANM (replace blink timer with ANM cursor frames)
+- BTBORDER.CMP tile borders (replace placeholder ColorRects)
+- ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
-- Cursor overlay sprite
 - End-to-end playtest & bugfixing
