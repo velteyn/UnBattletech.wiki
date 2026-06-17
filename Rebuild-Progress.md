@@ -135,7 +135,6 @@ Completed June 2026:
 ## Next: Phase 6 — Combat Mech Panel ANM & Polish
 - Combat left-panel ANM per mech state (idle/move/fire/damage)
 - Map cursor ANM (replace blink timer with ANM cursor frames)
-- BTBORDER.CMP tile borders (replace placeholder ColorRects)
 - ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
 - End-to-end playtest & bugfixing
