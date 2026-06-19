@@ -2,7 +2,7 @@
 
 The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI).
 
-## Current State: Phase 5 — ANM Animation + ViewportManager
+## Current State: Phase 6 — Combat Mech Panel ANM + Map Cursor ANM (done)
 
 ```
 BattleTechCHI/
@@ -132,9 +132,23 @@ Completed June 2026:
 - 3-pass pipeline: fn207F_18EF → fn1F3D_06C3 → fn1E56_03F5 (unchanged by mode)
 - Protection screen is custom pre-loop text I/O via `fn1F3D_0259`, NOT a viewport mode
 
-## Next: Phase 6 — Combat Mech Panel ANM & Polish
-- Combat left-panel ANM per mech state (idle/move/fire/damage)
-- Map cursor ANM (replace blink timer with ANM cursor frames)
+### Phase 6: Combat Mech Panel ANM & Map Cursor ANM ✅
+
+Completed June 2026:
+
+**Map cursor animation** — Frame-based spritesheet with RegionRect cycling replaces old Modulate-toggle blink.
+
+**Combat mech panel ANM** (`MechPortrait.cs`):
+- Uses MECHSHAP 24×24 Locust/Commando sprites scaled to 48×48
+- Builds runtime spritesheet, cycles frames on timer
+- State mapping: Idle (4fps), Moving (8fps), Firing (yellow overlay 300ms), TakingDamage (red overlay 400ms)
+- Integrated into CombatHUD at top of 80px panel, labels shifted down
+
+**StorySlots fix** — Corrected array size from 16 to 8 (original game has exactly 8 mech/story slots at 0xC724, stride 0x7D). All evidence: Reko, save format, combat ammo logic, Spice86 MCP tools.
+
+**Emulator A: drive fix** — Game runs with DOS default drive = A: but only C: was mounted. Fixed by mounting A: and B: drives to same host directory as C: in `DosDriveManager.cs`. Full startup sequence now completes end-to-end.
+
+## Next: Phase 7 — Polish & Migration
 - ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
 - End-to-end playtest & bugfixing

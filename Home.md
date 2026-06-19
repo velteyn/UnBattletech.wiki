@@ -43,6 +43,8 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 
 **Phase 5** — ANM animation system + ViewportManager: runtime ANM decompression, layout management, building ANM display shipping.
 
+**Phase 6** — Combat mech panel ANM, map cursor ANM, Emulator A: drive fix.
+
 | Phase | Status |
 |-------|--------|
 | 0-1: Core engine, data models, loaders | ✅ Done |
@@ -50,5 +52,5 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 | 3: BLD interpreter, dialogue, shop, 47-case dispatch | ✅ Done |
 | 4: Combat system (init, movement, LoS, to-hit, damage, AI, heat, ammo, fog, kill chain, player input, grid UI) | ✅ Done |
 | 5: ANM animation + ViewportManager | ✅ Done |
-| 6: Combat mech panel ANM, map cursor ANM | ⬜ Pending |
+| 6: Combat mech panel ANM, map cursor ANM | ✅ Done |
 | 7: Polish (BTBORDER.CMP, TileMapLayer migration, w4FBC refactor) | ⬜ Pending |
