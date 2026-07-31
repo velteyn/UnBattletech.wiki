@@ -148,6 +148,12 @@ Completed June 2026:
 
 **Emulator A: drive fix** — Game runs with DOS default drive = A: but only C: was mounted. Fixed by mounting A: and B: drives to same host directory as C: in `DosDriveManager.cs`. Full startup sequence now completes end-to-end.
 
+**MCP screen capture tools** — `bt_screenshot` + `bt_read_video_mode` let the AI visually orient inside the emulated game:
+- Text modes (0x03 boot prompts) read char/attr pairs from `B800:0000` → 80×25 readable text
+- Graphics modes (0x13/0x0D/0x0E) sample `A000:0000` pixels 4×4 → 80×50 luminance grid via the standard VGA 16-color palette
+- Validated end-to-end: adapter prompt → drive prompt → mode 13h intro → world map navigation, all guided by screenshots
+- Also fixed `DsAddr` to use the fixed game data segment `0x1DE9` (runtime DS varies per scene: 0x1DE9=world map, 0x3858=building interiors)
+
 ## Next: Phase 7 — Polish & Migration
 - ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
