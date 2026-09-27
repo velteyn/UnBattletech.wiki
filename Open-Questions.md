@@ -53,3 +53,28 @@ Resolved: there is **no** bridge between `aD374` and mech ammo bins — ammo is 
 ## 6. Sound / music
 
 Format undecoded — **WONT_DO** (replaceable with modern audio).
+
+## 7. Westwood engine viewport abstraction — how complete is our coverage?
+
+The game was written by **Westwood Associates**. Westwood's engine is viewport-centric: later
+titles (Eye of the Beholder, Kyrandia, Lands of Lore) use an explicit viewport/page system
+(set-viewport, clipped blit, page flip). It is **unclear whether BattleTech (1988) uses the same
+primitive and whether we have fully mapped its workflow**.
+
+**What we have** (see the repo `docs/story/story-system.md` §"Viewport Clipping System"):
+- 3-pass render pipeline (right-panel tiles → left-panel border → text overlay).
+- Mode flags `w4FBA` (startup only), `w4FBC` (narrow-panel flag — the real dynamic mechanism),
+  `tB764` (pixel-format/blitter selector at seg `246C`).
+- Clipping via `fn207F_24D7` (4 cases by `tB764`); left panel width hardcoded `0x50` (80px).
+- Corrected earlier error: `fn207F_1B80` ("configure viewport dimensions") does not exist.
+
+**Unverified / gaps**:
+- Is there a canonical **viewport struct** (`x, y, w, h, buffer, page`) + set/clip function, or is
+  the viewport implicit in the fixed panel widths?
+- The **rendering-config struct at segment `0x246C`** (holding `tB764`) is only partially mapped.
+- How viewports are **pushed/popped** per screen (modal/combat/stat) — we know `w4FBC`/`w014A`,
+  not a general save/restore.
+- Relationship to the later Westwood engine viewport model.
+- Whether a viewport primitive lives in the **not-decompiled segments** (`19EF`/`1000`).
+
+**Investigation needed**: trace `fn207F_24D7` callers and the seg-`0x246C` config struct.
