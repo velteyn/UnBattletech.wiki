@@ -59,4 +59,8 @@ cross-checked against sibling binaries.
   25 functions are shared with Mines of Titan, concentrated in the **graphics/text subsystem** —
   segment `207F` (renderer + text/char cluster), the text renderer (`1E56`), and border/config
   (`1F3D`). This is the first concrete **engine-vs-game-specific** split.
-- Next: extend the map (loader/RLE, input); obtain the DOS **Mars Saga (1988)** build.
+- **Scope of the shared core**: lowering the match threshold found no new segments — the shared
+  surface is the graphics/text core + a coordinate-ordering primitive (`1F6F`) + data tables.
+  **Loader / RLE / input are NOT shared** (Mines of Titan packs resources into `DISK*.DAT` archives
+  vs BattleTech's individual files), i.e. Mines of Titan kept the renderer but evolved the loader.
+- Next: obtain the DOS **Mars Saga (1988)** build (closer to BattleTech) for a third reference.
