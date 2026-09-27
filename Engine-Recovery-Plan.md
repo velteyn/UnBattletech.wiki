@@ -63,4 +63,7 @@ cross-checked against sibling binaries.
   surface is the graphics/text core + a coordinate-ordering primitive (`1F6F`) + data tables.
   **Loader / RLE / input are NOT shared** (Mines of Titan packs resources into `DISK*.DAT` archives
   vs BattleTech's individual files), i.e. Mines of Titan kept the renderer but evolved the loader.
-- Next: obtain the DOS **Mars Saga (1988)** build (closer to BattleTech) for a third reference.
+- **Mars Saga (1988) DOS is unavailable**: archive.org's `msdos_Mars_Saga_1988` item is mislabeled
+  (contains Mines of Titan), and the `MarsSaga_449` ISO is a DOSBox bundle that also only ships
+  Mines of Titan. Genuine Mars Saga is **C64 / Apple II** (6502) — not byte-fingerprintable against
+  x86. So Mines of Titan is the only x86 sibling for now.
