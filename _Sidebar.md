@@ -5,6 +5,7 @@
 - **[BLD Bytecode](BLD-Bytecode)**
 - **[Combat System](Combat-System)**
 - **[Rebuild Progress](Rebuild-Progress)**
+- **[Open Questions](Open-Questions)**
 
 ### Repository
 - [Repo root](https://github.com/velteyn/UnBattletech)

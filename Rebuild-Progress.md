@@ -166,5 +166,8 @@ Completed June 2026:
 
 ## Emulator tooling notes
 
-- **"Freeze" is usually a BIOS key wait**: when the emulated game looks stuck it is normally spinning in the BIOS `int 16h` wait wrapper at `19FC:B57` inside a building/dialog (cycles still advancing), not an `w014A=2` main-loop stall. Deliver a key via the BIOS buffer (`head 0x0040:0x001A`, `tail 0x0040:0x001C`, ring `0x0040:0x001E`–`0x043D`) to resume. Setting `w014A`/`w0152` to 0 does not help.
+- **Playtest harness**: `tools/playtest/bt.py` drives the original game via the MCP endpoint (8086) + HTTP memory API (20000): BDA keyboard injection (head/tail at `0x0040:0x001A/0x001C` = decimal 1050/1052), state reads, and true-colour PNG rendering.
+- **`bt_screenshot` palette fix (2026-09-27)**: it previously mapped mode-13h pixels through a 16-colour table, so custom-palette screens rendered blank. It now uses the live DAC palette; a new `bt_read_palette` tool exposes the palette.
+- **Game-state segment question (CRITICAL)**: live state (credits/state/story/units) was observed at `ES:0x2A0F` while `DS:0x1DE9` reads zero. See [Open Questions](Open-Questions) — this blocks state-driven playtesting until resolved.
+- **"Freeze" is usually a BIOS key wait**: when the emulated game looks stuck it is normally spinning in the BIOS `int 16h` wait wrapper at `19FC:B57` inside a building/dialog (cycles still advancing), not an `w014A=2` main-loop stall. Deliver a key via the BIOS buffer to resume.
 - **Keyboard injection address**: the BIOS head/tail live at `0x0040:0x001A`/`0x001C` = decimal **1050**/**1052** (an off-by-one reads a garbage pointer).
