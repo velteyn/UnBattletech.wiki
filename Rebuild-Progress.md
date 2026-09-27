@@ -146,7 +146,11 @@ Completed June 2026:
 
 **StorySlots fix** — Corrected array size from 16 to 8 (original game has exactly 8 mech/story slots at 0xC724, stride 0x7D). All evidence: Reko, save format, combat ammo logic, Spice86 MCP tools.
 
-**Emulator A: drive fix** — Game runs with DOS default drive = A: but only C: was mounted. Fixed by mounting A: and B: drives to same host directory as C: in `DosDriveManager.cs`. Full startup sequence now completes end-to-end.
+**Emulator A:/B: drive fix** — Game runs with DOS default drive = A: but only C: was mounted, so `INFOCOM.CMP` failed to resolve. Fixed by mounting A: and B: to the C: game-data folder via the public `Dos.MountFolderAsFloppy()` API, called from `BattleTechOverrideSupplier.MountGameDataOnFloppyDrives()` (moved out of Spice86's `DosDriveManager` so upstream PRs stay generic). Full startup sequence now completes end-to-end.
+
+**Stock market (RE + dispatcher)** — `StockEntry` class (26 bytes, stride `0x1A`, DS:0xD390) with 6 fields; `Fn1CD3Dispatcher` cases 0x2A/0x2B seed/refresh entries; `GameState.NewGameInit` sets prices 100/150/200. Three tickers: DefHes, NasDiv, BakPhar. Stock UI is driven by `COMSTAR.BLD` bytecode; a dedicated Godot stock UI is still pending.
+
+**Spice86 `master` sync** — the emulator stack now builds against upstream Spice86 `master`. Upstream replaced `ILoggerService` with `Microsoft.Extensions.Logging.ILogger` and bumped ModelContextProtocol to `2.2.0`; the MCP transport fix lives upstream as PR #2246.
 
 **MCP screen capture tools** — `bt_screenshot` + `bt_read_video_mode` let the AI visually orient inside the emulated game:
 - Text modes (0x03 boot prompts) read char/attr pairs from `B800:0000` → 80×25 readable text
@@ -155,6 +159,12 @@ Completed June 2026:
 - Also fixed `DsAddr` to use the fixed game data segment `0x1DE9` (runtime DS varies per scene: 0x1DE9=world map, 0x3858=building interiors)
 
 ## Next: Phase 7 — Polish & Migration
+- Godot stock-market UI on top of `Fn1CD3Dispatcher` cases 0x2A/0x2B
 - ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
 - End-to-end playtest & bugfixing
+
+## Emulator tooling notes
+
+- **"Freeze" is usually a BIOS key wait**: when the emulated game looks stuck it is normally spinning in the BIOS `int 16h` wait wrapper at `19FC:B57` inside a building/dialog (cycles still advancing), not an `w014A=2` main-loop stall. Deliver a key via the BIOS buffer (`head 0x0040:0x001A`, `tail 0x0040:0x001C`, ring `0x0040:0x001E`–`0x043D`) to resume. Setting `w014A`/`w0152` to 0 does not help.
+- **Keyboard injection address**: the BIOS head/tail live at `0x0040:0x001A`/`0x001C` = decimal **1050**/**1052** (an off-by-one reads a garbage pointer).
