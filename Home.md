@@ -24,6 +24,7 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 - **[world-map.md](https://github.com/velteyn/UnBattletech/blob/master/docs/world-map.md)** — Canonical world-map spec
 - **[formats/](https://github.com/velteyn/UnBattletech/tree/master/docs/formats)** — file formats, BLD bytecode, ANM, memory map
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/master/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
+- **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
 - **[Open Questions](Open-Questions)** — unresolved findings (incl. the ES-vs-DS game-state segment issue)
 
 ## RE Status

@@ -5,6 +5,7 @@
 - **[BLD Bytecode](BLD-Bytecode)**
 - **[Combat System](Combat-System)**
 - **[Rebuild Progress](Rebuild-Progress)**
+- **[Engine Recovery Plan](Engine-Recovery-Plan)**
 - **[Open Questions](Open-Questions)**
 
 ### Repository

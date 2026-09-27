@@ -1,0 +1,42 @@
+# Engine Recovery Plan (Westwood engine-first)
+
+> Strategy: recover the **shared Westwood engine** as a coherent, subsystem-ordered spec
+> *first*, then treat BattleTech as data + game logic on top — instead of ad-hoc clue-scattering.
+
+## Premise
+
+BattleTech: The Crescent Hawk's Inception (1988) is a **Westwood Associates** game built on the
+same in-house engine as **Mars Saga** (1988) and **Mines of Titan** (1989), related to later
+Westwood titles (Eye of the Beholder, Kyrandia, Lands of Lore). Same-era programmers: Louis
+Castle, Barry Green, Michael Goldberg. The engine's subsystems can be recovered once and
+cross-checked against sibling binaries.
+
+## Method
+
+1. Acquire sibling binaries (DOS **Mars Saga**, **Mines of Titan**) for cross-reference (local only).
+2. **Fingerprint the engine**: match shared code by byte signatures, constants, table layouts and
+   call patterns → a "shared vs game-specific" function map.
+3. Reverse in dependency order, validating with Spice86 traces + the MCP harness.
+4. Write the engine spec under `docs/engine/`.
+5. Then map BattleTech-specific content (story/combat/economy/maps) on top.
+
+## Subsystems (dependency order)
+
+| # | Subsystem | Key questions |
+|---|-----------|---------------|
+| A | Memory model / startup | PSP/segment layout; **which segment holds game state (DS `0x1DE9` vs ES `0x2A0F`)**; protection screen |
+| B | Resource system | `.CMP/.ICN/.MTP/.ANM/.BLD` formats + loader; the Westwood RLE |
+| C | Rendering / viewport | viewport struct + set/clip + page; 3-pass pipeline; palette/DAC; `tB764`; seg `0x246C` config |
+| D | Input | keyboard/mouse, menu/cursor loop |
+| E | Text | font, renderer, word-wrap, markers |
+| F | Sound / music | driver + format (WONT_DO — modern replacement) |
+| G | Timing / animation | frame counter, ANM page swap, economy tick |
+| H | Script / event system | BLD bytecode + `fn1CD3` dispatch (game-specific layer) |
+
+## Immediate first steps
+
+1. **Resolve the memory model (A)** — the [ES-vs-DS game-state segment](Open-Questions) issue;
+   it blocks state-driven playtesting.
+2. **Recover the viewport workflow (C)** — trace `fn207F_24D7` callers and the seg-`0x246C`
+   config struct; decide whether a canonical viewport struct/set-clip exists.
+3. Acquire Mars Saga / Mines of Titan and begin fingerprinting.
