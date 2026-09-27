@@ -48,5 +48,11 @@ cross-checked against sibling binaries.
   fingerprint vs BattleTech found **39 shared engine runs, 3451 bytes** (two clusters: a core
   module at `UNBTECH ~0x1EC–0x1FC` ↔ `TITAN ~0x0C5–0x0EF`, and another at `UNBTECH ~0x3A–0x3F`
   ↔ `TITAN ~0x18–0x1A`). Full table in `docs/engine/fingerprint-mines-of-titan.md`.
-- Next: disassemble the shared runs and build the shared-vs-game-specific function map; obtain the
-  DOS **Mars Saga (1988)** build for a second reference.
+- **Packing checked**: `BTECH.EXE` is EXEPACK-packed (unpacked via `exepack.exe`); `TITAN.EXE` is
+  **not** packed (no EXEPACK/other packer signatures; data tables byte-identical) — so the
+  fingerprint is valid.
+- **First shared engine routines identified** (rendering segment **207F**): the VGA **write-mode-2
+  blitter** (`fn207F_0313` family — `mov dx,0x3CE; mov ax,0x205`), the 2-bit mask expansion
+  (`207F:0A49` — `mov dx,0xF00F`, masks `C0/30/0C/03`), and a framebuffer scroll. Confirms the
+  shared renderer is **VGA mode-13h with write-mode-2 plotting**.
+- Next: extend the shared-vs-game-specific function map; obtain the DOS **Mars Saga (1988)** build.
