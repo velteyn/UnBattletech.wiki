@@ -1,6 +1,6 @@
 # Combat System
 
-Full documentation (part of 3,193-line technical analysis) in **[`docs/TECHNICAL_ANALYSIS.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/TECHNICAL_ANALYSIS.md)**.
+Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/combat-system.md)**.
 
 ## Overview
 

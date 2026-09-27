@@ -1,6 +1,6 @@
 # BLD Bytecode
 
-Full specification (342 lines) in **[`docs/BLD_BYTECODE.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/BLD_BYTECODE.md)**.
+Full specification in **[`docs/formats/bld-bytecode.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/formats/bld-bytecode.md)**.
 
 ## Overview
 

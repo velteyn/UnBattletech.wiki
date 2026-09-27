@@ -18,11 +18,12 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 
 ## Key Documentation
 
-- **[CONTEXT.md](https://github.com/velteyn/UnBattletech/blob/master/docs/CONTEXT.md)** — Master context document (all systems)
-- **[TECHNICAL_ANALYSIS.md](https://github.com/velteyn/UnBattletech/blob/master/docs/TECHNICAL_ANALYSIS.md)** — Full technical analysis (combat, story, maps)
-- **[MEMORY_MAP.md](https://github.com/velteyn/UnBattletech/blob/master/docs/MEMORY_MAP.md)** — Complete memory map
-- **[BLD_BYTECODE.md](https://github.com/velteyn/UnBattletech/blob/master/docs/BLD_BYTECODE.md)** — BLD bytecode specification
-- **[REBUILD_PLAN.md](https://github.com/velteyn/UnBattletech/blob/master/docs/REBUILD_PLAN.md)** — Godot rebuild plan
+- **[docs/INDEX.md](https://github.com/velteyn/UnBattletech/blob/master/docs/INDEX.md)** — Documentation map (canonical source per topic)
+- **[context.md](https://github.com/velteyn/UnBattletech/blob/master/docs/context.md)** — Master overview + known/unknown
+- **[combat-system.md](https://github.com/velteyn/UnBattletech/blob/master/docs/combat-system.md)** — Canonical combat spec
+- **[world-map.md](https://github.com/velteyn/UnBattletech/blob/master/docs/world-map.md)** — Canonical world-map spec
+- **[formats/](https://github.com/velteyn/UnBattletech/tree/master/docs/formats)** — file formats, BLD bytecode, ANM, memory map
+- **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/master/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 
 ## RE Status
 

@@ -1,6 +1,12 @@
 # Technical Analysis
 
-The full 3,193-line technical analysis is in **[`docs/TECHNICAL_ANALYSIS.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/TECHNICAL_ANALYSIS.md)** in the repository.
+The former monolithic `TECHNICAL_ANALYSIS.md` has been split into canonical topic docs:
+
+- **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/combat-system.md)** — combat + ammo
+- **[`docs/story/story-system.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/story/story-system.md)** — story system
+- **[`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/world-map.md)** — world map & navigation
+
+See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/INDEX.md) for the full documentation map.
 
 ## Summary
 
@@ -30,5 +36,4 @@ The full 3,193-line technical analysis is in **[`docs/TECHNICAL_ANALYSIS.md`](ht
 - 22 location entries mapped to BLD scripts
 
 ### Memory Map
-- Full address reference (1035 lines) in **[`docs/ADDRESS_REFERENCE.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/ADDRESS_REFERENCE.md)**
-- Memory layout in **[`docs/MEMORY_MAP.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/MEMORY_MAP.md)**
+- Full memory map + address reference in **[`docs/formats/memory-map.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/formats/memory-map.md)**

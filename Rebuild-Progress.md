@@ -122,7 +122,7 @@ Completed June 2026:
 - `GameLoop` wired — creates ViewportManager, assigns views to regions, calls `SetLayout()` in `OnGameModeChanged()`
 
 **w4FBA Documentation Corrected:**
-- 4 docs (AGENTS.md, CONTEXT.md, TECHNICAL_ANALYSIS.md, BLD_BYTECODE.md): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
+- 4 docs (AGENTS.md, context.md, BLD bytecode spec, combat/analysis docs): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
 
 **w4FBA Truth:**
 - 3 writes total: (1) keycode 0x31-0x34 stored at pseudocode L5922, (2) render toggle to 1 at L6113 (only if w4FBA==0), (3) restore to 0 at L6130
