@@ -55,4 +55,8 @@ cross-checked against sibling binaries.
   blitter** (`fn207F_0313` family — `mov dx,0x3CE; mov ax,0x205`), the 2-bit mask expansion
   (`207F:0A49` — `mov dx,0xF00F`, masks `C0/30/0C/03`), and a framebuffer scroll. Confirms the
   shared renderer is **VGA mode-13h with write-mode-2 plotting**.
-- Next: extend the shared-vs-game-specific function map; obtain the DOS **Mars Saga (1988)** build.
+- **Shared-function map (25 functions)**: mapped every shared byte-run to its Reko function.
+  25 functions are shared with Mines of Titan, concentrated in the **graphics/text subsystem** —
+  segment `207F` (renderer + text/char cluster), the text renderer (`1E56`), and border/config
+  (`1F3D`). This is the first concrete **engine-vs-game-specific** split.
+- Next: extend the map (loader/RLE, input); obtain the DOS **Mars Saga (1988)** build.
