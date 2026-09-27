@@ -67,3 +67,7 @@ cross-checked against sibling binaries.
   (contains Mines of Titan), and the `MarsSaga_449` ISO is a DOSBox bundle that also only ships
   Mines of Titan. Genuine Mars Saga is **C64 / Apple II** (6502) — not byte-fingerprintable against
   x86. So Mines of Titan is the only x86 sibling for now.
+- **Viewport workflow (subsystem C) consolidated** into `docs/engine/viewport.md`: the mode-selected
+  viewport (`w4FBA` per-mode tables `a4FC4`/`a4FCC`/`a4FD4`), the clipped filled-rectangle primitive
+  (`fn1F3D_031C`), border dispatch (`fn1F3D_06C3`), the `tB764` blitter, and the 3-pass pipeline.
+  Open item: the viewport struct's **runtime segment** needs a live breakpoint on `fn1F3D_03EB`.
