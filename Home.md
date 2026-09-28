@@ -2,7 +2,14 @@
 
 ## Overview
 
-Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Crescent Hawk's Inception** (1988, Infocom). RE is ~95% complete — all major systems documented and understood.
+Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Crescent Hawk's Inception** (1988, Infocom; engine by Westwood Associates).
+
+> **Honesty first.** The **RE record** (formats, story text, memory map) is broad, but several areas
+> remain *inferred* or *open* (combat internals, viewport model, some story semantics, sound). The
+> **Godot rebuild** reads original data files but *re-implements* engine logic and has **never been
+> validated end-to-end**; combat and viewport are reconstructions. See the
+> [README](https://github.com/velteyn/UnBattletech#read-this-section-before-trusting-anything-else-in-this-repo)
+> for the authoritative status matrix.
 
 ## Repository Structure
 
@@ -28,18 +35,23 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 
 ## RE Status
 
+Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
+
 | System | Status |
 |--------|--------|
-| BLD bytecode (26 opcodes, cipher decoder) | ✅ Complete |
-| World map (64×64 tile grid, 93 tiles) | ✅ Complete |
-| Local maps (15 MTP files) | ✅ Complete |
-| Combat system (2D6 to-hit, LoS, AI) | ✅ Documented |
-| Story system (3-layer state machine) | ✅ Complete |
-| Economy/shop/inventory | ✅ Complete |
-| Memory map (100+ addresses) | ✅ Complete |
-| Animation format (22 ANM files) | ✅ Complete |
-| Graphics format (CMP RLE, EGA planar) | ✅ Complete |
-| Save file format | ✅ Complete |
+| BLD format, cipher decoder, story text | 🟢 round-trip BLD↔JSON byte-identical |
+| BLD opcode interpreter (26) | 🟡 unknown opcodes skipped; no E2E playthrough |
+| World map (64×64, 93 tiles) | 🟢 format solid |
+| Local maps (15 MTP files) | 🟢 parser + structure solid |
+| Combat (2D6 to-hit, LoS, AI) | 🟡 ~90% documented; parts **inferred**; never diffed vs original |
+| Story system (3-layer state machine) | 🟡 implemented; `b0057` et al. semantics **inferred** |
+| Economy/shop/inventory | 🟡 stock UI flow observed live; day-cycle code **open** |
+| Memory map (100+ addresses) | 🟢 solid (segment model confirmed live) |
+| Animation format (ANM) | 🟢 format documented; **no ANM assets in repo** |
+| Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
+| Save file format | 🟡 parser exists; round-trip **unverified** |
+| Viewport abstraction | 🔴 incomplete (no canonical viewport struct found) |
+| Sound / music | 🔴 0% (format undecoded) |
 
 ## Godot Rebuild Progress
 
@@ -47,12 +59,16 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 
 **Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`).
 
+> "Done" here means **code present**, not **behaviour verified**. The authoritative plan is
+> [`docs/rebuild/roadmap.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).
+
 | Phase | Status |
 |-------|--------|
-| 0-1: Core engine, data models, loaders | ✅ Done |
-| 2: Tile rendering, world/local maps | ✅ Done |
-| 3: BLD interpreter, dialogue, shop, 47-case dispatch | ✅ Done |
-| 4: Combat system (init, movement, LoS, to-hit, damage, AI, heat, ammo, fog, kill chain, player input, grid UI) | ✅ Done |
-| 5: ANM animation + ViewportManager | ✅ Done |
-| 6: Combat mech panel ANM, map cursor ANM, stock cases, Spice86 sync | ✅ Done |
-| 7: Polish (Godot stock UI, BTBORDER.CMP, TileMapLayer migration, w4FBC refactor) | ⬜ Pending |
+| 0-1: Core engine, data models, loaders | Implemented — unverified |
+| 2: Tile rendering, world/local maps | Implemented — unverified (tilesets not in repo) |
+| 3: BLD interpreter, dialogue, shop, 47-case dispatch | Implemented — unverified (opcode gaps) |
+| 4: Combat system | ⚠️ **Re-implementation, not a verified port** — never diffed vs original |
+| 5: ANM animation + ViewportManager | Implemented — unverified (ANM assets absent) |
+| 6: Combat mech panel ANM, map cursor ANM, stock cases, Spice86 sync | Implemented — unverified |
+| **Track 3: differential-validation harness (emulator vs rebuild)** | ⬜ Pending — the keystone |
+| 7: Polish (Godot stock UI, BTSTATS, TileMapLayer migration, w4FBC refactor, sound) | ⬜ Pending |

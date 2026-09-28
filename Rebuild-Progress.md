@@ -2,7 +2,16 @@
 
 The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI).
 
-## Current State: Phase 6 — Combat Mech Panel ANM + Map Cursor ANM (done)
+> ⚠️ **HONESTY BANNER (2026-09-28).** Everything below describes **code present in the tree**, not
+> **verified behaviour**. The rebuild reads original data files but **re-implements** engine logic
+> (BLD interpreter, dispatch, combat); it has **never been validated end-to-end**. Combat, viewport and
+> parts of story state are approximations; unknown BLD opcodes are silently skipped;
+> `Assets/Tilesets|Animations|Fonts` are empty. Authoritative baseline:
+> [README status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix) and
+> [true roadmap](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).
+> Read every "✅/done/complete" below as **"implemented, unverified"**.
+
+## Current State: Phase 6 — Combat Mech Panel ANM + Map Cursor ANM (code present, unverified)
 
 ```
 BattleTechCHI/
