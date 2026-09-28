@@ -78,13 +78,19 @@ primitive and whether we have fully mapped its workflow**.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   system menu → Load Game → pick it. Slot 5 lands in combat, which **live-confirmed** the `0x2A0F` segment.
 
-## 9. COMSTAR (stock market) location
+## 9. COMSTAR (stock market) location — SOLVED (2026-09-28)
 
 Per the walkthrough (`docs/walkthrough/bt-walkthrough-1.md`): at the start you are in the
-**Pacifica Training School**, *"opposite the Citadel"*, with **Comstar next door** (stock market)
-and the **barracks to your far left**. You enter from a city/local map, not the world map. Live entry
-was **not achieved** this session (the local-map building-door entry didn't trigger), so the stock UI
-is still unvalidated live. `fn1CD3` case 0x05 is the SPACE-menu stock handler (`fn0800_35D3`).
+**Pacifica Training School**, *"opposite the Citadel"*, with Comstar "next door" (stock market) and the
+**barracks to your far left**. You enter from a city/local map, not the world map.
+
+**Verified live (2026-09-28)**: on the **start map** the buildings are joined by a **road**. Walk the
+road **east along y=12** to its east end (x≈51), then **north** up the vertical road — the **ComStar
+Station** entrance is ≈ `(51,10)`, the gap between the building's two red wings (flanked by blue
+domes) → *"Will you enter the ComStar Station? Yes/No"*. Inside: *"You are standing in the entry hall
+of an official ComStar hyperpulse generator station… Will you: Inspect your accounts / Talk to
+others / Leave."* COMSTAR also exists in **other cities** (so the earlier `(27,9) map 2` note may
+describe a *different* city). `fn1CD3` case 0x05 is the SPACE-menu stock handler (`fn0800_35D3`).
 
 **Also corrected**: a fresh game starts with a **small balance (~20) that ticks +15 (allowance)** —
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
@@ -97,5 +103,6 @@ the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
   `Will you enter the Citadel?` → the Citadel interior.
 - **Trigger-tile quirk**: after leaving a building, you must **walk down** off the trigger tile, else
   the `Will you enter ...?` popup re-fires.
-- COMSTAR is the building next door (east of the Citadel); its entrance wasn't located this session,
-  so the **stock UI is still unvalidated live**. See `docs/engine/input-navigation.md`.
+- **COMSTAR entrance located and entered** on the start map: take the road **east (y=12)** to its end,
+  then **north** → `(51,10)`, between the two red wings → `Will you enter the ComStar Station?`. The
+  stock UI is now reachable live. See `docs/engine/input-navigation.md`.
