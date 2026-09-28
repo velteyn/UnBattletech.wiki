@@ -1,6 +1,6 @@
 # Godot Rebuild Progress
 
-The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI).
+The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI).
 
 ## Current State: Phase 6 — Combat Mech Panel ANM + Map Cursor ANM (done)
 

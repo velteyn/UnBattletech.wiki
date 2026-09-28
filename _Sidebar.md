@@ -10,6 +10,6 @@
 
 ### Repository
 - [Repo root](https://github.com/velteyn/UnBattletech)
-- [`docs/` on GitHub](https://github.com/velteyn/UnBattletech/tree/master/docs)
-- [`BattleTechCHI/` on GitHub](https://github.com/velteyn/UnBattletech/tree/master/BattleTechCHI)
-- [`tools/` on GitHub](https://github.com/velteyn/UnBattletech/tree/master/tools)
+- [`docs/` on GitHub](https://github.com/velteyn/UnBattletech/tree/main/docs)
+- [`BattleTechCHI/` on GitHub](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI)
+- [`tools/` on GitHub](https://github.com/velteyn/UnBattletech/tree/main/tools)

@@ -1,6 +1,6 @@
 # BLD Bytecode
 
-Full specification in **[`docs/formats/bld-bytecode.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/formats/bld-bytecode.md)**.
+Full specification in **[`docs/formats/bld-bytecode.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/bld-bytecode.md)**.
 
 ## Overview
 
@@ -45,4 +45,4 @@ python3 tools/bld/bld_json_converter.py to-bld file.json
 python3 tools/bld/bld_json_converter.py roundtrip original/bld/
 ```
 
-All 26 BLD files converted to JSON are in [`json/`](https://github.com/velteyn/UnBattletech/tree/master/json).
+All 26 BLD files converted to JSON are in [`json/`](https://github.com/velteyn/UnBattletech/tree/main/json).

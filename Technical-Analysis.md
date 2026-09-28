@@ -2,11 +2,11 @@
 
 The former monolithic `TECHNICAL_ANALYSIS.md` has been split into canonical topic docs:
 
-- **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/combat-system.md)** — combat + ammo
-- **[`docs/story/story-system.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/story/story-system.md)** — story system
-- **[`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/world-map.md)** — world map & navigation
+- **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)** — combat + ammo
+- **[`docs/story/story-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/story/story-system.md)** — story system
+- **[`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md)** — world map & navigation
 
-See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/INDEX.md) for the full documentation map.
+See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/INDEX.md) for the full documentation map.
 
 ## Summary
 
@@ -36,4 +36,4 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/I
 - 22 location entries mapped to BLD scripts
 
 ### Memory Map
-- Full memory map + address reference in **[`docs/formats/memory-map.md`](https://github.com/velteyn/UnBattletech/blob/master/docs/formats/memory-map.md)**
+- Full memory map + address reference in **[`docs/formats/memory-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/memory-map.md)**
