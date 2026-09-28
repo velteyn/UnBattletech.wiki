@@ -68,3 +68,12 @@ primitive and whether we have fully mapped its workflow**.
 - Whether a viewport primitive lives in the **not-decompiled segments** (`19EF`/`1000`).
 
 **Investigation needed**: trace `fn207F_24D7` callers and the seg-`0x246C` config struct.
+
+## 8. New-game start state & reaching combat (open)
+
+- **No main menu observed**: boot goes title → copyright + "Is this your first time playing
+  BattleTech? Yes/No" → gameplay (auto-starts/continues).
+- A fresh boot with all `GAME*` saves removed still starts on the world map at ~(34,12) with
+  `Jason` and **C-Bills 20** (not `NEW_GAME_INIT`'s 1500), so `NEW_GAME_INIT` may not run on this path.
+- **Combat not reachable this session** (random encounters unset; training building tile not located),
+  so the combat segment stays **inferred** at `0x2A0F`. Finishing it needs a training mission or the arena.
