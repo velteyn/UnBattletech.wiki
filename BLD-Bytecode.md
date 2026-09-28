@@ -38,6 +38,9 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 > **Operand corrections (Reko + r2 machine code):** `0xEB`/`0xEC` and `0xF6` each take a **2-byte WORD
 > jump target** (the docs said "0 bytes"); `0xF7` takes **1 index byte + 2-byte WORD target** (docs said
 > "1 byte"). These were fixed in the spec and in the Godot interpreter.
+>
+> `0xF6` **CHECK_CONDITION** is really a **Yes/No prompt** — `fn0800_1A13(1)` returns 1=Yes / 0=No
+> (Y/y → 1, N/n → 0, Space/Enter → default). Jump to the target on Yes. Implemented in the rebuild.
 
 > **Tooling:** `decode_bld_interp.py` walks the **raw** file from offset 8 **without decrypting**, so its
 > opcode counts and jump/`CHECK_FLAG` traces are false positives (its text output is still fine). Use
