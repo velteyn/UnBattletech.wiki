@@ -106,3 +106,36 @@ the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
 - **COMSTAR entrance located and entered** on the start map: take the road **east (y=12)** to its end,
   then **north** → `(51,10)`, between the two red wings → `Will you enter the ComStar Station?`. The
   stock UI is now reachable live. See `docs/engine/input-navigation.md`.
+
+### ComStar stock UI — live-verified flow (2026-09-28)
+
+Entry hall: *"You are standing in the entry hall of an official ComStar hyperpulse generator station…
+Will you: Inspect your accounts / Talk to others / Leave."*
+
+- **Inspect your accounts** → retinal-scan → balance sheet → **Buy stock / Sell stock / Cancel**.
+  - **Buy**: `Invest in which stock? DefHes / NasDiv / BakPhar` → `Invest how much? N` (`C-bill account: N`)
+    → *"You have invested a total of N in <stock> bringing your balance in that stock to N."*
+  - **Sell**: `Sell which stock?` → `Sell how much?` (`Stock account: N`) → *"You have sold a total of N
+    of <stock> stock, bringing your balance in that stock to N."* — **you can only sell what you hold
+    (no short selling)**; the amount is capped by the Stock account balance.
+  - Then the portfolio screen: `C-bill account: N` / `Current investments:` / `Do you want to:
+    Change investments / Review prospectus / Leave ComStar`.
+    - **Change investments** → the Buy/Sell/Cancel above.
+    - **Review prospectus** → `Get information on: Defiance Industries / Nashsan Diversified /
+      Baker Pharmaceuticals` → company blurb (no price/dividend shown).
+- **Talk to others** → *"Nobody here seems interested in talking to you."*
+- **Leave** → out to the local map.
+
+Amounts are **C-bill amounts, not share counts** (no per-share price is shown on these screens). The
+stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
+
+## 10. Cadet economy & the day cycle (Pacifica Training Center)
+
+While Jason is a **cadet**, time passing earns a **minimal salary/allowance** (**+15 cr** per tick). The
+allowance is **finite** — it **stops after a while**, so idling will not fund you.
+
+To earn more you must advance the day by **sleeping at the barracks** — but sleeping is **gated**: you
+must first **complete that day's training-center mission** (one mission per day).
+
+> Loop: training-center mission (1/day) → sleep at barracks → new day → allowance accrues → repeat.
+> *(Reported from playtesting; exact tick period / stop threshold / mission counter not yet located in code.)*
