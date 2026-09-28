@@ -5,10 +5,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
 > **Status (2026-09-28):** the **core formulas were re-verified against the decompilation** — to-hit
-> (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation, ammo, the RNG LFSR and
-> hit-location path A all match the code (see `docs/combat-system.md` "B2 verification"). Still open:
-> cluster grouping, heat dissipation, damage/overflow, AI, and a full **differential** test. Parts of
-> the spec remain inferred — see the
+> (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation **and dissipation**,
+> ammo, the RNG LFSR, hit-location path A, cluster grouping, damage slot-advance and AI targeting all
+> match the code (see `docs/combat-system.md` "B2 verification"). Remaining: the damage-overflow
+> internals and a full **differential** test. See the
 > [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
 
 ## Overview
