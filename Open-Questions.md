@@ -18,8 +18,10 @@ while `0x1DE9` held zeros there; the cursor matched at `0x1DE9:0xA44B`.
 
 **Fix applied (live-confirmed)**: `BattleTechMcpTools` reads state/credits/story/units/flags and combat
 grids/units from `0x2A0F`, cursor from `0x1DE9`. **Combat verified live** via a save pack already in the
-game folder (`GAME1`–`GAME6`): loading slot 5 lands in combat, where `0x2A0F` holds the unit arrays and
-fully-fogged fog grids (288/288). No longer inferred.
+game folder (`GAME1`–`GAME6`): loading slot 5 puts you on the **map with your party** — combat is a
+**random encounter triggered by walking** (`Attacking force: … / Engage in combat?`) — upon which
+`0x2A0F` holds the unit arrays and fully-fogged fog grids (288/288). No longer inferred.
+*(Correction: an earlier note said slot 5 lands directly in combat — wrong.)*
 
 ## 2. Story-state semantics (`aC744[].b0057`)
 
@@ -76,7 +78,8 @@ primitive and whether we have fully mapped its workflow**.
 - A fresh boot with all `GAME*` saves removed still starts on the world map at ~(34,12) with
   `Jason` and **C-Bills 20** (not `NEW_GAME_INIT`'s 1500), so `NEW_GAME_INIT` may not run on this path.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
-  system menu → Load Game → pick it. Slot 5 lands in combat, which **live-confirmed** the `0x2A0F` segment.
+  SPACE → **Load Game** → pick it. Slot 5 loads the **map with your party**; **walk** until a random
+  encounter fires to enter combat, which **live-confirmed** the `0x2A0F` segment.
 
 ## 9. COMSTAR (stock market) location — SOLVED (2026-09-28)
 
