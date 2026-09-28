@@ -132,6 +132,14 @@ Will you: Inspect your accounts / Talk to others / Leave."*
 Amounts are **C-bill amounts, not share counts** (no per-share price is shown on these screens). The
 stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
 
+## 12. Combat/movement decompilation (`0x1000`/`0x19EF`) — SOLVED (2026-09-28, roadmap B1)
+
+Reko never decompiled these runtime segments. Now: function-mapped +
+[`docs/engine/segments-19ef-1000.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/segments-19ef-1000.md),
+with the decompilation in `reko/gencode/` (old Spice86, doc-cited `ghidra_guess_1000_*`/`unknown_19EF_*`
+names) **and freshly regenerated** with the current Spice86 into `reko/gencode-current/` (run with
+`-u false` + GDB `dumpall`; the current generator names segments by runtime value: `cs1=0x017D`, …).
+
 ## 11. Map → BLD trigger map — SOLVED (2026-09-28, roadmap B3)
 
 Each local-map building's **entrance tile** comes from the building-position tables
