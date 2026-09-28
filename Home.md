@@ -11,6 +11,10 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 > [README](https://github.com/velteyn/UnBattletech#read-this-section-before-trusting-anything-else-in-this-repo)
 > for the authoritative status matrix.
 
+**Two deliverables, in parallel:** **(1) the documented RE** (stands on its own, and is the spec) and
+**(2) the recreation that poses on (1)**. The dependency is one-way — the recreation can only be as
+faithful as the RE is complete and verified.
+
 ## Repository Structure
 
 | Directory | Contents |
