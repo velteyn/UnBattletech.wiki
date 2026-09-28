@@ -16,8 +16,10 @@ had read everything from one fixed segment (`0x1DE9`). Corrected mapping:
 Evidence: `0x2A0F:0xD370` = 20 (matched the on-screen C-Bills) and story/unit slots were populated,
 while `0x1DE9` held zeros there; the cursor matched at `0x1DE9:0xA44B`.
 
-**Fix applied**: `BattleTechMcpTools` now reads state/credits/story/units/flags from `0x2A0F` and the
-cursor from `0x1DE9`. Verified live. Combat grids/units remain unverified.
+**Fix applied**: `BattleTechMcpTools` now reads state/credits/story/units/flags (and combat grids/units)
+from `0x2A0F`, and the cursor from `0x1DE9`. Verified live for state/credits/cursor. Combat grids/units
+are **inferred** at `0x2A0F` from the fog pointer `[0x3858:0x55D8] = 0x2A0F` (`DS:[0x55D8]→0x40B4`);
+a live in-combat capture is still pending (the degraded state spawns no encounters).
 
 ## 2. Story-state semantics (`aC744[].b0057`)
 
