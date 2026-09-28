@@ -70,4 +70,7 @@ cross-checked against sibling binaries.
 - **Viewport workflow (subsystem C) consolidated** into `docs/engine/viewport.md`: the mode-selected
   viewport (`w4FBA` per-mode tables `a4FC4`/`a4FCC`/`a4FD4`), the clipped filled-rectangle primitive
   (`fn1F3D_031C`), border dispatch (`fn1F3D_06C3`), the `tB764` blitter, and the 3-pass pipeline.
-  Open item: the viewport struct's **runtime segment** needs a live breakpoint on `fn1F3D_03EB`.
+  **Runtime segment RESOLVED**: the game switches `DS` — `0x1DE9` = map data, **`0x3858` = UI/viewport
+  struct**. Captured live (breakpoint on `fn1F3D_031C` @ `0x18EBC`): `w4FBA=3`, `w4FBC=1`,
+  `a4FC4=[3,1,7,0]`, `a4FCC=[0x1FC,0x1FE,0x1F8,0x1FF]`, `a4FD4=[2,0,1,0]`. Also derived the
+  reko↔runtime mapping: `runtime_linear = reko_linear − 0x6830` (Reko base `0x800`, runtime `0x17D`).
