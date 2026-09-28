@@ -88,3 +88,14 @@ is still unvalidated live. `fn1CD3` case 0x05 is the SPACE-menu stock handler (`
 
 **Also corrected**: a fresh game starts with a **small balance (~20) that ticks +15 (allowance)** —
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
+
+### COMSTAR navigation — mechanics solved (2026-09-28)
+- **Movement = arrow keys** (`Up/Down/Left/Right`), *not* WASD — this is an old DOS game; the handler
+  `fn0800_218F` checks negated scan codes (`0xB8/0xB0/0xB5/0xB3`).
+- **Building entry** = walk onto the building's **entrance tile** → popup `Will you enter the
+  <building>?  Yes/No` (no enter key). Verified: stepping onto ~`(34,10)` on the start map gives
+  `Will you enter the Citadel?` → the Citadel interior.
+- **Trigger-tile quirk**: after leaving a building, you must **walk down** off the trigger tile, else
+  the `Will you enter ...?` popup re-fires.
+- COMSTAR is the building next door (east of the Citadel); its entrance wasn't located this session,
+  so the **stock UI is still unvalidated live**. See `docs/engine/input-navigation.md`.
