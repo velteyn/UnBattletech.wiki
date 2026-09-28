@@ -36,6 +36,7 @@ faithful as the RE is complete and verified.
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
 - **[Open Questions](Open-Questions)** — unresolved findings (incl. the ES-vs-DS game-state segment issue)
+- **[Sources & evidence policy](https://github.com/velteyn/UnBattletech/blob/main/docs/SOURCES.md)** — what each source (binary, manual, walkthroughs, personal playtesting, sibling games) is authoritative for
 
 ## RE Status
 
