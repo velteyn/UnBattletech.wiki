@@ -1,6 +1,11 @@
 # Combat System
 
-Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)**.
+Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)**
+(encounter **setup / population / positioning** = §20; the world-map encounter **trigger** is in
+[`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
+
+> **Status:** parts of this spec are **inferred** (combat internals were never diffed against the
+> original). See the [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
 
 ## Overview
 
@@ -37,4 +42,9 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 
 ## Rebuild Status
 
-The combat system is **Phase 4** in the Godot rebuild — **implemented** (June 2026). See [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI/Scripts/Combat) for the C# implementation, and [Rebuild-Progress](Rebuild-Progress) for details.
+> ⚠️ The Godot combat code is a **re-implementation of this spec, not a verified port** — its RNG,
+> to-hit, damage and AI have **never been diffed** against the original. Treat it as *unverified*
+> until parity testing passes.
+
+C# code: [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI/Scripts/Combat).
+See [Rebuild-Progress](Rebuild-Progress) and the [true roadmap](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md) (Track 3 = differential validation).

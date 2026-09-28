@@ -7,8 +7,8 @@ Full specification in **[`docs/formats/bld-bytecode.md`](https://github.com/velt
 BLD files are bytecode scripts that drive all building/room interactions. Each of the 26 `.BLD` files contains:
 
 1. **8-byte header** (type, paragraph count, signature `EE C6 EB EA`, content type)
-2. **Raw bytecode** at offset 0x08 (processed with substitution cipher)
-3. **Encrypted bytecode** at offset 0xA0 (decrypted via `((b+41)&0xFF)^233`)
+2. **Metadata / cipher text** at `0x08–0x9F` — **NOT bytecode** (the interpreter never reads it as opcodes)
+3. **Encrypted bytecode** starting at offset `0xA0` (the interpreter base; decrypted via `((b+41)&0xFF)^233`)
 
 ## Architecture
 
@@ -24,6 +24,9 @@ BLD files are bytecode scripts that drive all building/room interactions. Each o
 ## Cipher
 
 Bytes 0x57-0x96 map to letters via a substitution table (reverse-engineered from the original game EXE). Bytes 0x80-0xE3 are structural markers (narrative mode, punctuation, price encoding).
+
+> ⚠️ The Godot interpreter implements 26 opcodes; **unknown opcodes are silently skipped**, and it has
+> never been played end-to-end. Treat its output as *unverified*.
 
 ## Key Opcodes
 

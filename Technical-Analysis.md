@@ -1,5 +1,10 @@
 # Technical Analysis
 
+> **Honesty note (2026-09-28).** This is a *summary index*. Behavioural detail that used to be
+> duplicated here now lives in the canonical docs. Combat internals, the viewport model and some
+> story semantics remain **inferred**; the Godot rebuild is a **re-implementation, not a verified
+> port**. See the [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
+
 The former monolithic `TECHNICAL_ANALYSIS.md` has been split into canonical topic docs:
 
 - **[`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)** — combat + ammo
@@ -25,9 +30,10 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 - AI target selection via story state property scanning
 
 ### Story System
-- 3-layer state machine: `D30C[256]` generic state + story properties + milestone flags
-- Story dispatcher at `1000:0D10` with 100+ story indices
+- 3-layer state machine: `D30C[256]` generic state + story properties (`fn1631_11AB`) + milestone flags (`bD450`/`bD451`)
+- BLD script interpreter (`fn0FDC_01C0`) + `fn1CD3_0004` dispatch (47 cases)
 - 26 BLD script files drive all interactions
+- Canonical: [`docs/story/story-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/story/story-system.md)
 
 ### World Map
 - 64×64 tile grid (93 tile types)

@@ -35,8 +35,13 @@ faithful as the RE is complete and verified.
 - **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode, ANM, memory map
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
-- **[Open Questions](Open-Questions)** — unresolved findings (incl. the ES-vs-DS game-state segment issue)
+- **[Open Questions](Open-Questions)** — unresolved findings (the ES-vs-DS game-state segment issue is **resolved**: `0x2A0F` = game state)
 - **[Sources & evidence policy](https://github.com/velteyn/UnBattletech/blob/main/docs/SOURCES.md)** — what each source (binary, manual, walkthroughs, personal playtesting, sibling games) is authoritative for
+
+> **Docs are canonical per topic** (`docs/INDEX.md`). A 2026-09-28 pass moved mis-placed behaviour to
+> its canonical doc (combat setup out of **world-map**; engine viewport/input out of **story-system**;
+> inventory out of **combat-system**). In particular, **`docs/formats/memory-map.md` is addresses-only**
+> now. Behaviour lives in the topic docs, not the memory map.
 
 ## RE Status
 
@@ -60,9 +65,11 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 ## Godot Rebuild Progress
 
-**Phase 5** — ANM animation system + ViewportManager: runtime ANM decompression, layout management, building ANM display shipping.
+*(The phase names below are reorganisation labels; the real test of progress is verification, not code.)*
 
-**Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`).
+**Phase 5** — ANM animation system + ViewportManager (runtime ANM decompression, layout management) — code present, unverified.
+
+**Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`) — code present, unverified.
 
 > "Done" here means **code present**, not **behaviour verified**. The authoritative plan is
 > [`docs/rebuild/roadmap.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).

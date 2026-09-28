@@ -35,11 +35,13 @@ cross-checked against sibling binaries.
 
 ## Immediate first steps
 
-1. **Resolve the memory model (A)** — the [ES-vs-DS game-state segment](Open-Questions) issue;
-   it blocks state-driven playtesting.
+1. ~~**Resolve the memory model (A)**~~ — **DONE (2026-09-28)**: the [ES-vs-DS game-state
+   segment](Open-Questions) issue is resolved (`0x2A0F` = game state; `0x1DE9` = map data; `0x3858`
+   = UI/viewport).
 2. **Recover the viewport workflow (C)** — trace `fn207F_24D7` callers and the seg-`0x246C`
    config struct; decide whether a canonical viewport struct/set-clip exists.
-3. Acquire Mars Saga / Mines of Titan and begin fingerprinting.
+   See [`docs/engine/viewport.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/viewport.md).
+3. ~~Acquire Mines of Titan and begin fingerprinting~~ — **DONE** (see Progress below).
 
 ## Progress
 
