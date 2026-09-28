@@ -77,3 +77,14 @@ primitive and whether we have fully mapped its workflow**.
   `Jason` and **C-Bills 20** (not `NEW_GAME_INIT`'s 1500), so `NEW_GAME_INIT` may not run on this path.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   system menu → Load Game → pick it. Slot 5 lands in combat, which **live-confirmed** the `0x2A0F` segment.
+
+## 9. COMSTAR (stock market) location
+
+Per the walkthrough (`docs/walkthrough/bt-walkthrough-1.md`): at the start you are in the
+**Pacifica Training School**, *"opposite the Citadel"*, with **Comstar next door** (stock market)
+and the **barracks to your far left**. You enter from a city/local map, not the world map. Live entry
+was **not achieved** this session (the local-map building-door entry didn't trigger), so the stock UI
+is still unvalidated live. `fn1CD3` case 0x05 is the SPACE-menu stock handler (`fn0800_35D3`).
+
+**Also corrected**: a fresh game starts with a **small balance (~20) that ticks +15 (allowance)** —
+the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
