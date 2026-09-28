@@ -35,6 +35,7 @@ faithful as the RE is complete and verified.
 - **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode/opcode-coverage, ANM, **map→BLD triggers**, memory map
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
+- **[Combat/movement function map](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/segments-19ef-1000.md)** — runtime segments `0x1000`/`0x19EF` (recovered Spice86 codegen, 254 functions)
 - **[Open Questions](Open-Questions)** — unresolved findings (the ES-vs-DS game-state segment issue is **resolved**: `0x2A0F` = game state)
 - **[Sources & evidence policy](https://github.com/velteyn/UnBattletech/blob/main/docs/SOURCES.md)** — what each source (binary, manual, walkthroughs, personal playtesting, sibling games) is authoritative for
 
