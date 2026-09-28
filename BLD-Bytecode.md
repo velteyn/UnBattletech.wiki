@@ -28,6 +28,21 @@ Bytes 0x57-0x96 map to letters via a substitution table (reverse-engineered from
 > ⚠️ The Godot interpreter implements 26 opcodes; **unknown opcodes are silently skipped**, and it has
 > never been played end-to-end. Treat its output as *unverified*.
 
+## Opcode coverage (2026-09-28 audit)
+
+The opcode range is **28 slots** (`0xE4–0xFF`), not "26". A decrypted linear walk of the 26 shipped
+scripts (`tools/bld/opcode_coverage.py`) finds **27/28 present**; only **`0xE7` CMP_CURSOR_X** is
+unobserved (unused in the corpus, not removed). Full table + method: repo
+[`docs/formats/bld-opcode-coverage.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/bld-opcode-coverage.md).
+
+> **Operand corrections (Reko + r2 machine code):** `0xEB`/`0xEC` and `0xF6` each take a **2-byte WORD
+> jump target** (the docs said "0 bytes"); `0xF7` takes **1 index byte + 2-byte WORD target** (docs said
+> "1 byte"). These were fixed in the spec and in the Godot interpreter.
+
+> **Tooling:** `decode_bld_interp.py` walks the **raw** file from offset 8 **without decrypting**, so its
+> opcode counts and jump/`CHECK_FLAG` traces are false positives (its text output is still fine). Use
+> `opcode_coverage.py` for opcode/control-flow analysis.
+
 ## Key Opcodes
 
 | Opcode | Name |
