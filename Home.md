@@ -12,7 +12,6 @@ Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Cresc
 | [`tools/`](https://github.com/velteyn/UnBattletech/tree/main/tools) | Python analysis tools (BLD, assets, analysis) |
 | [`reko/`](https://github.com/velteyn/UnBattletech/tree/main/reko) | Reko decompiler C output + segment files |
 | [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI) | Godot 4 + C# rebuild |
-| [`spice86/`](https://github.com/velteyn/UnBattletech/tree/main/spice86) | Spice86 emulation trace outputs |
 | [`json/`](https://github.com/velteyn/UnBattletech/tree/main/json) | BLD → JSON converted files |
 | [`asm/`](https://github.com/velteyn/UnBattletech/tree/main/asm) | Assembly analysis |
 
