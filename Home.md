@@ -32,7 +32,7 @@ faithful as the RE is complete and verified.
 - **[context.md](https://github.com/velteyn/UnBattletech/blob/main/docs/context.md)** — Master overview + known/unknown
 - **[combat-system.md](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)** — Canonical combat spec
 - **[world-map.md](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md)** — Canonical world-map spec
-- **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode, ANM, memory map
+- **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode/opcode-coverage, ANM, **map→BLD triggers**, memory map
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
 - **[Open Questions](Open-Questions)** — unresolved findings (the ES-vs-DS game-state segment issue is **resolved**: `0x2A0F` = game state)

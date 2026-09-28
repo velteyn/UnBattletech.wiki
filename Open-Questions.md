@@ -129,6 +129,16 @@ Will you: Inspect your accounts / Talk to others / Leave."*
 Amounts are **C-bill amounts, not share counts** (no per-share price is shown on these screens). The
 stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
 
+## 11. Map → BLD trigger map — SOLVED (2026-09-28, roadmap B3)
+
+Each local-map building's **entrance tile** comes from the building-position tables
+(`[0x53CA]:0x4564` X, `[0x53CC]:17814` Y; live segment `0x2A0F`; `tile = (word & 0x7F) >> 1`). Standing
+on it triggers the Yes/No prompt `fn0800_1A13(1)`; on Yes, `fn0FDC_0008(slot)` maps the slot through
+**`[0x5460]:0x4602`** (16 bytes; live segment `0x2A0F`) to the MTP **building-name index** → `.BLD`.
+MAP1's slots 1/2 reproduce the live **Citadel `(34,10)`** / **ComStar `(51,10)`**, confirming the
+**start map = MAP1**. The earlier "tile property `0x32C6`" theory was wrong. Full table:
+[`docs/formats/map-bld-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/map-bld-triggers.md).
+
 ## 10. Cadet economy & the day cycle (Pacifica Training Center)
 
 While Jason is a **cadet**, time passing earns a **minimal salary/allowance** (**+15 cr** per tick). The
