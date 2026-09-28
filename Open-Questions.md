@@ -23,10 +23,13 @@ game folder (`GAME1`–`GAME6`): loading slot 5 puts you on the **map with your 
 `0x2A0F` holds the unit arrays and fully-fogged fog grids (288/288). No longer inferred.
 *(Correction: an earlier note said slot 5 lands directly in combat — wrong.)*
 
-## 2. Story-state semantics (`aC744[].b0057`)
+## 2. Story-state semantics (`aC744[].b0057`) — SOLVED (2026-09-28, roadmap B4)
 
-`b0057` (values 0/1/2, "Citadel attack") is inferred; neighbouring `b0055/56/58` and property
-IDs `0x1C–0x23` in `fn1631_11AB` are undecoded. Needs live tracing.
+`fn1631_11AB(slot, prop)` decoded (Reko `UNBTECH_1631.c:1022-1317`). The story-flag fields are pinned
+to the code: `b0057` (prop `0x1F`, d6 ∈ {2,5}) `++` capped at 2 (story/citadel progression);
+`b0058` (prop `0x1F`, d6 ∈ {1,6}) one-shot latch `0→0xFF`; `b0056` (prop `0x20`) `++` cap 2, `b0055`
+`++` cap 3 — on cap `b0000=0` and `wE484=1`. Property IDs `0x1C–0x23` are nibble-packed skill/
+inventory flags (offsets `0x24`/`0x25`). Repo: `docs/story/story-system.md` §17.5.
 
 ## 3. Tile attributes / terrain collision — SOLVED (2026-09-28, roadmap B6)
 
