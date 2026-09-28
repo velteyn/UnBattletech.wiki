@@ -28,7 +28,15 @@ game folder (`GAME1`–`GAME6`): loading slot 5 puts you on the **map with your 
 `b0057` (values 0/1/2, "Citadel attack") is inferred; neighbouring `b0055/56/58` and property
 IDs `0x1C–0x23` in `fn1631_11AB` are undecoded. Needs live tracing.
 
-## 3. Tile attributes / terrain collision
+## 3. Tile attributes / terrain collision — SOLVED (2026-09-28, roadmap B6)
+
+**No "water"/"wall" bits.** Each tile has one **property byte** (`+0x7AD` table, via
+`[0x5586]->ptr09ED`). Passability is a **magnitude test against a per-scene gate `t0150`**:
+`prop < t0150` → passable, else blocked. Reader `fn1631_0006` (Reko `UNBTECH_1631.c:90/100`); `t0150`
+is set per scene by `fn135D` (`0x8B`/`0x21`). `0xFF` = maximally blocking. (The old "which bit" framing
+was wrong.) Repo: `docs/world-map.md` §7a.
+
+## 3b. (old) Tile attributes / terrain collision
 
 `3000:32C6` holds tile properties; which bit is "water", which is "wall", and the movement-cost
 reader (distinct from the damage check at `13DDC`) are not confirmed.
