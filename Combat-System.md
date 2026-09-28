@@ -4,8 +4,12 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 (encounter **setup / population / positioning** = §20; the world-map encounter **trigger** is in
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
-> **Status:** parts of this spec are **inferred** (combat internals were never diffed against the
-> original). See the [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
+> **Status (2026-09-28):** the **core formulas were re-verified against the decompilation** — to-hit
+> (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation, ammo, the RNG LFSR and
+> hit-location path A all match the code (see `docs/combat-system.md` "B2 verification"). Still open:
+> cluster grouping, heat dissipation, damage/overflow, AI, and a full **differential** test. Parts of
+> the spec remain inferred — see the
+> [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
 
 ## Overview
 
