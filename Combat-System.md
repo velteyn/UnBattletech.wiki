@@ -14,7 +14,27 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
 (personal weapons + armour: 17-byte record, burst cap 4, armour→health damage), **§24 heat management**
-(gen, pool→penalty, clamp 30, to-hit thresholds; heat sinks *not* modelled).
+(gen, pool→penalty, clamp 30, to-hit thresholds; heat sinks *not* modelled), **§25 turn structure**,
+**§26 terrain**, **§27 physical/melee**, **§28 animations**.
+
+### Rules-fidelity audit (2026-09-29)
+
+| Classic tabletop rule | In this game? |
+|---|---|
+| Terrain → **to-hit** (cover) | ✅ `0x32C6[stride 0x30]+1` |
+| Terrain → **movement blocking** | ✅ passability `prop < t0150` |
+| Terrain → **movement cost (MP)** | ❌ none found |
+| Terrain → **heat** (water cooling) | ❌ **not implemented** (heat code reads no terrain) |
+| **Melee weapons** (infantry) | ✅ Cudgel/Knife/Sword/VibroBlade (skill *B&Blades*) |
+| **Mech Kick** | ✅ weapon #32, skill *Kick*, **TN = 3** |
+| **Punch / Club / Charge / DFA** | ❌ not implemented |
+| **Tiles taking fire / area fire** | ❌ none found |
+| **Enemy AI targeting** | ✅ verified (story-state pref table `0x33..0x55`) — but **weapon pick / movement / flee / auto-pilot = open** |
+| **Combat hit animation** | ✅ impact VFX `19EF:18EF` (13 frames); left-panel mech animation **undecoded** |
+| **Status page** (`fn0800_3D40`/BTSTATS) | ◐ documented at a high level; combat **"Scan Unit"** undecoded |
+
+Open items are tracked with IDs (**C3/C5–C11, U1, P1/P2, T3**) in
+[`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md).
 
 ## Overview
 
