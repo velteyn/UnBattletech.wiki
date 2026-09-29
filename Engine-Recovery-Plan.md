@@ -65,7 +65,7 @@ cross-checked against sibling binaries.
   surface is the graphics/text core + a coordinate-ordering primitive (`1F6F`) + data tables.
   **Loader / RLE / input are NOT shared** (Mines of Titan packs resources into `DISK*.DAT` archives
   vs BattleTech's individual files), i.e. Mines of Titan kept the renderer but evolved the loader.
-- **Combat encounter flow documented** (`docs/engine/combat-flow.md`): world-map random encounter →
+- **Combat encounter flow documented** (`docs/combat-system.md` §22): world-map random encounter →
   setup prompts (Engage? / computer-fight? / messages / graphics) → tactical command menu
   (Walk..Begin Fight) → combat messages (miss / hit location) → Flee ("You have eluded your enemies!").
   Live combat data confirmed in segment `0x2A0F`.
