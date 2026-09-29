@@ -35,7 +35,8 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Enemy AI targeting** | ✅ verified (story-state pref table `0x33..0x55`) — but **weapon pick / movement / flee / auto-pilot = open** |
 | **Combat hit animation** | ✅ impact VFX `19EF:18EF` (direct-pixel flash) |
 | **Mech unit sprites** | ✅ `MECHSHAP.CMP` (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`); blitted by `1000:1983` at map tiles; enum in `InceptionTools/Enums/SpriteEnum.cs` |
-| **Left-panel mech portrait** | ❌ **does not exist** — the mech art is the on-map sprite; the rebuild's `MechPortrait.cs` is an invented UI |
+| **Left-panel mech portrait** | ❌ no *persistent* portrait (the mech art is the on-map sprite; `MechPortrait.cs` is an invented always-on panel UI) |
+| **Left-panel event animation** | ◐ real (observed: player taking a hit, a mech firing, a mech stomping an infantry) — art/trigger not yet pinned (C11b) |
 | **Status page** (`fn0800_3D40`/BTSTATS) | ◐ `fn0800_3D40` control flow decoded; combat **"Scan Unit"** handler still unisolated (U1) |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
