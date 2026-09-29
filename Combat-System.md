@@ -4,11 +4,13 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 (encounter **setup / population / positioning** = §20; the world-map encounter **trigger** is in
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
-> **Status (2026-09-28):** the **core formulas were re-verified against the decompilation** — to-hit
+> **Status (2026-09-29):** the **core formulas were re-verified against the decompilation** — to-hit
 > (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation **and dissipation**,
 > ammo, the RNG LFSR, hit-location path A, cluster grouping, damage slot-advance and AI targeting all
-> match the code (see `docs/combat-system.md` "B2 verification"). Remaining: the damage-overflow
-> internals and a full **differential** test. See the
+> match the code (see `docs/combat-system.md` "B2 verification"). The **weapon-definition table** is now
+> fully decoded (base `DS:0x2ED8`, 33×17 B): damage, cluster/personal flag, min-range+heat, packed
+> short/medium range bands, long range, skill class. Remaining: the damage-overflow internals and a full
+> **differential** test. See the
 > [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
@@ -32,9 +34,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Enemy AI targeting** | ✅ verified (story-state pref table `0x33..0x55`) — but **weapon pick / movement / flee / auto-pilot = open** |
 | **Combat hit animation** | ✅ impact VFX `19EF:18EF` (13 frames); left-panel mech animation **undecoded** |
 | **Status page** (`fn0800_3D40`/BTSTATS) | ◐ documented at a high level; combat **"Scan Unit"** undecoded |
+| **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
-Open items are tracked with IDs (**C3/C5–C11, U1, P1/P2, T3**) in
-[`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md).
+Open items are tracked with IDs (**C1–C11, U1, P1/P2, T3**) in
+[`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) — **C1–C5 closed**.
 
 ## Overview
 
