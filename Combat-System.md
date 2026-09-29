@@ -28,9 +28,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | Terrain → **movement cost (MP)** | ❌ none found |
 | Terrain → **heat** (water cooling) | ❌ **not implemented** (heat code reads no terrain) |
 | **Melee weapons** (infantry) | ✅ Cudgel/Knife/Sword/VibroBlade (skill *B&Blades*) |
-| **Mech Kick** | ✅ weapon #32, skill *Kick*, **TN = 3** |
+| **Mech Kick** | ✅ weapon #32, skill *Kick*, **TN = 3**; **damage = kicking mech's tonnage ÷ 5** |
 | **Punch / Club / Charge / DFA** | ❌ not implemented |
 | **Tiles taking fire / area fire** | ❌ none found |
+| **Inferno** | ✅ weapon #11: **0 damage + heat surge** (target counter `0xD576`=3 → +6 heat penalty/round ×3, +18 total) |
 | **Enemy AI targeting** | ✅ verified (story-state pref table `0x33..0x55`) — but **weapon pick / movement / flee / auto-pilot = open** |
 | **Combat hit animation** | ✅ impact VFX `19EF:18EF` (13 frames); left-panel mech animation **undecoded** |
 | **Status page** (`fn0800_3D40`/BTSTATS) | ◐ documented at a high level; combat **"Scan Unit"** undecoded |

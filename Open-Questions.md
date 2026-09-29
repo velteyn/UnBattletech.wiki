@@ -178,10 +178,11 @@ The living gap list now lives in
 [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) (IDs **C1–C11, U1, P1–P3, T3**).
 Closed this session: **C1** (per-unit attack sub-phase), **C2** (damage-overflow jump table `CS:0x118E`),
 **C3** (post-fire message path `1000:5847`), **C4** (heat `penalty/5` = non-zero flag), **C5** (weapon-definition
-table reader + all fields; base `DS:0x2ED8`), **P3** (new-pilot creation `fn11B8_0D58`).
+table reader + all fields; base `DS:0x2ED8`), **C10** (Kick damage = kicking mech's tonnage ÷ 5; Inferno =
+0 damage + heat surge `0xD576`=3 → +18 heat over 3 rounds), **P3** (new-pilot creation `fn11B8_0D58`).
 
 **Still open:** C6 (infantry armour map) · C7 (infantry AI) · C8 (enemy-AI weapon-pick/movement/flee/auto-pilot) ·
-C9 (terrain MP cost) · C10 (Kick damage / Inferno sentinel) · C11 (80 px combat-panel animation) ·
+C9 (terrain MP cost) · C11 (80 px combat-panel animation) ·
 U1 (status screen + combat "Scan Unit") · P1 (salvage) · P2 (injuries) ·
 **T3** (differential emulator-vs-rebuild harness — the keystone).
 
