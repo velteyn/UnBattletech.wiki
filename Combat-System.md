@@ -11,6 +11,11 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > internals and a full **differential** test. See the
 > [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
 
+**Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
+— §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
+(personal weapons + armour: 17-byte record, burst cap 4, armour→health damage), **§24 heat management**
+(gen, pool→penalty, clamp 30, to-hit thresholds; heat sinks *not* modelled).
+
 ## Overview
 
 Turn-based tactical combat on a 12×24 grid with:
