@@ -36,7 +36,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Combat hit animation** | ✅ impact VFX `19EF:18EF` (direct-pixel flash) |
 | **Mech unit sprites** | ✅ `MECHSHAP.CMP` (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`); blitted by `1000:1983` at map tiles; enum in `InceptionTools/Enums/SpriteEnum.cs` |
 | **Left-panel mech portrait** | ❌ no *persistent* portrait (the mech art is the on-map sprite; `MechPortrait.cs` is an invented always-on panel UI) |
-| **Left-panel event animation** | ◐ real (observed: player taking a hit, a mech firing, a mech stomping an infantry) — art/trigger not yet pinned (C11b) |
+| **Left-panel event animation** | ◐ real — the top-left panel is a generic 88×88 **ANM** surface; combat plays `O*.ANM` clips (pilot/cockpit portraits, a mech firing, a mech stomping infantry, a pilot taking a hit). Best-effort render: cockpit `O0`, stomp `O1`, pilot portrait `O5`/`O13`, infantry `O7`, explosion `O9`. Open: verified ANM decoder + the combat dispatch (C11b) |
 | **Status page** (`fn0800_3D40`/BTSTATS) | ◐ `fn0800_3D40` control flow decoded; combat **"Scan Unit"** handler still unisolated (U1) |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 

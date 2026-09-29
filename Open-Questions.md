@@ -189,9 +189,12 @@ U1 (status-screen field layout + combat "Scan Unit") · P1 (salvage) · P2 (inju
 Combat art (C11, mostly closed): the original has **no persistent 80 px mech portrait** — mechs are
 the `MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),
 registered by `18AD:070A` and blitted by `1000:1983`. `MechPortrait.cs` is an invented panel UI.
-**C11b (open):** the top-left panel *does* play **event animations** in combat (observed: player taking
-a hit, a mech firing, a mech stomping an infantry); their art/trigger is not yet pinned (likely
-`O0–O16.ANM` via a combat dispatch, or a MECHSHAP sequence).
+**C11b (art identified, trigger open):** the top-left panel is a generic **88×88 ANM** surface, and
+combat plays `O*.ANM` clips — pilot/cockpit portraits, a mech **firing**, a mech **stomping infantry**,
+a pilot taking a hit. Best-effort render of the real files identified cockpit `O0`, stomp `O1`, pilot
+portrait `O5`/`O13`, infantry squad `O7`, explosion `O9`. The 1988 print ad is an **artist's collage of
+real game pieces** (not a literal screenshot). Still open: a verified ANM frame decoder + the exact
+combat dispatch that plays the clip per attack.
 
 **Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
 **no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal
