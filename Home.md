@@ -32,7 +32,7 @@ faithful as the RE is complete and verified.
 - **[context.md](https://github.com/velteyn/UnBattletech/blob/main/docs/context.md)** — Master overview + known/unknown
 - **[combat-system.md](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)** — Canonical combat spec
 - **[world-map.md](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md)** — Canonical world-map spec
-- **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode/opcode-coverage, ANM, **map→BLD triggers**, memory map
+- **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode/opcode-coverage, ANM, **map→BLD triggers**, **weapon system**, memory map
 - **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
 - **[Combat/movement function map](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/segments-19ef-1000.md)** — runtime segments `0x1000`/`0x19EF` (recovered Spice86 codegen, 254 functions)
