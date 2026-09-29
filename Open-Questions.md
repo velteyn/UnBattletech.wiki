@@ -189,19 +189,19 @@ U1 (status-screen field layout + combat "Scan Unit") · P1 (salvage) · P2 (inju
 Combat art (C11, mostly closed): the original has **no persistent 80 px mech portrait** — mechs are
 the `MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),
 registered by `18AD:070A` and blitted by `1000:1983`. `MechPortrait.cs` is an invented panel UI.
-**C11b (decoder verified, clip→trigger map open):** `O*.ANM` are a **generic 88×88 animation
+**C11b (decoder + player + combat triggers found):** `O*.ANM` are a **generic 88×88 animation
 resource** shown in the top-left panel and reused by the game for many purposes — building/room
 interiors, story dramatisation, and **combat dramatisation** (a mech firing, a mech **stomping** a
 downed pilot, a pilot taking a hit). There is **no "combat ANM" vs "story ANM" split**; the same clips
-are reused. **Decoder ✅ verified** against the real routine `1000:AC12` (`mov dx,0xF20`; literal/repeat
-by control-byte sign; `0x00` extended count is **big-endian**; `xor es:[di],al` delta; returns bytes
-consumed) — it reproduces `O0 = 19` frames. Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`,
-infantry `O7`, **stomp `O9`** (corrected from the earlier `O1` guess), mech firing `O16`. One
-combat-context example: the stomp appears around the post-training **Kurita raid** ("a Kuritan Jenner
-tries to crush you in your Mech's cockpit … you barely escape", `TRAINING.BLD` §17.9), played via the
-location/BLD ANM path `fn135D` — which is why combat code has no direct xref. The 1988 print ad is an
-**artist's collage of real game pieces** (not a literal screenshot). Still open: the full trigger→clip
-map.
+are reused. **Decoder ✅** `1000:AC12` (`mov dx,0xF20`; literal/repeat by control-byte sign; `0x00`
+extended count **big-endian**; `xor es:[di],al` delta) — reproduces `O0 = 19`. **Player ✅**
+`0000:48B7 play_anm(index,mode)` builds `"O<index>.ANM"` and loops decode+blit. **Combat triggers
+(enumerated):** the post-fire path plays **`O16` (0x10, mech firing)** and **`O5` (0x5, pilot)** at
+`1000:52B9`/`52EE`, and `O2` at `1000:1336`; **building/room** interiors go through `0FDC:1C9B`/`1A26`.
+Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`, infantry `O7`, **stomp `O9`**, firing
+`O16`. One story example: the stomp appears around the post-training **Kurita raid** (`TRAINING.BLD`
+§17.9). The 1988 print ad is an **artist's collage of real game pieces** (not a literal screenshot).
+Still open: the variable-index sites + the guard meaning of `0x2E3A`/`0x4586`.
 
 **Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
 **no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal
