@@ -182,9 +182,13 @@ table reader + all fields; base `DS:0x2ED8`), **C10** (Kick damage = kicking mec
 0 damage + heat surge `0xD576`=3 → +18 heat over 3 rounds), **P3** (new-pilot creation `fn11B8_0D58`).
 
 **Still open:** C6 (infantry armour map) · C7 (infantry AI) · C8 (enemy-AI weapon-pick/movement/flee/auto-pilot) ·
-C9 (terrain MP cost) · C11 (80 px combat-panel animation) ·
-U1 (status screen + combat "Scan Unit") · P1 (salvage) · P2 (injuries) ·
+C9 (terrain MP cost) · C11 (only the `DS:0x5008` cue-command table + mech-type→sprite map remain — the
+art is decoded) · U1 (status-screen field layout + combat "Scan Unit") · P1 (salvage) · P2 (injuries) ·
 **T3** (differential emulator-vs-rebuild harness — the keystone).
+
+Combat art (C11, mostly closed): the original has **no 80 px mech portrait** — mechs are the
+`MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),
+registered by `18AD:070A` and blitted by `1000:1983`. `MechPortrait.cs` is an invented panel UI.
 
 **Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
 **no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal

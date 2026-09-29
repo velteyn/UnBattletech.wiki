@@ -33,8 +33,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Tiles taking fire / area fire** | ❌ none found |
 | **Inferno** | ✅ weapon #11: **0 damage + heat surge** (target counter `0xD576`=3 → +6 heat penalty/round ×3, +18 total) |
 | **Enemy AI targeting** | ✅ verified (story-state pref table `0x33..0x55`) — but **weapon pick / movement / flee / auto-pilot = open** |
-| **Combat hit animation** | ✅ impact VFX `19EF:18EF` (13 frames); left-panel mech animation **undecoded** |
-| **Status page** (`fn0800_3D40`/BTSTATS) | ◐ documented at a high level; combat **"Scan Unit"** undecoded |
+| **Combat hit animation** | ✅ impact VFX `19EF:18EF` (direct-pixel flash) |
+| **Mech unit sprites** | ✅ `MECHSHAP.CMP` (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`); blitted by `1000:1983` at map tiles; enum in `InceptionTools/Enums/SpriteEnum.cs` |
+| **Left-panel mech portrait** | ❌ **does not exist** — the mech art is the on-map sprite; the rebuild's `MechPortrait.cs` is an invented UI |
+| **Status page** (`fn0800_3D40`/BTSTATS) | ◐ `fn0800_3D40` control flow decoded; combat **"Scan Unit"** handler still unisolated (U1) |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
 Open items are tracked with IDs (**C1–C11, U1, P1/P2, T3**) in
