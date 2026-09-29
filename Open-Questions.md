@@ -189,16 +189,19 @@ U1 (status-screen field layout + combat "Scan Unit") · P1 (salvage) · P2 (inju
 Combat art (C11, mostly closed): the original has **no persistent 80 px mech portrait** — mechs are
 the `MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),
 registered by `18AD:070A` and blitted by `1000:1983`. `MechPortrait.cs` is an invented panel UI.
-**C11b (system understood, clip→trigger map open):** `O*.ANM` are a **generic 88×88 animation
+**C11b (decoder verified, clip→trigger map open):** `O*.ANM` are a **generic 88×88 animation
 resource** shown in the top-left panel and reused by the game for many purposes — building/room
 interiors, story dramatisation, and **combat dramatisation** (a mech firing, a mech **stomping** a
 downed pilot, a pilot taking a hit). There is **no "combat ANM" vs "story ANM" split**; the same clips
-are reused. One combat-context example: the stomp appears around the post-training **Kurita raid** ("a
-Kuritan Jenner tries to crush you in your Mech's cockpit … you barely escape", `TRAINING.BLD` §17.9),
-played via the location/BLD ANM path `fn135D` — which is why combat code has no direct xref. Best-effort
-render: cockpit `O0`, stomp `O1`, pilot portrait `O5`/`O13`, infantry `O7`, explosion `O9`. The 1988
-print ad is an **artist's collage of real game pieces** (not a literal screenshot). Still open: a
-verified ANM frame decoder + the full trigger→clip map.
+are reused. **Decoder ✅ verified** against the real routine `1000:AC12` (`mov dx,0xF20`; literal/repeat
+by control-byte sign; `0x00` extended count is **big-endian**; `xor es:[di],al` delta; returns bytes
+consumed) — it reproduces `O0 = 19` frames. Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`,
+infantry `O7`, **stomp `O9`** (corrected from the earlier `O1` guess), mech firing `O16`. One
+combat-context example: the stomp appears around the post-training **Kurita raid** ("a Kuritan Jenner
+tries to crush you in your Mech's cockpit … you barely escape", `TRAINING.BLD` §17.9), played via the
+location/BLD ANM path `fn135D` — which is why combat code has no direct xref. The 1988 print ad is an
+**artist's collage of real game pieces** (not a literal screenshot). Still open: the full trigger→clip
+map.
 
 **Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
 **no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal
