@@ -190,8 +190,13 @@ C9 (terrain MP cost) · **C11b** (left-panel event animations: remaining variabl
 P1 (**salvage mechanics** — presence confirmed, code path open) · P2 (injuries) ·
 **T3** (differential emulator-vs-rebuild harness — the keystone).
 Closed 2026-10-13: **C8** (enemy-AI weapon pick / movement / auto-pilot / flee — full rules in
-`docs/combat-system.md §3.1–§3.4`) and **P1 presence** (9 salvage strings + Tech skill verified;
-mechanics under trace).
+`docs/combat-system.md §3.1–§3.4`; flee handler isolated with 25% roll + Jenners/arena gates;
+enemy infantry rout ×2) and **P1 mechanics** (salvage routines `0000:71B2/76A9/7AFB` on the
+`1000:1ABA` victory path: upgrade-count-gated scavenge, tier table `DS:0xFA2`, Y/N wreck grants,
+pocket-looting — no Tech roll exists; see `§25.6`). Hunt finds: **Spectator unit record + kill-noun exist** in the EXE (spawner
+open); scene→ANM table dumped (`DS:0x141A` — O17–O21 are cutscene clips, **O15 the sole static
+orphan**); 28th BLD opcode `0xE7` implemented-but-unemitted; cache-door flag is HUT's `0x36`
+(+ orphan `0x35`); all five named files (DEMOFILE/TINYLAND/WWOODBT/ENDMECH/INFOCOM) referenced.
 Closed 2026-10-13: **U1** (stats = `0800:3D40` 3-column overview vs `0DAB:1467` BTSTATS detail browser;
 combat Scan Unit = `183B:14C3`→`183B:2591`→`0DAB:1467`) and **C11 cue stream** (`DS:0x5008` =
 PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
