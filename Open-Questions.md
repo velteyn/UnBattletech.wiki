@@ -192,6 +192,14 @@ P1 (salvage) · P2 (injuries) ·
 Closed 2026-10-13: **U1** (stats = `0800:3D40` 3-column overview vs `0DAB:1467` BTSTATS detail browser;
 combat Scan Unit = `183B:14C3`→`183B:2591`→`0DAB:1467`) and **C11 cue stream** (`DS:0x5008` =
 PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
+Residuals closed later 2026-10-13 (REA + Ghidra 12.1.4): cue workers `27C5:02A3/02EB/0345/03A8/040B`
+(count×(inner+delay); `0x3EB` vs `0x3EC` = leaf `0747` vs `07DA`); stream reader `1732`
+(far-ptr table `DS:[0x1F6+id*4]`, ops `FD/FE/FF`, re-armed per pass); `0B5E` = 0-based u16 menu
+(Enter/Space confirm, ESC cancels); 11-bar pairing + heat args; `2DA8` = unit refresh/setup
+(not cell-draw); `207F:104E` = tile-attr lookup. **OPEN micros** (need live combat trace):
+per-mech stream bytes, `0xFF`-op intent, leaf PIT details, actuator outcome enum.
+**Boot wall**: space-mash auto-Continue parks in the blank state — prefer the Load-Game route
+(`GAME1`/`GAME2` enabled in the data dir).
 
 Combat art (C11, mostly closed): the original has **no persistent 80 px mech portrait** — mechs are
 the `MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),

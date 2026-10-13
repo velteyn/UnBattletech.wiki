@@ -71,7 +71,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 **Phase 5** — ANM animation system + ViewportManager (runtime ANM decompression, layout management) — code present, unverified.
 
-**Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`) — code present, unverified.
+**Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`; 2026-10-13: fast-forward to `28a877fc`, clean rebuild, no API breaks) — code present, unverified.
 
 > "Done" here means **code present**, not **behaviour verified**. The authoritative plan is
 > [`docs/rebuild/roadmap.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).

@@ -159,7 +159,7 @@ Completed June 2026:
 
 **Stock market (RE + dispatcher)** — `StockEntry` class (26 bytes, stride `0x1A`, DS:0xD390) with 6 fields; `Fn1CD3Dispatcher` cases 0x2A/0x2B seed/refresh entries; `GameState.NewGameInit` sets prices 100/150/200. Three tickers: DefHes, NasDiv, BakPhar. Stock UI is driven by `COMSTAR.BLD` bytecode; a dedicated Godot stock UI is still pending.
 
-**Spice86 `master` sync** — the emulator stack now builds against upstream Spice86 `master`. Upstream replaced `ILoggerService` with `Microsoft.Extensions.Logging.ILogger` and bumped ModelContextProtocol to `2.2.0`; the MCP transport fix lives upstream as PR #2246.
+**Spice86 `master` sync** — the emulator stack now builds against upstream Spice86 `master` (2026-10-13: `28a877fc`, 0 errors, no API breaks). Upstream replaced `ILoggerService` with `Microsoft.Extensions.Logging.ILogger` and bumped ModelContextProtocol to `2.2.0`; the MCP transport fix lives upstream as PR #2246.
 
 **MCP screen capture tools** — `bt_screenshot` + `bt_read_video_mode` let the AI visually orient inside the emulated game:
 - Text modes (0x03 boot prompts) read char/attr pairs from `B800:0000` → 80×25 readable text
