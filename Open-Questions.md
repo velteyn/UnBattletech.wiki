@@ -182,9 +182,12 @@ table reader + all fields; base `DS:0x2ED8`), **C10** (Kick damage = kicking mec
 0 damage + heat surge `0xD576`=3 → +18 heat over 3 rounds), **P3** (new-pilot creation `fn11B8_0D58`).
 
 **Still open:** C6 (infantry armour map) · C7 (infantry AI) · C8 (enemy-AI weapon-pick/movement/flee/auto-pilot) ·
-C9 (terrain MP cost) · **C11b** (left-panel event animations: hit/fire/stomp-infantry) ·
-U1 (status-screen field layout + combat "Scan Unit") · P1 (salvage) · P2 (injuries) ·
+C9 (terrain MP cost) · **C11b** (left-panel event animations: remaining variable-index sites/guards) ·
+P1 (salvage) · P2 (injuries) ·
 **T3** (differential emulator-vs-rebuild harness — the keystone).
+Closed 2026-10-13: **U1** (stats = `0800:3D40` 3-column overview vs `0DAB:1467` BTSTATS detail browser;
+combat Scan Unit = `183B:14C3`→`183B:2591`→`0DAB:1467`) and **C11 cue stream** (`DS:0x5008` =
+PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
 
 Combat art (C11, mostly closed): the original has **no persistent 80 px mech portrait** — mechs are
 the `MECHSHAP.CMP` on-map sprites (Locust/Commando 2-frame walks, wrecks, Fire/Impact `0x7C-0x7F`),
