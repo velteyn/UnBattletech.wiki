@@ -185,10 +185,13 @@ Closed this session: **C1** (per-unit attack sub-phase), **C2** (damage-overflow
 table reader + all fields; base `DS:0x2ED8`), **C10** (Kick damage = kicking mech's tonnage ÷ 5; Inferno =
 0 damage + heat surge `0xD576`=3 → +18 heat over 3 rounds), **P3** (new-pilot creation `fn11B8_0D58`).
 
-**Still open:** C6 (infantry armour map) · C7 (infantry AI) · C8 (enemy-AI weapon-pick/movement/flee/auto-pilot) ·
+**Still open:** C6 (infantry armour map) · C7 (infantry AI) ·
 C9 (terrain MP cost) · **C11b** (left-panel event animations: remaining variable-index sites/guards) ·
-P1 (salvage) · P2 (injuries) ·
+P1 (**salvage mechanics** — presence confirmed, code path open) · P2 (injuries) ·
 **T3** (differential emulator-vs-rebuild harness — the keystone).
+Closed 2026-10-13: **C8** (enemy-AI weapon pick / movement / auto-pilot / flee — full rules in
+`docs/combat-system.md §3.1–§3.4`) and **P1 presence** (9 salvage strings + Tech skill verified;
+mechanics under trace).
 Closed 2026-10-13: **U1** (stats = `0800:3D40` 3-column overview vs `0DAB:1467` BTSTATS detail browser;
 combat Scan Unit = `183B:14C3`→`183B:2591`→`0DAB:1467`) and **C11 cue stream** (`DS:0x5008` =
 PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
