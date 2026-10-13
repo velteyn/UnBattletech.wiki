@@ -91,6 +91,10 @@ primitive and whether we have fully mapped its workflow**.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   SPACE → **Load Game** → pick it. Slot 5 loads the **map with your party**; **walk** until a random
   encounter fires to enter combat, which **live-confirmed** the `0x2A0F` segment.
+- **Boot-wall note (2026-10-13)**: the space-mash auto-Continue path parks in the blank state
+  (`credits=0`, tile `(34,12)`, CPU in BIOS `F000:0011`) — NEW_GAME_INIT never runs that way.
+  Prefer the Load-Game route above (`GAME1`/`GAME2` are enabled in the data dir); navigate menus
+  with per-screen observation instead of blind spaces.
 
 ## 9. COMSTAR (stock market) location — SOLVED (2026-09-28)
 
