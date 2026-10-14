@@ -157,7 +157,7 @@ Completed June 2026:
 
 **Emulator A:/B: drive fix** — Game runs with DOS default drive = A: but only C: was mounted, so `INFOCOM.CMP` failed to resolve. Fixed by mounting A: and B: to the C: game-data folder via the public `Dos.MountFolderAsFloppy()` API, called from `BattleTechOverrideSupplier.MountGameDataOnFloppyDrives()` (moved out of Spice86's `DosDriveManager` so upstream PRs stay generic). Full startup sequence now completes end-to-end.
 
-**Stock market (RE + dispatcher)** — `StockEntry` class (26 bytes, stride `0x1A`, DS:0xD390) with 6 fields; `Fn1CD3Dispatcher` cases 0x2A/0x2B seed/refresh entries; `GameState.NewGameInit` sets prices 100/150/200. Three tickers: DefHes, NasDiv, BakPhar. Stock UI is driven by `COMSTAR.BLD` bytecode; a dedicated Godot stock UI is still pending.
+**Stock market (RE + dispatcher)** — `StockEntry` class (26 bytes, stride `0x1A`, DS:0xD390) with 6 fields; holdings at `D374/D378/D37C` (uint32, buy/sell-tested live 2026-10-14); three tickers: DefHes, NasDiv, BakPhar. ⚠️ Live findings vs old model: F5 `0x2A` fires only in THEATER (position-save + scratch seed), `0x2B` only in TRAINING (entry0 refresh) — neither is ComStar-specific; COMSTAR.BLD uses shop cases `0x06/0x07/0x08`; trend bytes are RNG-seeded, not `0x77`/`0x70` visit markers; prices ~3100, not 100/150/200. Full live memory map in `docs/economy.md`. Stock UI is driven by `COMSTAR.BLD` bytecode; a dedicated Godot stock UI is still pending.
 
 **Spice86 `master` sync** — the emulator stack now builds against upstream Spice86 `master` (2026-10-13: `28a877fc`, 0 errors, no API breaks). Upstream replaced `ILoggerService` with `Microsoft.Extensions.Logging.ILogger` and bumped ModelContextProtocol to `2.2.0`; the MCP transport fix lives upstream as PR #2246.
 
@@ -168,7 +168,7 @@ Completed June 2026:
 - Also fixed `DsAddr` to use the fixed game data segment `0x1DE9` (runtime DS varies per scene: 0x1DE9=world map, 0x3858=building interiors)
 
 ## Next: Phase 7 — Polish & Migration
-- Godot stock-market UI on top of `Fn1CD3Dispatcher` cases 0x2A/0x2B
+- Godot stock-market UI on the live-verified holdings/table model (`docs/economy.md`) — not the old 0x2A/0x2B attribution
 - ViewportManager refactor to w4FBC-style narrow-flag model
 - TileMapLayer migration (TileMap → TileMapLayer for Godot 4.4 compat)
 - End-to-end playtest & bugfixing

@@ -57,7 +57,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Combat (2D6 to-hit, LoS, AI) | 🟡 ~90% documented; parts **inferred**; never diffed vs original |
 | Story system (3-layer state machine) | 🟡 implemented; `b0057` et al. semantics **inferred** |
-| Economy/shop/inventory | 🟡 stock UI flow observed live; day-cycle code **open** |
+| Economy/shop/inventory | 🟡 buy/sell validated live (holdings `D374/D378/D37C`, 26 B table, exact debits); old 0x2A/0x2B attribution disproven — see `docs/economy.md`; day-cycle/fee isolation open |
 | Memory map (100+ addresses) | 🟢 solid (segment model confirmed live) |
 | Animation format (ANM) | 🟢 format documented; **no ANM assets in repo** |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
