@@ -165,16 +165,14 @@ MAP1's slots 1/2 reproduce the live **Citadel `(34,10)`** / **ComStar `(51,10)`*
 **start map = MAP1**. The earlier "tile property `0x32C6`" theory was wrong. Full table:
 [`docs/formats/map-bld-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/map-bld-triggers.md).
 
-## 10. Cadet economy & the day cycle (Pacifica Training Center)
+## 10. Cadet economy & the day cycle (Pacifica Training Center) — mechanism decoded 2026-10-14
 
-While Jason is a **cadet**, time passing earns a **minimal salary/allowance** (**+15 cr** per tick). The
-allowance is **finite** — it **stops after a while**, so idling will not fund you.
-
-To earn more you must advance the day by **sleeping at the barracks** — but sleeping is **gated**: you
-must first **complete that day's training-center mission** (one mission per day).
-
-> Loop: training-center mission (1/day) → sleep at barracks → new day → allowance accrues → repeat.
-> *(Reported from playtesting; exact tick period / stop threshold / mission counter not yet located in code.)*
+While Jason is a **cadet**, the account ticks **+15 cr** iff **wealth (credits + 3 stock holdings)
+< 50** (`fn0800_29F5` threshold from `D33F/D340`; `ADD [0xD370],15`), every time the free-running
+`D323` countdown hits 0 (256 main-loop passes ≈ 5 min). The "finite" behavior is the wealth cap,
+not a day count. `D310≠0` (arena latch) suppresses it; the same block grows stocks
+(`holdings×100÷divisor`, BakPhar clamp). Full rule + live confirmation in `docs/economy.md` and
+`docs/story/story-system.md` §17.11.
 
 ## 12. Combat depth & rules fidelity — open items (2026-09-29)
 
