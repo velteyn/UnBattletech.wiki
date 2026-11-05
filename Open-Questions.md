@@ -86,7 +86,7 @@ primitive and whether we have fully mapped its workflow**.
 - **No main menu observed**: boot goes title → copyright + "Is this your first time playing
   BattleTech? Yes/No" → gameplay (auto-starts/continues).
 - A fresh boot with all `GAME*` saves removed still starts on the world map at ~(34,12) with
-  `Jason` and **C-Bills 20**. There is **no F5 new-game case at all**: case `0x23` was mislabeled NEW_GAME_INIT — it is arena/room combat setup (`1CD3:1062` → `fn0FDC_0629(8)`); init lives in `fn0800_4DC7` (direct code calls). The 1500-cr figure survives only in the rebuild's (wrong) `NewGameInit` — unhomed micro-item.
+  `Jason` and **C-Bills 50** (`0x2A0F:0xD370`, display-verified 2026-11-05 — supersedes the old "20" for this path; `bt_get_state` wrongly reports 0, tool bug). There is **no F5 new-game case at all**: case `0x23` was mislabeled NEW_GAME_INIT — it is arena/room combat setup (`1CD3:1062` → `fn0FDC_0629(8)`); init lives in `fn0800_4DC7` (direct code calls). The 1500-cr figure survives only in the rebuild's (wrong) `NewGameInit` — unhomed micro-item.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   SPACE → **Load Game** → pick it. Slot 5 loads the **map with your party**; **walk** until a random
   encounter fires to enter combat, which **live-confirmed** the `0x2A0F` segment.
