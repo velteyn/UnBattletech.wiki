@@ -107,7 +107,7 @@ Station** entrance is ≈ `(51,10)`, the gap between the building's two red wing
 domes) → *"Will you enter the ComStar Station? Yes/No"*. Inside: *"You are standing in the entry hall
 of an official ComStar hyperpulse generator station… Will you: Inspect your accounts / Talk to
 others / Leave."* COMSTAR also exists in **other cities** (so the earlier `(27,9) map 2` note may
-describe a *different* city). `fn1CD3` case 0x05 is the SPACE-menu stock handler (`fn0800_35D3`).
+describe a *different* city). `fn1CD3` case **0x07** is the COMSTAR stock handler (INVEST strings `DS:0x4B3B` via `1CD3:0734+`); `fn0800_35D3` is **Save Game**, `fn0800_32B3` is **Load Game**. Corrected 2026-11-05..
 
 **Also corrected**: a fresh game starts with a **small balance (~20) that ticks +15 (allowance)** —
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
