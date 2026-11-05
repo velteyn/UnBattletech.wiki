@@ -65,10 +65,10 @@ bash run.sh        # Run via xvfb-run godot
 ### Phase 3: BLD Interpreter ✅
 - BLD loader with decryption
 - Cipher decoder
-- Opcode dispatch (26 opcodes)
+- Opcode dispatch (28 opcodes; `ED` = idx/threshold/LE-target, match→jump — the rebuild still reads 2 bytes and skips the check)
 - Narrative markers
 - Dialogue UI
-- fn1CD3_0004 dispatch (all 47 cases, real implementations)
+- fn1CD3_0004 dispatch (all 47 cases, real implementations — **except `0x23`, which the rebuild implements as new-game init but the binary implements as arena/room combat setup** `1CD3:1062 → fn0FDC_0629(8)`; entering an arena bout in the rebuild would wipe the run)
 - Conditional system (RNG, state, credit checks)
 - Shop system (display/buy/sell/heal)
 - Room handlers (fn11B8 dispatch)
@@ -96,7 +96,7 @@ Complete (June 2026):
 
 **Entry**: BLD `SHOP_DISPATCH 0x2D` → `Fn1CD3Dispatcher.CombatEncounter()` → `GameMode.Combat` → `GameLoop.StartCombatEncounter()` → `CombatManager.StartCombat()`
 
-**World map random encounters** — EVERY frame while in WorldMap mode, `(RNG & EncounterMask) == 0` triggers a combat encounter with 63-frame cooldown (`bD335`). EncounterMask starts at `0x1F` (1/32 frames ≈ 2/sec) and reduces to `0x7F` (1/128 ≈ 0.5/sec) after first victory. View visibility properly restored on combat → world transition.
+**World map random encounters** — EVERY frame while in WorldMap mode, `(RNG & EncounterMask) == 0` triggers a combat encounter. EncounterMask is `0x1F` (≈1/32) while the traitor is aboard, restored to `0x7F` (≈1/128) after his cleanup (S1); uniform purchase also sets `0x7F` (S2). The new-game baseline is still OPEN (new game zeroes `D30C`, and mask `0` would fire every frame — something must set it; unmapped). `bD335` is the heal cooldown (63 ticks), not an encounter cooldown. View visibility properly restored on combat → world transition.
 
 ## Remaining Gaps (Closed June 2026)
 
@@ -147,7 +147,7 @@ Completed June 2026:
 
 **Map cursor animation** — Frame-based spritesheet with RegionRect cycling replaces old Modulate-toggle blink.
 
-**Combat mech panel ANM** (`MechPortrait.cs`):
+**Combat mech panel ANM** (`MechPortrait.cs` — **invented UI, not a port**: the original has no persistent 80 px portrait):
 - Uses MECHSHAP 24×24 Locust/Commando sprites scaled to 48×48
 - Builds runtime spritesheet, cycles frames on timer
 - State mapping: Idle (4fps), Moving (8fps), Firing (yellow overlay 300ms), TakingDamage (red overlay 400ms)

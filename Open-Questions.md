@@ -39,15 +39,14 @@ inventory flags (offsets `0x24`/`0x25`). Repo: `docs/story/story-system.md` §17
 is set per scene by `fn135D` (`0x8B`/`0x21`). `0xFF` = maximally blocking. (The old "which bit" framing
 was wrong.) Repo: `docs/world-map.md` §7a.
 
-## 3b. (old) Tile attributes / terrain collision
+## 3b. (old) Tile attributes / terrain collision — SUPERSEDED by §3 + C9 (2026-11-04)
 
-`3000:32C6` holds tile properties; which bit is "water", which is "wall", and the movement-cost
-reader (distinct from the damage check at `13DDC`) are not confirmed.
+~`3000:32C6` holds tile properties; which bit is "water", which is "wall", and the movement-cost
+reader (distinct from the damage check at `13DDC`) are not confirmed.~ **Closed:** one property byte, passability = `prop < t0150`; all `0x32C6` readers enumerated (to-hit +1, `0xFF` gates, pathfinding scan at `183B:19B6`); **no per-terrain movement cost exists**.
 
-## 4. World-map data load path
+## 4. World-map data load path — loaders mapped (E4)
 
-Where `TRAINING.BLD` / tile data get loaded (heap `384B` vs seg `2A02`); visibility is bit-packed
-128×128 at save offset `0x04F9`.
+Title chain `BTTLTECH`←`fn0800_4621`, combat/local maps `MAP15`←`fn135D_055A` via `1F3D:0814` (`docs/formats/file-formats.md`). Visibility is bit-packed 128×128 at save offset `0x04F9`. The old heap-`384B`-vs-seg-`2A02` wording is retired.
 
 ## 5. Ammo "bridge"
 
@@ -78,16 +77,16 @@ primitive and whether we have fully mapped its workflow**.
 - How viewports are **pushed/popped** per screen (modal/combat/stat) — we know `w4FBC`/`w014A`,
   not a general save/restore.
 - Relationship to the later Westwood engine viewport model.
-- Whether a viewport primitive lives in the **not-decompiled segments** (`19EF`/`1000`).
+- Whether a viewport primitive lives in the **recovered segments** (`19EF`/`1000`, now in `reko/gencode/` + `gencode-current/`) — re-examine against the recovered code.
 
 **Investigation needed**: trace `fn207F_24D7` callers and the seg-`0x246C` config struct.
 
-## 8. New-game start state & reaching combat (open)
+## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
 - **No main menu observed**: boot goes title → copyright + "Is this your first time playing
   BattleTech? Yes/No" → gameplay (auto-starts/continues).
 - A fresh boot with all `GAME*` saves removed still starts on the world map at ~(34,12) with
-  `Jason` and **C-Bills 20** (not `NEW_GAME_INIT`'s 1500), so `NEW_GAME_INIT` may not run on this path.
+  `Jason` and **C-Bills 20**. There is **no F5 new-game case at all**: case `0x23` was mislabeled NEW_GAME_INIT — it is arena/room combat setup (`1CD3:1062` → `fn0FDC_0629(8)`); init lives in `fn0800_4DC7` (direct code calls). The 1500-cr figure survives only in the rebuild's (wrong) `NewGameInit` — unhomed micro-item.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   SPACE → **Load Game** → pick it. Slot 5 loads the **map with your party**; **walk** until a random
   encounter fires to enter combat, which **live-confirmed** the `0x2A0F` segment.
@@ -183,18 +182,14 @@ Closed this session: **C1** (per-unit attack sub-phase), **C2** (damage-overflow
 table reader + all fields; base `DS:0x2ED8`), **C10** (Kick damage = kicking mech's tonnage ÷ 5; Inferno =
 0 damage + heat surge `0xD576`=3 → +18 heat over 3 rounds), **P3** (new-pilot creation `fn11B8_0D58`).
 
-**Still open:** C6 (infantry armour map) · C7 (infantry AI) ·
-C9 (terrain MP cost) · **C11b** (left-panel event animations: remaining variable-index sites/guards) ·
-P1 (**salvage mechanics** — presence confirmed, code path open) · P2 (injuries) ·
-**T3** (differential emulator-vs-rebuild harness — the keystone).
+**All closed since:** C6 (armour map + max table), C7 (equipped-weapon shortcut, shared target table), C9 (no terrain MP cost — all `0x32C6` readers enumerated), P1 (salvage routines `0000:71B2/76A9/7AFB`), P2 (wounded = derived; cases `0x17`+`0x18` dice engine), **S1–S13 story gaps** (traitor, uniform, training grading + cracked quiz, skill economy, speed-shop, repairs, garage/theft, video-store, lockpick refuted, hut quiz, hut gating, map room, arena — see WIP), **C11b** (16-site ANM trigger map, O15 = boot, EA-scripted O9, guards `2E3A`/`4586`). **Remaining: T3** (differential harness — the keystone) **+ per-item live recipes** (filed in WIP).
 Closed 2026-10-13: **C8** (enemy-AI weapon pick / movement / auto-pilot / flee — full rules in
 `docs/combat-system.md §3.1–§3.4`; flee handler isolated with 25% roll + Jenners/arena gates;
 enemy infantry rout ×2) and **P1 mechanics** (salvage routines `0000:71B2/76A9/7AFB` on the
 `1000:1ABA` victory path: upgrade-count-gated scavenge, tier table `DS:0xFA2`, Y/N wreck grants,
 pocket-looting — no Tech roll exists; see `§25.6`). Hunt finds: **Spectator unit record + kill-noun exist** in the EXE (spawner
-open); scene→ANM table dumped (`DS:0x141A` — O17–O21 are cutscene clips, **O15 the sole static
-orphan**); 28th BLD opcode `0xE7` implemented-but-unemitted; cache-door flag is HUT's `0x36`
-(+ orphan `0x35`); all five named files (DEMOFILE/TINYLAND/WWOODBT/ENDMECH/INFOCOM) referenced.
+open); scene→ANM table dumped (`DS:0x141A` — O17–O21 are cutscene clips; **O15 = game-boot trigger** (`0800_0000`)); 28th BLD opcode `0xE7` implemented-but-unemitted; cache-door flag is HUT's `0x36`
+(+ `0x35` = heal cooldown — HUT's SET collides and decays); all five named files (DEMOFILE/TINYLAND/WWOODBT/ENDMECH/INFOCOM) referenced.
 Closed 2026-10-13: **U1** (stats = `0800:3D40` 3-column overview vs `0DAB:1467` BTSTATS detail browser;
 combat Scan Unit = `183B:14C3`→`183B:2591`→`0DAB:1467`) and **C11 cue stream** (`DS:0x5008` =
 PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
@@ -222,7 +217,7 @@ extended count **big-endian**; `xor es:[di],al` delta) — reproduces `O0 = 19`.
 Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`, infantry `O7`, **stomp `O9`**, firing
 `O16`. One story example: the stomp appears around the post-training **Kurita raid** (`TRAINING.BLD`
 §17.9). The 1988 print ad is an **artist's collage of real game pieces** (not a literal screenshot).
-Still open: the variable-index sites + the guard meaning of `0x2E3A`/`0x4586`.
+**Closed 2026-11-05:** 16 static sites (O15 boot, EA-scripted clips, entries O0, combat O16/O5/O2 + 1AE8 variable site); guards closed (`0x2E3A` = post-combat outcome word via `183B:2556`; `0x4586` = story-pending flag via `1631:11AB`). Leftovers are live-only (clip contents, mode semantics, `[bp-24]` source, `2556` enum, `4586` lifecycle, `4602` remap).
 
 **Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
 **no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal

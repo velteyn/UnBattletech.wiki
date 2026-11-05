@@ -22,7 +22,7 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 - **Code segments**: 23 segments covering game loop, combat, rendering, BLD interpreter
 
 ### Combat System
-- Turn-based, 24 unit slots (4 player + 8 infantry + 12 enemy mechs)
+- Turn-based, 24 unit slots (0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry — C7-corrected)
 - 2D6 to-hit resolution with skill, terrain, heat, and story modifiers
 - 8-direction ray-cast Line of Sight
 - Twin 12×24 fog of war grids

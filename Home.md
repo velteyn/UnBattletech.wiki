@@ -52,7 +52,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | System | Status |
 |--------|--------|
 | BLD format, cipher decoder, story text | 🟢 round-trip BLD↔JSON byte-identical |
-| BLD opcode interpreter (26) | 🟡 unknown opcodes skipped; no E2E playthrough |
+| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); never played end-to-end (rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Combat (2D6 to-hit, LoS, AI) | 🟡 ~90% documented; parts **inferred**; never diffed vs original |

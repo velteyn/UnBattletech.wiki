@@ -25,8 +25,7 @@ BLD files are bytecode scripts that drive all building/room interactions. Each o
 
 Bytes 0x57-0x96 map to letters via a substitution table (reverse-engineered from the original game EXE). Bytes 0x80-0xE3 are structural markers (narrative mode, punctuation, price encoding).
 
-> ⚠️ The Godot interpreter implements 26 opcodes; **unknown opcodes are silently skipped**, and it has
-> never been played end-to-end. Treat its output as *unverified*.
+> ⚠️ The Godot interpreter implements 28 opcodes; **two are wrong**: `ED` UnitCheckLoop consumes 2 bytes instead of 4 (`idx/threshold/LE-target`) and skips the skill check + jump entirely, and `0x23` in the `F5` dispatch is implemented as new-game init but is really arena/room combat setup. Neither has been played end-to-end. Treat its output as *unverified*.
 
 ## Opcode coverage (2026-09-28 audit)
 
@@ -51,6 +50,9 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 | Opcode | Name |
 |--------|------|
 | `0xE4` | WRITE_CHAR — Emit decoded character |
+| `0xE8` | RNG_CHECK — Skip next opcode unless `(RNG() & mask)==0` |
+| `0xEA` | COND_STATE_ACTION — If `w3938==0`, play ANM `O<cond>` mode `<action>` (the scripted-ANM trigger, C11b) |
+| `0xED` | UNIT_CHECK_LOOP — **4 bytes** (`idx`, `thresh`, LE target): loop 8 unit slots, match if `C618[slot·0x11+idx] ≥ thresh` (idx 5→Tech, 6→Medical); **match→jump, else continue** (thresholds ≥244 = NOP) |
 | `0xEC` | CHECK_FLAG_EC — Branch on TrainingComplete flag |
 | `0xEB` | CHECK_FLAG_EB — Branch on Milestone flag |
 | `0xF5` | SHOP_DISPATCH — Dispatch to fn1CD3 (47 cases) |
