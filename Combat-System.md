@@ -4,9 +4,9 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 (encounter **setup / population / positioning** = §20; the world-map encounter **trigger** is in
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
-> **Status (2026-09-29):** the **core formulas were re-verified against the decompilation** — to-hit
+> **Status (2026-09-29, RNG corrected 2026-11-08):** the **core formulas were re-verified against the decompilation** — to-hit
 > (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation **and dissipation**,
-> ammo, the RNG LFSR, hit-location path A, cluster grouping, damage slot-advance and AI targeting all
+> ammo, the RNG (a **3-byte rotate at `19FC:0BC0`**, *not* an LFSR), hit-location path A, cluster grouping, damage slot-advance and AI targeting all
 > match the code (see `docs/combat-system.md` "B2 verification"). The **weapon-definition table** is now
 > fully decoded (base `DS:0x2ED8`, 33×17 B): damage, cluster/personal flag, min-range+heat, packed
 > short/medium range bands, long range, skill class. Remaining: the damage-overflow internals and a full
@@ -79,9 +79,12 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 
 ## Rebuild Status
 
-> ⚠️ The Godot combat code is a **re-implementation of this spec, not a verified port** — its RNG,
+> ⚠️ The Godot combat code is a **re-implementation of this spec, not a verified port** — its
 > to-hit, damage and AI have **never been diffed** against the original. Treat it as *unverified*
-> until parity testing passes.
+> until parity testing passes. **RNG update (2026-11-08):** the original's random source is a
+> 3-byte rotate at `19FC:0BC0` (state `0x3858:0x4FC0`), now ported exactly in
+> `Scripts/Combat/CombatRng.cs` (9 Runner vectors, 105/105 pass). The earlier "24-bit LFSR"
+> description was wrong.
 
 C# code: [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI/Scripts/Combat).
 See [Rebuild-Progress](Rebuild-Progress) and the [true roadmap](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md) (Track 3 = differential validation).

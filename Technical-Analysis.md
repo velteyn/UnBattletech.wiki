@@ -43,3 +43,20 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 
 ### Memory Map
 - Full memory map + address reference in **[`docs/formats/memory-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/memory-map.md)**
+
+### Authors' test bench (2026-11-08)
+The shipped game contains the authors' own test/debug harness — no cheat menu, but real tooling:
+- **`DEMOFILE`** — a 1023-byte recorded keystroke macro used by the attract demo. The game ships
+  a record/playback engine; the **playback wrapper is the universal key-wait** (`173D:0259` →
+  runtime `18BA:0259`, file `0x1AA29`), so setting `[0x2A0F:0x3938]=1` turns *any* session into
+  deterministic scripted play. Proven live mid-game 2026-11-08 (script cursor advanced 25 bytes).
+  Playback ignores the (dead) recording gate `[0x458C]`; all `[0x3938]` side effects are input-only.
+- **`$VERIFY.EXE`** — disk-integrity QA utility (1988-10-25) that enumerates/crc-checks shipped assets.
+- **Startup selectors** — adapter `1–4` and drive `1–3` prompts (video/disk test switches).
+- No debug hotkeys, DEBUG/TEST/CHEAT strings, or command-line parse exist.
+Details: [`docs/tools/staging-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/tools/staging-triggers.md).
+
+### Address mapping (pinned 2026-11-08)
+`runtime segment = link segment + 0x17D`; `file = link_phys + 0x3400 = runtime_phys + 0x1C30`;
+DS data `file = DS*16 + off + 0x1C30`; Reko pseudo-segments `file = reko_linear + 0x1D00`.
+Anchors: RNG `19FC:0BC0` → file `0x1C7B0`; key-wait `18BA:0259` → file `0x1AA29`.
