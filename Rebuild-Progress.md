@@ -42,6 +42,15 @@ bash run.sh        # Run via xvfb-run godot
 
 ## Completed Phases
 
+> **New direction (2026-12-11): C recreation.** Alongside Godot, `btech-c/` starts a
+> C99+SDL2 port built the way the original authors built it — main loop first
+> (`fn0800_0000` mirror: input → dispatch → timer → economy → render+border → BLD),
+> then outward in rings (timer/economy → tiles → borders → BLD → combat → sound),
+> each gated by T3 differential. Rationale: the original is MS C 5.0, so Reko C
+> transliterates almost directly and `stdint.h` reproduces 16-bit wraparound
+> exactly; SDL2 replaces Godot's unused scene-graph weight. Ring 0 builds clean,
+> selftest green, runs headless + under X. See repo `btech-c/README.md`.
+
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
 - Data models (weapons, mechs, items, map headers)
