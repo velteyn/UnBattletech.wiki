@@ -54,7 +54,9 @@ bash run.sh        # Run via xvfb-run godot
 > selftest assertions green, reviewed: tables byte-verified in EXE, threshold
 > directions ASM-checked). **Ring 2 DONE** (RLE row/col-major decoders + 16x16
 > tile blit to 1bpp comp buffer; byte-identical to Python extractor on
-> BTBORDER.CMP/MAP.ICN/BTTITLE.CMP, ICN strip layout proven). See repo `btech-c/README.md`.
+> BTBORDER.CMP/MAP.ICN/BTTITLE.CMP, ICN strip layout proven). **Ring 3 DONE**
+> (06C3 dispatch + 1CB8/24D7 blitters; trapped finals SI=0xA17F/DI=0x1F74,
+> synthetic full-geometry + no-stray checks, perturbation-verified). See repo `btech-c/README.md`.
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
