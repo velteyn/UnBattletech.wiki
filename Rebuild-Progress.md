@@ -134,6 +134,7 @@ Completed June 2026:
 - Dispatch `fn1F3D_06C3` (file `0x1AE93`): `==2→245C(args 0,0xAC00,0,0xA000,0xD,0,0x1B,200)`, `==3→1D3A`, else `1CB8` — single call sites each (note: earlier docs had 245C/1D3A mode numbers swapped; fixed)
 - `fn207F_1CB8` (file `0x1D8A8`): `cmp [tB764],0` → CGA text-row branch vs 4-plane branch (`DI/+8084/+16276/+24468`), live `tB764=0x0002` took planar; `BTBORDER.CMP` (DS `0x0CAE`) loads via `063B`→`049D` to render seg (`0x2471` strip, 44 px rows × 176, 1 Bpp EGA) — old `BTBORDER.TIL`/`0x1A58` cache claim retired (no such file/segment)
 - Live tile strip census: gray/blue straight edges, white→blue + white/gray corner miters, 2 corner ornaments, multicolor lower band (screen-anchored for straight runs + top-left corner; copy-walk order still open — see repo `docs/engine/viewport.md`)
+- Pass-1 content pipeline trapped live: `18EF` (entry `0x1B8AF`) → `1AA8` painters (`DH`=prop, VGA table seg `0xA400` for `tB764==2`, `0x2A0F` table is the CGA/low path); property buffer is recomposed from map data per frame (writes don't stick) — composer + `A400` mapping + plane format are next
 - Rebuild fix: narrow panel `16→4 px` + viewport `304→316` per `fn1F3D_049D` (`0x50`/`0x04`); narrow mode draws a 4 px strip, not 16 px tiles
 
 **w4FBA Documentation Corrected:**
