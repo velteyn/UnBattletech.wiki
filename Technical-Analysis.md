@@ -28,6 +28,7 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 - Twin 12×24 fog of war grids
 - Heat system (cap 30), ammo tracking (10 bins per mech)
 - AI target selection via story state property scanning
+- Recent decodes (2026-12-11, see repo `docs/combat-system.md` §7.14.3/§7.16): `1631:1122` location→slot map + `wE484` writer; actuator damage → movement-MP cut (`183B:22BC`, heat-independent); prop-index resolver (`183B:273D`); unit-map placement scan (`183B:2835`); case `0x09` repair price gate
 
 ### Story System
 - 3-layer state machine: `D30C[256]` generic state + story properties (`fn1631_11AB`) + milestone flags (`bD450`/`bD451`)
