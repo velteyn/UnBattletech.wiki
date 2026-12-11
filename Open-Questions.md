@@ -225,7 +225,7 @@ melee weapons), **no Punch/Club/Charge/DFA**, **no area-fire**; the combat hit e
 `19EF:18EF`**, not an ANM. Details in
 [Combat-System](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md) §26–§28.
 
-## 15. Border copy-walk mechanics (`fn207F_1CB8` SI stride vs 44 px strip) — OPEN (2026-12-11)
+## 15. Border copy-walk mechanics (`fn207F_1CB8` SI stride vs 44 px strip) — DISPATCH HALF CLOSED (2026-12-11)
 
 The border *assets* are closed (44 px × 176-row strip at render-seg `0x2471`, full row
 census + screen anchors in repo `docs/engine/viewport.md`, `border-strip-live.png`), but the
@@ -234,5 +234,9 @@ census + screen anchors in repo `docs/engine/viewport.md`, `border-strip-live.pn
 `DI` negative (wrap), so the plane distribution is unmodeled. Companion puzzle: `1CB8`
 targets `ES=0xB800` (CGA address) while the live mode is EGA `0x0D` (planar `0xA000`) —
 the visible frame may be committed by the `fn1F3D_049D` tail (`fn207F_0163`) or the
-`ES=0xA000` painters instead. Needs a live VRAM write-trap (GDB watch on `0xA0000` +
-forced repaint) to close.
+`ES=0xA000` painters instead. **Dispatch half closed by live trap:** MCP exec-bps
+work (`Already paused` = trip; GDB watchpoints do not — host addresses). `245C` entry
+(`0x1C41C`) tripped idle + on menu-close; its stack return = `06C3+0x2D` (the insn after
+06C3's `245C` call); corrected bp @ true entry `0x19263` trips immediately with zero
+input — the frame loop calls `06C3` → `245C` branch (live `w4FBA==2`, stable) every
+frame. Caveat that cost a round: a bp on an instruction's *second* byte never fires.
