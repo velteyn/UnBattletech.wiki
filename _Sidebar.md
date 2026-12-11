@@ -6,6 +6,7 @@
 - **[Combat System](Combat-System)**
 - **[Rebuild Progress](Rebuild-Progress)**
 - **[Engine Recovery Plan](Engine-Recovery-Plan)**
+- **[Main Loop](Main-Loop)**
 - **[Open Questions](Open-Questions)**
 
 ### Repository
