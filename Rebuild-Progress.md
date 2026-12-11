@@ -140,10 +140,10 @@ Completed June 2026:
 **w4FBA Documentation Corrected:**
 - 4 docs (AGENTS.md, context.md, BLD bytecode spec, combat/analysis docs): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
 
-**w4FBA Truth:**
-- 3 writes total: (1) keycode 0x31-0x34 stored at pseudocode L5922, (2) render toggle to 1 at L6113 (only if w4FBA==0), (3) restore to 0 at L6130
-- Normalized to 0-3 at L5961 (`-= 0x31`)
-- Values: 0=WorldMap, 1=LocalTiles, 2=Text, 3=BuildingName
+**w4FBA Truth (corrected Dec 2026 — it is the boot adapter index, not a screen mode):**
+- 3 writes total, ALL in the `0D27` boot chain (exhaustive write-grep): raw ASCII keycode with `0x31–0x34` range check, in-place `-= 0x31` normalize, then a `1→0` pair around the *title display only* (the old "render-pass toggle" mistook boot code for the main loop)
+- Values: 0=CGA/64K EGA, 1=Tandy, 2=256K EGA/VGA, 3=MCGA — never changes during gameplay (live constant `2` on EGA boot); the old 0=WorldMap… table is retired
+- `06C3` dispatch = per-frame *adapter-appropriate* painter (0/1→`1CB8` B800, 2→`245C` render-seg, 3→`1D3A` A000); dynamic layout = `w4FBC` + direct painter calls
 - w4FBC (offset 0x4FBC) is the ACTUAL mechanism for combat/building/menu narrow-panel — NOT w4FBA
 - 3-pass pipeline: fn207F_18EF → fn1F3D_06C3 → fn1E56_03F5 (unchanged by mode)
 - Protection screen is custom pre-loop text I/O via `fn1F3D_0259`, NOT a viewport mode
