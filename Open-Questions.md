@@ -225,7 +225,7 @@ melee weapons), **no Punch/Club/Charge/DFA**, **no area-fire**; the combat hit e
 `19EF:18EF`**, not an ANM. Details in
 [Combat-System](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md) §26–§28.
 
-## 15. Border copy-walk mechanics (`fn207F_1CB8` SI stride vs 44 px strip) — DISPATCH HALF CLOSED (2026-12-11)
+## 15. Border copy-walk mechanics (`fn207F_1CB8` SI stride vs 44 px strip) — CLOSED (2026-12-11)
 
 The border *assets* are closed (44 px × 176-row strip at render-seg `0x2471`, full row
 census + screen anchors in repo `docs/engine/viewport.md`, `border-strip-live.png`), but the
@@ -239,4 +239,12 @@ work (`Already paused` = trip; GDB watchpoints do not — host addresses). `245C
 (`0x1C41C`) tripped idle + on menu-close; its stack return = `06C3+0x2D` (the insn after
 06C3's `245C` call); corrected bp @ true entry `0x19263` trips immediately with zero
 input — the frame loop calls `06C3` → `245C` branch (live `w4FBA==2`, stable) every
-frame. Caveat that cost a round: a bp on an instruction's *second* byte never fires.
+frame. Caveat that cost a round: a bp on an instruction's *second* byte never fires. **Walk
+half closed the same day:** forced `w4FBA=0`, trapped `1CB8` at entry (`0x1BC78`) and
+loop exit (`0x1BCF4`): finals `SI→0xA17F` (+0x7D00 = 200 copies × auto-inc `0x6C` +
+`0x34`), `DI→0x1F74` (net +0xA0/iter), `DX 50→0` — static walk predicts exactly
+(auto-inc was the missing term); dest planes `0x2000` apart @ `B800`. **Corruption
+test** (64×red into strip gray rows, `w4FBA=0` held 4 s): zero visible change (diffs
+all map-twinkle, border clean) → in EGA mode `1CB8`'s `B800` writes never display; it
+is the CGA-compat painter, the visible frame comes from the `A000` path. Strip grid:
+base `0x244B`, 44-B rows, feature +38. Bytes + mode flag restored, no trace.
