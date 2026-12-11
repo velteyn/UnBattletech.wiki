@@ -224,3 +224,15 @@ Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`, infantry `O7`, **
 melee weapons), **no Punch/Club/Charge/DFA**, **no area-fire**; the combat hit effect is the **impact VFX
 `19EF:18EF`**, not an ANM. Details in
 [Combat-System](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md) §26–§28.
+
+## 15. Border copy-walk mechanics (`fn207F_1CB8` SI stride vs 44 px strip) — OPEN (2026-12-11)
+
+The border *assets* are closed (44 px × 176-row strip at render-seg `0x2471`, full row
+census + screen anchors in repo `docs/engine/viewport.md`, `border-strip-live.png`), but the
+*copy walk* is not: `1CB8` reads with `SI+=0x34` (52) copying `0x6C` (108) bytes/step
+(overlapping windows), net `DI−0x80`/iter over 50 iters — a literal Python emulation runs
+`DI` negative (wrap), so the plane distribution is unmodeled. Companion puzzle: `1CB8`
+targets `ES=0xB800` (CGA address) while the live mode is EGA `0x0D` (planar `0xA000`) —
+the visible frame may be committed by the `fn1F3D_049D` tail (`fn207F_0163`) or the
+`ES=0xA000` painters instead. Needs a live VRAM write-trap (GDB watch on `0xA0000` +
+forced repaint) to close.

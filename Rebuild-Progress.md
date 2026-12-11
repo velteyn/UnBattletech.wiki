@@ -130,6 +130,12 @@ Completed June 2026:
 - `BorderPanel` refactored — content only (AnmPlayer, labels), no layout elements
 - `GameLoop` wired — creates ViewportManager, assigns views to regions, calls `SetLayout()` in `OnGameModeChanged()`
 
+**Border decode (Dec 2026, live-verified, r2 + Reko + Ghidra agree):**
+- Dispatch `fn1F3D_06C3` (file `0x1AE93`): `==2→245C(args 0,0xAC00,0,0xA000,0xD,0,0x1B,200)`, `==3→1D3A`, else `1CB8` — single call sites each (note: earlier docs had 245C/1D3A mode numbers swapped; fixed)
+- `fn207F_1CB8` (file `0x1D8A8`): `cmp [tB764],0` → CGA text-row branch vs 4-plane branch (`DI/+8084/+16276/+24468`), live `tB764=0x0002` took planar; `BTBORDER.CMP` (DS `0x0CAE`) loads via `063B`→`049D` to render seg (`0x2471` strip, 44 px rows × 176, 1 Bpp EGA) — old `BTBORDER.TIL`/`0x1A58` cache claim retired (no such file/segment)
+- Live tile strip census: gray/blue straight edges, white→blue + white/gray corner miters, 2 corner ornaments, multicolor lower band (screen-anchored for straight runs + top-left corner; copy-walk order still open — see repo `docs/engine/viewport.md`)
+- Rebuild fix: narrow panel `16→4 px` + viewport `304→316` per `fn1F3D_049D` (`0x50`/`0x04`); narrow mode draws a 4 px strip, not 16 px tiles
+
 **w4FBA Documentation Corrected:**
 - 4 docs (AGENTS.md, context.md, BLD bytecode spec, combat/analysis docs): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
 
