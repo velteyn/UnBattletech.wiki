@@ -63,7 +63,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | Animation format (ANM) | 🟢 format documented; **no ANM assets in repo** |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
 | Save file format | 🟡 parser exists; round-trip **unverified** |
-| Viewport abstraction | 🔴 incomplete (no canonical viewport struct found; Dec 2026: dispatch `06C3` + blitter `1CB8` + 44×176 tile strip decoded live, walk order still open) |
+| Viewport abstraction | 🔴 incomplete (no canonical viewport struct found; Dec 2026: dispatch `06C3` + blitter `1CB8` live-mapped; `0163` XLAT model proven byte-exact (CGA-only); 44×176 census = screen-derived reference) |
 | Sound / music | 🔴 0% (format undecoded) |
 
 ## Godot Rebuild Progress

@@ -233,8 +233,8 @@ census + screen anchors in repo `docs/engine/viewport.md`, `border-strip-live.pn
 (overlapping windows), net `DI−0x80`/iter over 50 iters — a literal Python emulation runs
 `DI` negative (wrap), so the plane distribution is unmodeled. Companion puzzle: `1CB8`
 targets `ES=0xB800` (CGA address) while the live mode is EGA `0x0D` (planar `0xA000`) —
-the visible frame may be committed by the `fn1F3D_049D` tail (`fn207F_0163`) or the
-`ES=0xA000` painters instead. **Dispatch half closed by live trap:** MCP exec-bps
+the visible frame may be committed by the `fn1F3D_049D` tail (`fn207F_0163` — CGA-only,
+proven model) or the `ES=0xA000` painters instead. **Dispatch half closed by live trap:** MCP exec-bps
 work (`Already paused` = trip; GDB watchpoints do not — host addresses). `245C` entry
 (`0x1C41C`) tripped idle + on menu-close; its stack return = `06C3+0x2D` (the insn after
 06C3's `245C` call); corrected bp @ true entry `0x19263` trips immediately with zero
