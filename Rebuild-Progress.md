@@ -49,7 +49,10 @@ bash run.sh        # Run via xvfb-run godot
 > each gated by T3 differential. Rationale: the original is MS C 5.0, so Reko C
 > transliterates almost directly and `stdint.h` reproduces 16-bit wraparound
 > exactly; SDL2 replaces Godot's unused scene-graph weight. Ring 0 builds clean,
-> selftest green, runs headless + under X. See repo `btech-c/README.md`.
+> selftest green, runs headless + under X. **Ring 1 DONE** (timer decrements +
+> encounter roll + allowance +15 + credit format + tickers; T3-gated port, ~30
+> selftest assertions green, reviewed: tables byte-verified in EXE, threshold
+> directions ASM-checked). See repo `btech-c/README.md`.
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
