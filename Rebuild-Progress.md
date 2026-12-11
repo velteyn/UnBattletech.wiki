@@ -52,7 +52,9 @@ bash run.sh        # Run via xvfb-run godot
 > selftest green, runs headless + under X. **Ring 1 DONE** (timer decrements +
 > encounter roll + allowance +15 + credit format + tickers; T3-gated port, ~30
 > selftest assertions green, reviewed: tables byte-verified in EXE, threshold
-> directions ASM-checked). See repo `btech-c/README.md`.
+> directions ASM-checked). **Ring 2 DONE** (RLE row/col-major decoders + 16x16
+> tile blit to 1bpp comp buffer; byte-identical to Python extractor on
+> BTBORDER.CMP/MAP.ICN/BTTITLE.CMP, ICN strip layout proven). See repo `btech-c/README.md`.
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
