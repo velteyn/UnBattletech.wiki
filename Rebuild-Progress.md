@@ -57,6 +57,10 @@ bash run.sh        # Run via xvfb-run godot
 > BTBORDER.CMP/MAP.ICN/BTTITLE.CMP, ICN strip layout proven). **Ring 3 DONE**
 > (06C3 dispatch + 1CB8/24D7 blitters; trapped finals SI=0xA17F/DI=0x1F74,
 > synthetic full-geometry + no-stray checks, perturbation-verified). See repo `btech-c/README.md`.
+> **Ring 5a/5b DONE** (combat resolution core + battle scaffold, `combat_diff.py`
+> vs live corpus green), **A1 TN bench** in place, **Phase-B static renders**
+> accepted 2026-12-13 (03F5 font renderer, scene nibble/DAC pipeline,
+> `render_diff.py` EMPTY on 10 static captures; font glyph bytes still open).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
