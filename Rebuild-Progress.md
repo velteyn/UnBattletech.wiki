@@ -60,7 +60,9 @@ bash run.sh        # Run via xvfb-run godot
 > **Ring 5a/5b DONE** (combat resolution core + battle scaffold, `combat_diff.py`
 > vs live corpus green), **A1 TN bench** in place, **Phase-B static renders**
 > accepted 2026-12-13 (03F5 font renderer, scene nibble/DAC pipeline,
-> `render_diff.py` EMPTY on 10 static captures; font glyph bytes still open).
+> `render_diff.py` EMPTY on 10 static captures; live 256-glyph IBM 8x8 table
+> vendored + verified 2026-12-14, `--render-text` C-vs-Python EMPTY; glyph
+> fill mechanism + on-screen text color/OR still open).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
