@@ -61,8 +61,10 @@ bash run.sh        # Run via xvfb-run godot
 > vs live corpus green), **A1 TN bench** in place, **Phase-B static renders**
 > accepted 2026-12-13 (03F5 font renderer, scene nibble/DAC pipeline,
 > `render_diff.py` EMPTY on 10 static captures; live 256-glyph IBM 8x8 table
-> vendored + verified 2026-12-14, `--render-text` C-vs-Python EMPTY; glyph
-> fill mechanism + on-screen text color/OR still open).
+> vendored + verified 2026-12-14, `--render-text` C-vs-Python EMPTY, 00D5 arg
+> frame + 2251 call shape wired with live-string verifier (11/11 EMPTY);
+> SPACE-menu string table holds all 8 rows incl. Load though display shows 7
+> (row-skip mechanism open); glyph fill mechanism still open).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
