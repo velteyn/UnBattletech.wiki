@@ -64,7 +64,9 @@ bash run.sh        # Run via xvfb-run godot
 > vendored + verified 2026-12-14, `--render-text` C-vs-Python EMPTY, 00D5 arg
 > frame + 2251 call shape wired with live-string verifier (11/11 EMPTY);
 > SPACE-menu string table holds all 8 rows incl. Load though display shows 7
-> (row-skip mechanism open); glyph fill mechanism still open).
+> (row-skip mechanism open); glyph fill mechanism still open; A1 TN follow-ups
+> ported 2026-12-14 (INC ladder, popcount, terrain sign, slot scope, zero
+> clamp — tn_bench 72/72 + 9/9).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
