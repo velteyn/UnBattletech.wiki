@@ -86,7 +86,10 @@ primitive and whether we have fully mapped its workflow**.
 - **No main menu observed**: boot goes title → copyright + "Is this your first time playing
   BattleTech? Yes/No" → gameplay (auto-starts/continues).
 - A fresh boot with all `GAME*` saves removed still starts on the world map at ~(34,12) with
-  `Jason` and **C-Bills 50** (`0x2A0F:0xD370`, display-verified 2026-11-05 — supersedes the old "20" for this path; `bt_get_state` wrongly reports 0, tool bug). There is **no F5 new-game case at all**: case `0x23` was mislabeled NEW_GAME_INIT — it is arena/room combat setup (`1CD3:1062` → `fn0FDC_0629(8)`); init lives in `fn0800_4DC7` (direct code calls). The 1500-cr figure survives only in the rebuild's (wrong) `NewGameInit` — unhomed micro-item.
+  `Jason` and **C-Bills climbing 20 → 35 → 50** (init `tD370 = 0x14` per `fn0800_4DC7`; +15 allowance
+  ticks while wealth < 50, verified live 2026-12-14: 35 at map entry, 50 minutes later; the old "20"
+  was the init, the old "50" was the settled cap — both right about different moments;
+  `bt_get_state` wrongly reports 0, tool bug). There is **no F5 new-game case at all**: case `0x23` was mislabeled NEW_GAME_INIT — it is arena/room combat setup (`1CD3:1062` → `fn0FDC_0629(8)`); init lives in `fn0800_4DC7` (direct code calls). The 1500-cr figure survives only in the rebuild's (wrong) `NewGameInit` — unhomed micro-item.
 - **Combat now reachable** via the save pack: enable a slot (e.g. `GAME5.disabled`→`GAME5`), then
   SPACE → **Load Game** → pick it. Slot 5 loads the **map with your party**; **walk** until a random
   encounter fires to enter combat, which **live-confirmed** the `0x2A0F` segment.
@@ -114,8 +117,11 @@ ComStar-specific F5 case** (the old "case `0x07` is the COMSTAR stock handler" f
 `0x07` is the generic 1-cr/unit bulk buy, `aD374[sel] += qty`). `fn0800_35D3` is **Save Game**,
 `fn0800_32B3` is **Load Game**. Corrected 2026-11-05; shop-case framing corrected 2026-12-14.
 
-**Also corrected**: a fresh game starts with **50 cr** (fresh-boot verified 3×: world map
-2026-11-05, ComStar entries Oct-14 and Dec-14 — supersedes the old "~20") that ticks +15 (allowance)** —
+**Also corrected**: a fresh game starts with **20 cr** (`tD370 = 0x14` in new-game init
+`fn0800_4DC7`, Reko `UNBTECH_0800.c:5427`) and ticks **+15** while total wealth stays under 50,
+settling at the 50 cap — live chain 2026-12-14: 35 read at map entry (= 20 + first tick) → 50
+after the next tick. (An earlier edit of this line mistakenly called 50 the init; the three
+50-reads it cited were all post-tick settled states.)
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
 
 ### COMSTAR navigation — mechanics solved (2026-09-28)
