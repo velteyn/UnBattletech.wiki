@@ -107,9 +107,15 @@ Station** entrance is ≈ `(51,10)`, the gap between the building's two red wing
 domes) → *"Will you enter the ComStar Station? Yes/No"*. Inside: *"You are standing in the entry hall
 of an official ComStar hyperpulse generator station… Will you: Inspect your accounts / Talk to
 others / Leave."* COMSTAR also exists in **other cities** (so the earlier `(27,9) map 2` note may
-describe a *different* city). `fn1CD3` case **0x07** is the COMSTAR stock handler (INVEST strings `DS:0x4B3B` via `1CD3:0734+`); `fn0800_35D3` is **Save Game**, `fn0800_32B3` is **Load Game**. Corrected 2026-11-05..
+describe a *different* city). COMSTAR.BLD runs the market through the **shop cases with a stock
+strategy** — `0x06` display (credits + holdings), `0x07` bulk buy, `0x08` bulk sell, `0x0c` close
+(menu targets `0380/0385/02CD`; decoded map in `json/COMSTAR.BLD.json`): there is **no
+ComStar-specific F5 case** (the old "case `0x07` is the COMSTAR stock handler" framing was imprecise —
+`0x07` is the generic 1-cr/unit bulk buy, `aD374[sel] += qty`). `fn0800_35D3` is **Save Game**,
+`fn0800_32B3` is **Load Game**. Corrected 2026-11-05; shop-case framing corrected 2026-12-14.
 
-**Also corrected**: a fresh game starts with a **small balance (~20) that ticks +15 (allowance)** —
+**Also corrected**: a fresh game starts with **50 cr** (fresh-boot verified 3×: world map
+2026-11-05, ComStar entries Oct-14 and Dec-14 — supersedes the old "~20") that ticks +15 (allowance)** —
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
 
 ### COMSTAR navigation — mechanics solved (2026-09-28)
@@ -133,8 +139,11 @@ Will you: Inspect your accounts / Talk to others / Leave."*
   - **Buy**: `Invest in which stock? DefHes / NasDiv / BakPhar` → `Invest how much? N` (`C-bill account: N`)
     → *"You have invested a total of N in <stock> bringing your balance in that stock to N."*
   - **Sell**: `Sell which stock?` → `Sell how much?` (`Stock account: N`) → *"You have sold a total of N
-    of <stock> stock, bringing your balance in that stock to N."* — **you can only sell what you hold
-    (no short selling)**; the amount is capped by the Stock account balance.
+    at <stock> stock, bringing your balance in that stock to N."* — **you can only sell what you hold
+    (no short selling)**; the decode caps the amount to the Stock account balance
+    (`story-system.md`: `if quantity > aD374[sel] then quantity = owned`), and selecting a
+    zero-holding stock errors immediately (*"You can't sell any stock you don't own!"*,
+    live 2026-12-14 — pre-quantity gate, matching the broke-buy gate below).
   - Then the portfolio screen: `C-bill account: N` / `Current investments:` / `Do you want to:
     Change investments / Review prospectus / Leave ComStar`.
     - **Change investments** → the Buy/Sell/Cancel above.
@@ -143,8 +152,13 @@ Will you: Inspect your accounts / Talk to others / Leave."*
 - **Talk to others** → *"Nobody here seems interested in talking to you."*
 - **Leave** → out to the local map.
 
-Amounts are **C-bill amounts, not share counts** (no per-share price is shown on these screens). The
-stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
+Entered amounts are **share counts at a flat 1 cr/share** (live matrix 2026-12-14: buy 5 → −5 cr /
+holdings +5; buy 99 @50 cr clamps to 50 — the decoded `if quantity > tD370 then quantity = credits`
+cap, `story-system.md`; broke-buy gate *"You need some cash…"* with 0 cr). The `Price` field values
+~3100 in the `0xD390` table are **not** share prices — no per-share price is shown on these screens.
+The stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
+`C-bill account:` on transaction screens is an entry-cash snapshot (stale after the debit; the
+left-panel `C-Bills:` is live). Sell picker defaults to NasDiv (row 1), Buy to DefHes (row 0).
 
 ## 12. Combat/movement decompilation (`0x1000`/`0x19EF`) — SOLVED (2026-09-28, roadmap B1)
 
