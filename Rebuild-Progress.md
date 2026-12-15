@@ -89,7 +89,15 @@ bash run.sh        # Run via xvfb-run godot
 > 0x81-class silent shots CLOSED (14 cases, live table-bit proof, dr2
 > t01 retro-explained); `[BP-0x28]` = target combat slot (12→4, 13→5);
 > q-less ×2 more (Jason ML, 4 total, mechanism open); Path A never
-> taken; 25 corpus records, `combat_diff.py` 167/167 green).
+> taken; 25 corpus records, `combat_diff.py` 167/167 green). **dr8
+> battle closed 2026-12-15** (5-breakpoint rig E/Q/C/A + shipped-19DD
+> entry R-trap, full-computer, `1 Mech + 4 humans`, 299 trips: every
+> 2D6 attributable by retaddr). CLOSED: q-less = trap flake PROVEN
+> (a22: full R-trail, no Q-trip; ~1–2%); E-runs = Path-A anti-infantry
+> fire found live (12 trips, prologue-verified kills, silent on mech
+> arrays; dispatch is by target class); depleted-absorption universal
+> (hit ⟺ roll≥TN, 130+ shots, 0 exceptions); 42 corpus records,
+> `combat_diff.py` 209/209 green).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
