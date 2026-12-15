@@ -98,6 +98,13 @@ primitive and whether we have fully mapped its workflow**.
   Prefer the Load-Game route above (`GAME1`/`GAME2` are enabled in the data dir); navigate menus
   with per-screen observation instead of blind spaces.
 
+### Training mission 1 + sleep gate + MAP1 shops (live 2026-12-14)
+
+- **Quiz cracked at the binary**: the anatomy quiz passes on ANY answer (`0xEB` at file `0x104DE`); answered 3× with Enter, picked the **Locust**, drove the obstacle course (parked ~(53,16), D30C all zero — the pass flag lands on mission COMPLETE, not on the quiz). **Training runs outside the main-loop tick**: D323 frozen across quiz/mech-select/map-load — economy does not tick there.
+- **Sleep gate verbatim** (BARRACKS, zero missions done): *"You don't really feel like sleeping, since you haven't even gone on a training mission yet. Save your nap until you have earned it."* — mission-first sleep confirmed live.
+- **Shops** (fresh boot, 63 cr settled): WEAPON knives *"at only 2 C-bills apiece"* → buy → 50→48 EXACT debit + "6-day course" confirm (case `0x05`); MECHIT-LUBE repair on pristine mechs → silent return, no charge (no-damage path); apprenticeship offer 500 cr, decline → *"come back when you've got more nerve"*, no charge. Receipt location on pre-training saves unmapped (story slots all `0xFF`) — needs post-training comparison, not a bug filing.
+- **Tick anywhere**: the +15 allowance fires mid-shop-wandering and inside buildings while wealth < 50 (observed 48→63, overshoots the cap — check-then-add), then stops at the cap.
+
 ## 9. COMSTAR (stock market) location — SOLVED (2026-09-28)
 
 Per the walkthrough (`docs/walkthrough/bt-walkthrough-1.md`): at the start you are in the

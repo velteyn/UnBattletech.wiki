@@ -21,9 +21,22 @@ BLD files are bytecode scripts that drive all building/room interactions. Each o
 | 3 | `1CD3:0004` | 47-case dispatch (shop, heal, combat, flags) |
 | 4 | `1E56:03F5` | Text renderer with word-wrapping |
 
-## Cipher
+## Cipher (corrected 2026-12-15 — the old table was the decrypt tabulated)
 
-Bytes 0x57-0x96 map to letters via a substitution table (reverse-engineered from the original game EXE). Bytes 0x80-0xE3 are structural markers (narrative mode, punctuation, price encoding).
+BLD files are decrypted at load (`((b+0x29)&0xFF)^0xE9` from `0xA0`) and text
+bytes are then **literal ASCII** — no substitution applies after decrypt
+(`0x6B`=`'k'` as in Talk/stock, `0x59`=`'Y'` as in Youngblood, `0xA0`=space,
+`0x00`=skip). The old "substitution table" is the decrypt function tabulated
+(raw `0x5F`→`'a'` == `dec(0x5F)`==`0x61`), which is why applying it post-decrypt
+looked ~95% right while garbling words (`equipment`→`gswipmgnt`). A 26-file
+survey (Dec 2026, every claim byte-checked) confirmed: `0x6B` is never a
+terminator, `eouipment`/`ouite`/`reouest` are stale tool garble (not 1988 typos),
+but two REAL typos survive — `craftmanship` (ARMOR), `proprieter` ×7
+(WEAPON/CLOTHES). Bytes `0x80–0xE3` are structural (interpreter skips them);
+every post-`0xA0` `0x81–0x87`/`0x90–0x96` byte in the corpus is an opcode
+operand or jump-table byte, never text. OPEN: one VIEWDISK window decrypts to
+non-words (`uxxedsd .d.dke 32fffrhntg t`) — needs a live screenshot to judge.
+Full rule + evidence: repo `docs/formats/file-formats.md` § Text decoding.
 
 > ⚠️ The Godot interpreter implements 28 opcodes; **two are wrong**: `ED` UnitCheckLoop consumes 2 bytes instead of 4 (`idx/threshold/LE-target`) and skips the skill check + jump entirely, and `0x23` in the `F5` dispatch is implemented as new-game init but is really arena/room combat setup. Neither has been played end-to-end. Treat its output as *unverified*.
 
@@ -41,9 +54,14 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 > `0xF6` **CHECK_CONDITION** is really a **Yes/No prompt** — `fn0800_1A13(1)` returns 1=Yes / 0=No
 > (Y/y → 1, N/n → 0, Space/Enter → default). Jump to the target on Yes. Implemented in the rebuild.
 
-> **Tooling:** `decode_bld_interp.py` walks the **raw** file from offset 8 **without decrypting**, so its
-> opcode counts and jump/`CHECK_FLAG` traces are false positives (its text output is still fine). Use
-> `opcode_coverage.py` for opcode/control-flow analysis.
+> **Tooling (updated 2026-12-15):** `bld_json_converter.py` walks the **decrypted**
+> stream since 2026-12-11 (opcodes/operands/jump tables are game-domain and
+> citable), but its `decoded` text fields still apply the RAW table post-decrypt
+> (double-map — do NOT cite decoded text), miss all uppercase/`k` letters, and
+> mis-segment inline F3 jump tables as text. `decode_bld_interp.py` walks
+> **raw** bytes without decrypting, so both its opcodes and its text are stale.
+> Use `opcode_coverage.py` for control flow, and decrypt-then-read-literally
+> for text (see Cipher above).
 
 ## Key Opcodes
 

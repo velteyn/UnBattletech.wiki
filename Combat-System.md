@@ -48,7 +48,7 @@ Open items are tracked with IDs (**C1–C11, U1, P1/P2, T3**) in
 
 Turn-based tactical combat on a 12×24 grid with:
 
-- **24 unit slots**: 0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry (C7-corrected slot map)
+- **24 unit slots**: 0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry (C7-corrected slot map) — but see the roster puzzle below: these labels describe DG routing, allegiance is unconfirmed.
 - **8-direction movement**: fixed step costs (C9: no terrain-derived MP cost), skill-gated LoS
 - **2D6 to-hit**: Modified by skill, terrain, heat, story state
 - **Line of Sight**: Ray-cast using 8-direction vectors
@@ -57,6 +57,13 @@ Turn-based tactical combat on a 12×24 grid with:
 - **Ammo**: 10 bins per mech, per-missile for LRM/SRM
 
 ## Combat Flow
+
+> **Roster puzzle (OPEN 2026-12-14, needs a text-mode battle + transcript↔trip correlation):**
+> a round-1 trip reads attacker slot 0 (weapon `0x17`) while the text panel declares
+> *"An enemy Mech uses a MachineGun"* for shot 1 — but story slot 0 is Jason, whose
+> line would read *"Jason's Mech…"*. Leading hypothesis: combat-roster slot 0 holds an
+> enemy mech (spawner-placed; side bytes unmapped), i.e. story slots ≠ combat slots
+> 1:1. Unaffected: the v2 draw model and V1 test (both slot-number-driven, byte-proven).
 
 1. **Init**: Populate enemies, zero fog grid, set mode flag
 2. **Turn loop**: Iterate 24 unit slots
