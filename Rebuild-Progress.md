@@ -69,7 +69,11 @@ bash run.sh        # Run via xvfb-run godot
 > clamp — tn_bench 72/72 + 9/9). Draw-order bench accepted 2026-12-14
 > (07D9/0971/09D9/0A1A/0A42/1E52 executed + hook-counted; two-path census
 > corrected; X1/X2 corpus compositions land exact; miss-round tail ambiguity
-> + live composition open).
+> + live composition open). **dr5 battle closed 2026-12-15** (fresh auto-pilot
+> GAME5 battle, 51 paired `0971`+`0A47` trips: pairing shot N = qN hitloc-site
+> + aN+1 tohit-site, TN=`[BP-0x30]`, hit ⟺ roll ≥ TN 25/25; 20 corpus records,
+> `combat_diff.py` 107/107 green; full per-shot table in repo
+> `docs/combat-system.md` §22).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
