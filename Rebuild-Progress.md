@@ -83,7 +83,13 @@ bash run.sh        # Run via xvfb-run godot
 > struct-only = depleted-armor class (anti-infantry disfavored),
 > last-shot restore exclusion rule, SI@0A47 = weapon × 0x11
 > (SL255/ML272/LL289/MGm391/SRM6-527/Kick544), TN=0 ×5 (Rex ML),
-> No-graphics = zero-trip quick-resolve. Dossier §22.)
+> No-graphics = zero-trip quick-resolve. Dossier §22.) **dr7 battle
+> closed 2026-12-15** (4-breakpoint rig E/Q/C/A, manual setup +
+> per-unit Computer handoff, `2 Mechs + 5 humans`, 72 trips: orphans =
+> 0x81-class silent shots CLOSED (14 cases, live table-bit proof, dr2
+> t01 retro-explained); `[BP-0x28]` = target combat slot (12→4, 13→5);
+> q-less ×2 more (Jason ML, 4 total, mechanism open); Path A never
+> taken; 25 corpus records, `combat_diff.py` 167/167 green).
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
