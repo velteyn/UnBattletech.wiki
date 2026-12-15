@@ -58,12 +58,13 @@ Turn-based tactical combat on a 12×24 grid with:
 
 ## Combat Flow
 
-> **Roster puzzle (OPEN 2026-12-14, needs a text-mode battle + transcript↔trip correlation):**
-> a round-1 trip reads attacker slot 0 (weapon `0x17`) while the text panel declares
-> *"An enemy Mech uses a MachineGun"* for shot 1 — but story slot 0 is Jason, whose
-> line would read *"Jason's Mech…"*. Leading hypothesis: combat-roster slot 0 holds an
-> enemy mech (spawner-placed; side bytes unmapped), i.e. story slots ≠ combat slots
-> 1:1. Unaffected: the v2 draw model and V1 test (both slot-number-driven, byte-proven).
+> **Roster puzzle (SOLVED live 2026-12-15 — was open 2026-12-14):** city-map
+> transcript `An enemy Mech uses a SRMissile2 on Rex's Mech. Hit Right Leg.`
+> settles it — the attacker carries the `An enemy` article on the exact
+> dr2-pattern shot, while ours read `<Pilot>'s <Mech>` (`Jason's Mech uses a
+> MachineGun on an enemy Mech. Hit Center Torso.`). Combat-roster slot 0 ≠
+> story slot 0; the C7 `0-3 = P-mech` labels describe DG routing, not allegiance.
+> (V2 draw model and V1 test unaffected — slot-number-driven.)
 
 1. **Init**: Populate enemies, zero fog grid, set mode flag
 2. **Turn loop**: Iterate 24 unit slots

@@ -34,8 +34,13 @@ terminator, `eouipment`/`ouite`/`reouest` are stale tool garble (not 1988 typos)
 but two REAL typos survive — `craftmanship` (ARMOR), `proprieter` ×7
 (WEAPON/CLOTHES). Bytes `0x80–0xE3` are structural (interpreter skips them);
 every post-`0xA0` `0x81–0x87`/`0x90–0x96` byte in the corpus is an opcode
-operand or jump-table byte, never text. OPEN: one VIEWDISK window decrypts to
-non-words (`uxxedsd .d.dke 32fffrhntg t`) — needs a live screenshot to judge.
+operand or jump-table byte, never text. VIEWDISK @088E (VERDICT 2026-12-15:
+**intentional diegetic corruption**, not a bug): `uxxedsd .d.dke 32fffrhntg t`
+sits in an unconditionally rendered page degrading exactly at the payload
+(`When you get to the cache, …`), framed by the next page (`tries repeatedly
+to recover… damage too extensive`) — the file's damaged-disk fiction (HUT
+repair + S12 password). VIEWDISK plays at the MAP14 cache interior (BARRACK2
+wreckage early view), NOT at (27,12) — that tile is THEATER.
 Full rule + evidence: repo `docs/formats/file-formats.md` § Text decoding.
 
 > ⚠️ The Godot interpreter implements 28 opcodes; **two are wrong**: `ED` UnitCheckLoop consumes 2 bytes instead of 4 (`idx/threshold/LE-target`) and skips the skill check + jump entirely, and `0x23` in the `F5` dispatch is implemented as new-game init but is really arena/room combat setup. Neither has been played end-to-end. Treat its output as *unverified*.
