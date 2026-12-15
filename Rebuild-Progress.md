@@ -73,7 +73,17 @@ bash run.sh        # Run via xvfb-run godot
 > GAME5 battle, 51 paired `0971`+`0A47` trips: pairing shot N = qN hitloc-site
 > + aN+1 tohit-site, TN=`[BP-0x30]`, hit ⟺ roll ≥ TN 25/25; 20 corpus records,
 > `combat_diff.py` 107/107 green; full per-shot table in repo
-> `docs/combat-system.md` §22).
+> `docs/combat-system.md` §22). **dr6 battle closed 2026-12-15** (second
+> auto-pilot GAME5 battle, `2 Mechs + 5 humans`, Verbose+graphics, 79
+> paired trips + C614/unit records + full transcript: arrival pairing
+> forced by 2 q-less 0A47-only Jason-ML shots, constancy 38/38,
+> hit ⟺ roll ≥ TN 38/38; 35 corpus records, `combat_diff.py` 142/142
+> green). Closes: C614 is the wrong array (party pilot records, all
+> zero all battle — enemy-human HP lives in the combat-state segment),
+> struct-only = depleted-armor class (anti-infantry disfavored),
+> last-shot restore exclusion rule, SI@0A47 = weapon × 0x11
+> (SL255/ML272/LL289/MGm391/SRM6-527/Kick544), TN=0 ×5 (Rex ML),
+> No-graphics = zero-trip quick-resolve. Dossier §22.)
 
 ### Phase 0-1: Core Engine ✅
 - Godot 4 C# project scaffold
