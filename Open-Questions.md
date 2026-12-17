@@ -176,8 +176,10 @@ and extracts IDs **0x00–0x177 (376 sprites)** via 27 loops (ranges 24×3 / 8×
 11×2) into heap descriptors; readers `0800:051B`, `0800:0E4B`, `0800:2A93`, `1631:1F73`;
 no per-scene repopulation.
 
+**Window/menu UI engine (closed 2026-12-17, static + live):** descriptor table `[56DE]=[53E4]=[53E6]=0x29D8` (live); window records 16 B at `id*16`: +0 X, +2 Y, +4 width, +6 height, +8 fg, +A bg, +C cursorX, +E cursorY. Functions: `0281` load descriptor (saves live fg/bg/cursor back to prior when `[4FA2]!=0`); `0388` bg clear via `1F3D:01FB` + cursor reset; `0004` 9-patch frame (far table `[4FA4]`, shapes 32 B/cell, corners `207F:275C`, edges `01E7`); `01E7` shape-run stamper; `03F5` control text (0D newline, 02 flush+next bg, 06 flush+next fg, 09 flush+next cursorX, 13 pad-to-column, 20 wrap, bit7 mask+stop — not inversion); `07CB` flush/pad/scroll via `245C`; `0A3B` 8×8 cell copy (adapter2 `0313` planar; others stride 0x28/0x50); `0AE5` heap cells via `05BC`; `0B5E` highlight menu record `0x90+id*16` (+2 Yoff, +4 width, +6 rows, +8 selection, +C colour; Up `0xFFB8`/Down `0xFFB0` wrap; Enter/Space confirm; ESC ignored); `0D1D` normalizer (W/w/8 Up, X/x/2/` Down, A/a/4 Left, D/d/6/0C Right, Q/q/7/\\ Home, Z/z/1 End, E/e/9 PgUp, C/c/3 PgDn); `1543:0CDE` numeric editor. SPACE menu: 7 rows fresh; any story slot 0–3 non-FF inserts Allocate and makes **8 rows with Load retained** (live descriptors `0D/07/07` → `0C/08/08`). `1E56:021D` does not exist; cursor reset is `0388`.
+
 **Remaining opens:** exact combat panel layout; complete shared-function/engine spec
-(subsystems A–H; menu/window UI audit in progress).
+(subsystems A–H; A–F, G/H mapped).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
@@ -338,7 +340,7 @@ PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
 Residuals closed later 2026-10-13 (REA + Ghidra 12.1.4): cue workers `27C5:02A3/02EB/0345/03A8/040B`
 (count×(inner+delay); `0x3EB` vs `0x3EC` = leaf `0747` vs `07DA`); stream reader `1732`
 (far-ptr table `DS:[0x1F6+id*4]`, ops `FD/FE/FF`, re-armed per pass); `0B5E` = 0-based u16 menu
-(Enter/Space confirm, ESC cancels); 11-bar pairing + heat args; `2DA8` = unit refresh/setup
+(Enter/Space confirm, ESC ignored — restore branch unreachable); 11-bar pairing + heat args; `2DA8` = unit refresh/setup
 (not cell-draw); `207F:104E` = tile-attr lookup. **OPEN micros** (need live combat trace):
 per-mech stream bytes, `0xFF`-op intent, leaf PIT details, actuator outcome enum.
 **Boot wall**: space-mash auto-Continue parks in the blank state — prefer the Load-Game route
