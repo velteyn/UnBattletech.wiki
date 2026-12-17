@@ -24,7 +24,7 @@ while `0x1DE9` held zeros there; the cursor matched at `0x1DE9:0xA44B`.
 grids/units from `0x2A0F`, cursor from `0x1DE9`. **Combat verified live** via a save pack already in the
 game folder (`GAME1`–`GAME6`): loading slot 5 puts you on the **map with your party** — combat is a
 **random encounter triggered by walking** (`Attacking force: … / Engage in combat?`) — upon which
-`0x2A0F` holds the unit arrays and fully-fogged fog grids (288/288). No longer inferred.
+`0x2A0F` holds the unit arrays and the per-unit path-step array at `0x40B4..0x42F3` (24 slots × 24 bytes, init `0x02` empty sentinel; `0x41D4` = slots 12–23; NOT fog). No longer inferred.
 *(Correction: an earlier note said slot 5 lands directly in combat — wrong.)*
 
 ## 2. Story-state semantics (`aC744[].b0057`) — SOLVED (2026-09-28, roadmap B4)
@@ -168,6 +168,8 @@ actuators, 11 bars 174C(x,y,armor,aux), heat 174C(0x100,0xB7,0x1E−heat,heat)),
 1F3D:0525 every 16 passes, wait any key. `174C` bottom rect = aux colour4, upper = armor colour2
 (heights exact; old `vb−1`/order wrong). Full detail in `docs/engine/viewport.md` §Stats.
 
+**Pass 8/9 closed (2026-12-17):** window/menu UI engine (`1E56` descriptors `[56DE]=0x29D8`, `0281/0388/0004/01E0/03F5/07CB/0A3B/0AE5/0B5E/0D1D`, `1543:0CDE`; SPACE menu 7 rows fresh / 8 with party inserting Allocate, Load always present) and combat UI/message pipeline (`183B:1774/193B/28DB/2B87`, `0FAE` gates, `1465/1AE8` presentation). **Combat fog correction:** `40B4` is a 24-slot ×24-byte per-unit movement path-step array (12 signed dx,dy pairs, `0x02` empty sentinel), NOT fog; no combat fog grid exists. `32C6` dual-use (order/marker row vs terrain TN byte) remains open.
+
 **Pass 7 closed (2026-12-17):** `w4FBC` has only two reads, both in `1F3D:049D` inside the
 `w4FBA==0` CGA tail (`0163` width 0x04 vs 0x50, optional `01D7`); inert on adapters 1/2/3
 (why live EGA `w4FBC=1` still has 104-px panel). Descriptor table `[539E]+39FA`: sole writer
@@ -178,8 +180,8 @@ no per-scene repopulation.
 
 **Window/menu UI engine (closed 2026-12-17, static + live):** descriptor table `[56DE]=[53E4]=[53E6]=0x29D8` (live); window records 16 B at `id*16`: +0 X, +2 Y, +4 width, +6 height, +8 fg, +A bg, +C cursorX, +E cursorY. Functions: `0281` load descriptor (saves live fg/bg/cursor back to prior when `[4FA2]!=0`); `0388` bg clear via `1F3D:01FB` + cursor reset; `0004` 9-patch frame (far table `[4FA4]`, shapes 32 B/cell, corners `207F:275C`, edges `01E7`); `01E7` shape-run stamper; `03F5` control text (0D newline, 02 flush+next bg, 06 flush+next fg, 09 flush+next cursorX, 13 pad-to-column, 20 wrap, bit7 mask+stop — not inversion); `07CB` flush/pad/scroll via `245C`; `0A3B` 8×8 cell copy (adapter2 `0313` planar; others stride 0x28/0x50); `0AE5` heap cells via `05BC`; `0B5E` highlight menu record `0x90+id*16` (+2 Yoff, +4 width, +6 rows, +8 selection, +C colour; Up `0xFFB8`/Down `0xFFB0` wrap; Enter/Space confirm; ESC ignored); `0D1D` normalizer (W/w/8 Up, X/x/2/` Down, A/a/4 Left, D/d/6/0C Right, Q/q/7/\\ Home, Z/z/1 End, E/e/9 PgUp, C/c/3 PgDn); `1543:0CDE` numeric editor. SPACE menu: 7 rows fresh; any story slot 0–3 non-FF inserts Allocate and makes **8 rows with Load retained** (live descriptors `0D/07/07` → `0C/08/08`). `1E56:021D` does not exist; cursor reset is `0388`.
 
-**Remaining opens:** exact combat panel layout; complete shared-function/engine spec
-(subsystems A–H; A–F, G/H mapped).
+**Remaining opens:** live-only combat message placements; `32C6` dual-use; exact `2B87`
+colour-combine semantics; complete shared-function/engine spec (subsystems A–H; A–F, G/H mapped).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 

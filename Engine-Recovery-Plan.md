@@ -41,7 +41,7 @@ cross-checked against sibling binaries.
 2. ~~**Recover the viewport workflow (C)**~~ — **DONE core (2026-12-17)**: no canonical viewport
    struct/set-clip/push-pop; VRAM pages + plane proof + commit/text pipeline mapped live.
    See [`docs/engine/viewport.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/viewport.md);
-   remaining opens listed there (object layer `0377/28EB/2A93`, `w4FBC` meaning, adapter matrix).
+   remaining opens listed there (object-layer paint micros, live-only message placements, `32C6` dual-use).
 3. ~~Acquire Mines of Titan and begin fingerprinting~~ — **DONE** (see Progress below).
 
 ## Progress
@@ -105,7 +105,8 @@ cross-checked against sibling binaries.
   Fingerprint updated: shared Westwood core = planar graphics/text primitives (not
   mode-13h-only); FASA is only a trademark string. Docs/wiki/WIP/megamemory synced.
   Remaining: live adapter matrix, `1C83` per-tile count, `0377/28EB/2A93` object layer,
-  `275C` sub-modes, `w4FBC` gameplay meaning, `w3988`/`w37FE`, exact stats/combat layouts.
+  `275C` full decode, `w4FBC` CGA-only decode tail, `w3988`/`w37FE`, stats View A/B closed,
+  combat UI/message pipeline and `40B4` path-step array verified 2026-12-17 (no fog grid).
 
 
 **Progress (2026-12-17 pass 4 — engine-map audit):**
@@ -114,4 +115,4 @@ cross-checked against sibling binaries.
 - **Timing/palette:** `1F3D:0006` → `207F:0B40` retrace wait (3DA bit3); `1F3D:0525` is a **16-colour palette loader** (Tandy `2B45`, EGA `022A`, MCGA `207F:0FEE` INT10 AX=1010h), not an anim tick; stats animation passes DS:0x1348/0x1358 palette tables.
 - **Corrections:** `1F3D:0FEE` does not exist (207F:0FEE); `135D` has 13 ordinary functions and no `DISP/LOAD/INIT/CLEAR` +0x10/+0x20/+0x30 dispatch table; `fn1F6F` absent; sound sequencer `1FC5:0002`/`204B`; all docs/wiki/megamemory synced.
 
-**Progress (2026-12-17 passes 5–6):** marker/object layer verified (`183B:27C9` fields `D457/D497/D4D7/D517`, D4D7=X, D517=Y, 9 call sites, 2A93 cull math, descriptor table `[539E]+39FA` from `1F3D:070A` heap alloc) and stats/status View A/B layout closed (View A `3D40/3FAE` 24×40 map-cell grid + strips/fog, no BTSTATS; View B `1467/1AFE` BTSTATS load + exact field/bar coords, `174C(x,y,armor,aux)` bottom aux/upper armor, `1858` fill-from-index). See `docs/engine/viewport.md`.
+**Progress (2026-12-17 passes 5–9):** marker/object layer verified (`183B:27C9` fields `D457/D497/D4D7/D517`, D4D7=X, D517=Y, 9 call sites, 2A93 cull math, descriptor table `[539E]+39FA` from `1F3D:070A` heap alloc) and stats/status View A/B layout closed (View A `3D40/3FAE` 24×40 map-cell grid + strips/fog, no BTSTATS; View B `1467/1AFE` BTSTATS load + exact field/bar coords, `174C(x,y,armor,aux)` bottom aux/upper armor, `1858` fill-from-index). See `docs/engine/viewport.md`.

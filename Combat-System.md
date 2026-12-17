@@ -13,7 +13,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > and the wrap-up `0728:0002` spec (now ported in `btech-c` `battle_wrap_up`, `v13_wrap_up`). The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
 > (*not* an LFSR). The weapon-definition table is decoded (`DS:0x2ED8`, 33×17 B).
 > Differential gates in `btech-c`: `combat_diff.py` 209/209. **Open:** AI targeting C2, faithful
-> per-round sequencing micro-items (`0x3800` producer, first movement/fog loop, tile loop, 17BB
+> per-round sequencing micro-items (`0x3800` producer, first movement unit loop, tile loop, 17BB
 > epilogue — the 12-pass engine `battle_run_round_staged` + `0FAE:0C63` target cleanup are ported;
 > `BP-120`/`round_count` = accepted non-zero movement count per slot),
 > crit presentation side effects, unverified ammo/heat-sink/walk struct
@@ -45,6 +45,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Combat sound cues** | ✅ `0000:30BF(cue)`→player (`27C5:7C52`) decodes 18 `00 00`-terminated entries at `DS:0x5008` into the `187F` **PC-speaker** API (PIT `0x42/0x43` + gate `0x61` — sound, not display); cue ids `0x1-0x9/0xB/0xD/0x12` mapped (kill = `0x8`). Workers `02A3/02EB/0345/03A8/040B` = count×(inner+delay); `0x3EB` vs `0x3EC` differ only in leaf (`0747` vs `07DA`). Stream reader `1732`: far-ptr table `DS:[0x1F6+id*4]`, auto-advance, literal return, ops `FD/FE/FF`, re-armed per pass from `[0x563E]:0x25A+unit*4` |
 | **Left-panel mech portrait** | ❌ no *persistent* portrait (the mech art is the on-map sprite; `MechPortrait.cs` is an invented always-on panel UI) |
 | **Left-panel animations (`O*.ANM`)** | `O*.ANM` are a **generic 88×88 animation resource** (top-left panel), no "combat vs story" split. **Decoder ✅** (`1000:AC12`, big-endian, `0xF20` frames) and **player ✅** `0000:48B7` (`"O<index>.ANM"`). **Trigger map closed (C11b, 2026-11-05 — 16 static sites, Ghidra-confirmed):** `O15` = game boot; every building entry `O0`; arena `O0`; mission-loop `O0`; post-combat unit-1 `O2`; combat `O16` (firing) + `O5` (pilot) + `O2`, attack-kind `O1`/`O3`/`O4`/`O7`, variable sites; BLD `EA` script gates (`O<cond>` mode `<action>`, incl. **stomp `O9`** = training invasion + theater); scene table `DS:0x141A` + `4602` remap. Guards: `0x2E3A` (post-combat outcome), `0x4586` (story-pending). Leftovers are live-only (clip contents, mode semantics). See §28.1a |
+| **Combat UI/message pipeline** (2026-12-17) | `183B:14C3` window 4 portrait + window 3 command menu; `24F0` messages→`[55F4]:2E38`, `2556` graphics→`[55F6]:2E3A`; `2E38` gates `0FAE:1DAB` message output; `183B:1774` width 3 (x=25,y=10..12) for slots 0–3/12–15, width 1 (x=26,y=12) for others via `207F:2B87` (cell-coordinate block-fill/invert, GC5=2/GC8=FF/GC3=18h, B782 only mode 3), slots ≥0x0C return early, slots <0x0C call `22BC(slot,terrainByte)`/`2474` then `193B`; `183B:28DB` scan/path trace (slots 12–23, 30-step `1631:0006`, restore cursor `2AA3`), not encounter placement; `0FAE:03AB` order/target builder (`32C6..C9`), `0BB5` octile distance, `0F24` threat class 0–3, `1057`/`1FDF` message gates; `183B:000A` makes no w4FBC write and no `0525` palette call, prints encounter strings directly (no BLD 0x33FC). `32C6` dual-use (order row vs terrain TN byte; selectors 55DC/5654 both live 0x2A0F) open |
 | **Status page** (two views) | ✅ U1 layout closed 2026-12-17: world-map overhead `fn0800_3D40`→`0800:3FAE` = 24×40 8×8 fog-gated cell stamp grid + 3 bands×5 strips + 3×3 descriptor cell blocks, black bottom row + hint, blink cursor; **no** BTSTATS; sets `[014C]=1`, exit 3×3 refresh via `2DA8`. Detail browser `fn0DAB_1467`→`fn0DAB_1AFE` loads `BTSTATS.CMP` once via `063B`→`049D`→`0260/A800` (or `0086`), header `ds:127E` at (0,0); fields/coords verified: name(6,0) fg0E, tons(6,1) fg0E C734, pilot(6,2) fg2, rider(6,3) fg3, skill bars `1858(0x25,0/1/2)` widths 3/2/2, armament bar `1858(0x22,6,0x0A, C74A+count prop22)`, armament rows x0/x0B y6+, actuators (0,0x13)/(0,0x14)/conditions x0x0A y0x14..17, 11 bars `174C(x,y,armor,aux)` at `131C`/`1332` (bottom aux colour4, upper armor colour2, exact heights), heat `174C(0x100,0xB7,0x1E−heat,heat)` from `+0x6E` clamp 0..0x1E; palette `1F3D:0525` every 16 passes; waits any key `1F3D:0259`. Combat **Scan Unit** = `183B:14C3` → `183B:2591` (Friends/Enemies/Cancel) → `0DAB:1467` |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
@@ -52,13 +53,13 @@ Open items are tracked in [`docs/WIP.md`](https://github.com/velteyn/UnBattletec
 
 ## Overview
 
-Turn-based tactical combat on a 12×24 grid with:
+Turn-based tactical combat on the fixed 13×12-tile map viewport (216 px right region; NOT a visible 12×24 grid — the old "12×24" came from the per-slot path-step array at `0x40B4`) with:
 
 - **24 unit slots**: 0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry (C7-corrected slot map) — but see the roster puzzle below: these labels describe DG routing, allegiance is unconfirmed.
 - **8-direction movement**: fixed step costs (C9: no terrain-derived MP cost), skill-gated LoS
 - **2D6 to-hit**: Modified by skill, terrain, heat, story state
 - **Line of Sight**: Ray-cast using 8-direction vectors
-- **Fog of War**: Twin 12×24 grids with LoS clearing
+- **Path-step array (NOT fog, corrected 2026-12-17)**: `DS:[0x55D8]→0x40B4..0x42F3` is 24 slots × 24 bytes (row stride 0x18) of up to twelve signed `(dx,dy)` movement-path pairs per slot (`0x02` = empty sentinel; `0x41D4` is just slots 12–23). `183B:000A` inits all 576 bytes to 2; `183B:193B` computes/stores advances via LoS `0971` + `1631:0006`; `183B:1774` replays pairs from (26,12) drawing glyphs from table `3B06`; `1AE8:1037` consumes them for movement animation; `1467:0D7E` zeroes all 576. No combat fog-of-war grid exists in the code.
 - **Heat system**: Pool-based, cap 30, penalty at threshold
 - **Ammo**: 10 bins per mech, per-missile for LRM/SRM
 
@@ -72,7 +73,7 @@ Turn-based tactical combat on a 12×24 grid with:
 > story slot 0; the C7 `0-3 = P-mech` labels describe DG routing, not allegiance.
 > (V2 draw model and V1 test unaffected — slot-number-driven.)
 
-1. **Init**: Populate enemies, zero fog grid, set mode flag
+1. **Init**: Populate enemies, init path-step array to `0x02` (not fog), set phase/mode
 2. **Turn loop**: Iterate 24 unit slots
 3. **AI target selection**: Scan story state properties for valid targets
 4. **Movement**: Pathfind toward target

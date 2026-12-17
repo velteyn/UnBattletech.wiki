@@ -25,7 +25,7 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 - Turn-based, 24 unit slots (0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry — C7-corrected)
 - 2D6 to-hit resolution with skill, terrain, heat, and story modifiers
 - 8-direction ray-cast Line of Sight
-- Twin 12×24 fog of war grids
+- 24-slot ×24-byte per-unit movement path-step array at `0x40B4` (NOT fog; 12 signed dx,dy pairs/slot, `0x02` empty sentinel; `0x41D4` = slots 12–23)
 - Heat system (cap 30), ammo tracking (10 bins per mech)
 - AI target selection via story state property scanning
 - Recent decodes (2026-12-11, see repo `docs/combat-system.md` §7.14.3/§7.16): `1631:1122` location→slot map + `wE484` writer; actuator damage → movement-MP cut (`183B:22BC`, heat-independent); prop-index resolver (`183B:273D`); unit-map placement scan (`183B:2835`); case `0x09` repair price gate

@@ -142,7 +142,7 @@ Complete (June 2026):
 
 **Core combat (5 files, 540+ lines):**
 - **CombatTypes.cs**: `MechState` class with full 11-location armour/structure arrays, 10 ammo bins, heat, crit flags; `HitLocation` enum (11 body parts); `AmmoBin` struct; `CombatInputState` enum
-- **CombatState.cs**: Twin 12×24 fog grids, 24 unit slots, phase tracking, kill chain state management, player input state tracking
+- **CombatState.cs**: Twin 12×24 fog grids (legacy rebuild model — original has a per-unit path-step array at `0x40B4`, not fog; see docs/combat-system.md), 24 unit slots, phase tracking, kill chain state management, player input state tracking
 - **CombatManager.cs**: 12-phase state machine — Init → UnitLoop → Movement → Targeting → ToHit → Fire → PostFire → HeatDissipation → Complete. Features: movement approach toward target, collision/bounds checks, full 2D6 to-hit formula (skill popcount + terrain + heat thresholds + story state), hit location table, armour→structure damage flow, critical hits, cluster weapons (LRM/SRM per-missile via cluster hits table), ammo decrement, kill chain, combat→world transition with story state update. Player input methods: `MovePlayerCursor`, `SelectNextWeapon`, `SelectWeaponByNumber`, `ConfirmPlayerAction`, `CancelPlayerAction`
 - **CombatResolver.cs**: exact 3-byte rotate RNG port (`CombatRng`, source `19FC:0BC0`), Bresenham ray-cast LoS, to-hit computation, heat dissipation (pool→penalty→clear), hit location via 2D6 into 11-wide rows (kick-only `RNG & 0x08` override), criticals via `2D6 ≥ 8`, ammo explosion, kill chain
 - **AiController.cs**: AI targeting from story state properties (offsets 0x33-0x55), action code by distance (short ≤3 / medium ≤6 / long ≤10), weapon selection by best range+damage with ammo check
@@ -202,7 +202,7 @@ Completed June 2026:
 - Rebuild note (superseded 2026-12-17): the old narrow-panel `16→4 px` fix was based on reading `0x50`/`0x04` in `fn1F3D_049D` as panel width. Verified: `w4FBC` is read only there and selects the **CGA `0163` decode width** when `w4FBA==0`; live EGA `w4FBC=1` still has a 104-px left panel. Godot frozen; C99 canonical model in `docs/engine/viewport.md`.
 
 **w4FBA Documentation Corrected:**
-- 4 docs (AGENTS.md, context.md, BLD bytecode spec, combat/analysis docs): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O, combat using w4FBC=1 not w4FBA
+- 4 docs (AGENTS.md, context.md, BLD bytecode spec, combat/analysis docs): corrected from "set once at startup" / "NEVER modified" to describe 3 writes (startup keycode, render toggle 0→1, restore to 0), normalization via `-= 0x31` at pseudocode L5961, protection screen as custom pre-loop text I/O; w4FBA is boot adapter only (w4FBC is CGA decode tail, 183B:000A writes neither)
 
 **w4FBA Truth (corrected Dec 2026 — it is the boot adapter index, not a screen mode):**
 - 3 writes total, ALL in the `0D27` boot chain (exhaustive write-grep): raw ASCII keycode with `0x31–0x34` range check, in-place `-= 0x31` normalize, then a `1→0` pair around the *title display only* (the old "render-pass toggle" mistook boot code for the main loop)
