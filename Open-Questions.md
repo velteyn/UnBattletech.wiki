@@ -110,8 +110,8 @@ render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
 **Live follow-up (2026-12-17):** world-map `w014A=1` commit proof: AC00 cols 13..39 ==
 A000 cols 13..39 all 4 planes (21600/21600 bytes); `w014A` is the world-render gate
 (nonzero renders map, zero runs BLD/text), not a suspend flag. Adapter matrix keys 1/3/4 →
-`w4FBA=tB764=0/2/3` with BIOS modes 0x04/0x0D/0x13 (key 2 Tandy dropped MCP connection —
-retry).
+`w4FBA=tB764=0/2/3` with BIOS modes 0x04/0x0D/0x13 (key 2 (Tandy) requests BIOS video mode 0x09; Spice86 aborts with `Unknown mode (modeId 9)` —
+Tandy path confirmed but not runnable in current emulator).
 
 **Pass 2 resolved (2026-12-17):** `w37FE` (game state `0x2A0F:37FE` live 0x0F) = primary text
 colour word (companion 0x377E; passed to `00D5`→`2127`), not a mode flag/encounter count.
@@ -119,8 +119,10 @@ colour word (companion 0x377E; passed to `00D5`→`2127`), not a mode flag/encou
 map/building loads). A400 filled by `0260` from decoded `3092:4614` (`0800:2E89`,
 `135D:0129/06A6`) + animated tiles via `240B`→`0A9F`; A800 from title/stats/room images.
 64-entry object layer at `0x2A0F` arrays D457/D497/D4D7/D517 + D557, appended by
-`183B:27C9` (combat tile 0x7E), cleared at init/room transitions; `2A93` paints via
-0377→AC00 (adapter2) / 28EB→staging; live map all zero.
+`183B:27C9` (call ids 0x7C/0x7E/0x7F/0x80/0x81/dynamic; live descriptor table [539E]=0x2A0F,
+0x39FA+id*4 far pointers to 0x4859 sprite data), cleared at init/room transitions; `2A93`
+paints via 0377→AC00 (adapter2) / 28EB→staging; live map entries all zero. Tandy key2 ->
+BIOS mode 0x09; Spice86 crashes unknown mode 9 (not runnable).
 
 **Pass 3:** `207F:275C` decoded as the adapter-specific **8×8 cell/pattern stamper**
 `(srcOff,srcSeg,cellX,cellY)` (CGA B800 banked; EGA A000 4-plane via GC5=0/GC8=FF +
@@ -131,7 +133,7 @@ Tandy B800), used for window-frame cells (`1E56:0004`) and stats cells (`0800:43
 (CGA branch after `23EC` ANM decode; decoded frame → `246C:336B`, DL=0x16, CX=0x790;
 not map-entry border assembly).
 
-**Remaining opens:** Tandy retry; `1C83` per-tile
+**Remaining opens:** `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
 stats/combat screen layouts; complete shared-function/engine spec (subsystems A–H).
