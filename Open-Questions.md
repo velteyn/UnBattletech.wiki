@@ -102,7 +102,13 @@ render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
   graphics/text primitives in `207F`/`1E56`/`1F3D` (not mode-13h-only; runtime mapping
   `runtime_phys = file - 0x1C30`).
 
-**Remaining opens:** live adapter matrix verifying all `tB764` branches; `1C83` per-tile
+**Live follow-up (2026-12-17):** world-map `w014A=1` commit proof: AC00 cols 13..39 ==
+A000 cols 13..39 all 4 planes (21600/21600 bytes); `w014A` is the world-render gate
+(nonzero renders map, zero runs BLD/text), not a suspend flag. Adapter matrix keys 1/3/4 →
+`w4FBA=tB764=0/2/3` with BIOS modes 0x04/0x0D/0x13 (key 2 Tandy dropped MCP connection —
+retry).
+
+**Remaining opens:** Tandy retry; `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
 stats/combat screen layouts; complete shared-function/engine spec (subsystems A–H).
