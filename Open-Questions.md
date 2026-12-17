@@ -15,7 +15,7 @@ had read everything from one fixed segment (`0x1DE9`). Corrected mapping:
 |---------|------|------------|
 | `0x1DE9` | world-map / render data | cursor `0xA44B`, tile buffer `0x0F00` |
 | `0x2A0F` | **game state** | state array `0xD30C`, credits `0xD370`, story `0xC724`, unit `0xC614`, flags `0xD450` |
-| `0x3858` | UI/viewport struct (+ stack) | `w4FBA 0x4FBA`, `w4FBC 0x4FBC`, `a4FC4/a4FCC/a4FD4` |
+| `0x3858` | UI/viewport globals (+ stack) | `w4FBA 0x4FBA` (boot adapter index), `w4FBC 0x4FBC` (read only in 1F3D:049D CGA decode tail), `a4FC4/a4FCC/a4FD4`; selector table `DS:0x53A0` holds `3858/1DE9/2A0F/2A0F/3858` |
 
 Evidence: `0x2A0F:0xD370` = 20 (matched the on-screen C-Bills) and story/unit slots were populated,
 while `0x1DE9` held zeros there; the cursor matched at `0x1DE9:0xA44B`.
@@ -60,30 +60,50 @@ Resolved: there is **no** bridge between `aD374` and mech ammo bins — ammo is 
 
 Format undecoded — **WONT_DO** (replaceable with modern audio).
 
-## 7. Westwood engine viewport abstraction — how complete is our coverage?
+## 7. Westwood engine viewport abstraction — RESOLVED (2026-12-17) + remaining opens
 
-The game was written by **Westwood Associates**. Westwood's engine is viewport-centric: later
-titles (Eye of the Beholder, Kyrandia, Lands of Lore) use an explicit viewport/page system
-(set-viewport, clipped blit, page flip). It is **unclear whether BattleTech (1988) uses the same
-primitive and whether we have fully mapped its workflow**.
+**Resolved by live plane proof + static audit (canonical: `docs/engine/viewport.md`).**
+BattleTech does **not** use a canonical viewport struct (`x,y,w,h,buffer,page`), a
+set-clip function, or push/pop viewports. Renderer state is scattered globals in the
+render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
+`B78A..B79C` filled by `245C`/`28EB`/`275C`. `fn207F_1B80` does not exist.
 
-**What we have** (see the repo `docs/story/story-system.md` §"Viewport Clipping System"):
-- 3-pass render pipeline (right-panel tiles → left-panel border → text overlay).
-- Mode flags `w4FBA` (startup only), `w4FBC` (narrow-panel flag — the real dynamic mechanism),
-  `tB764` (pixel-format/blitter selector at seg `246C`).
-- Clipping via `fn207F_24D7` (4 cases by `tB764`); left panel width hardcoded `0x50` (80px).
-- Corrected earlier error: `fn207F_1B80` ("configure viewport dimensions") does not exist.
+- **Runtime segments:** UI/viewport `0x3858` (`w4FBA 0x4FBA`, `w4FBC 0x4FBC`,
+  masks/shifts), render/config `0x1DE9` (font `A661`, staging `244B`, `tB764`, blitter
+  ctx), game state `0x2A0F`. Selector table `DS:0x53A0` holds current segment words
+  (`53A0=3858, 53A2=1DE9, 53A4/53A6=2A0F, 53A8=3858`; boot `5408=3858`, `540A/540C=2A0F`).
+  `w4FBA` is **not** `0x569E:0x00FD` (live `[0x569E]`=0x2A0F; `0x569E:0x00FD`=0).
+- **VRAM model:** physical `A0000-AFFFF` is 4 bit-planes sharing every offset (read plane
+  via GC[4] Read Map Select, write planes via sequencer map mask). Four 8KB-per-plane pages:
+  `A000` visible, `A400` 256×16×16 4bpp tile atlas, `A800` staged image (`0260`→`0086`),
+  `AC00` 4-plane map composition (`18EF`→`06C3`/`245C`); `B800` CGA-only. Live plane-select
+  dump + recombination matches the 320×200 screenshot **64000/64000 exactly**. The old
+  "`AC00` 1-bpp plane / planes 1–3 zero at `+0x2000`" was an artifact of reading only the
+  selected VGA plane. No per-plane `+0x2000` CPU layout.
+- **Geometry:** 320×200, 40 B/row; map region cols 13..39 (27 B = 216 px), left panel
+  cols 0..12 = **104 px** (not 80; `0x50` is only the CGA `0163` decode width).
+- **Flags/modes:** `w4FBA` = boot adapter index (never a screen mode); `tB764` = render
+  mode word set only by `2CE1` (`0DAB:0C8F` copies w4FBA; live EGA `tB764=2`); `w4FBC`
+  is **read only** in `1F3D:049D` (`w4FBA==0` CGA width `0x50` vs `0x04`, optional
+  `01D7`) — live EGA `w4FBC=1` still has a 104-px panel, so it is not a global panel-width
+  switch. Values: 0=CGA 2-bpp B800, 1=Tandy/4-plane, 2=EGA/VGA 320×200 4-plane, 3=320-byte
+  linear copy (not proven mode X).
+- **Pipeline:** Pass 1 `18EF` composes 13×12 16×16 tiles from `A400` into all 4 planes of
+  `AC00` (GC `0x0205` write mode 2 + `GC[8]=0`; painters `1B71/1BDF/1C83`). Pass 2 `06C3`
+  → `245C(0,AC00,0,A000,0x0D,0,0x1B,200)` → `24D7` mode 2 sets GC `0x0105` (**write
+  mode 1**, 4-plane latch copy) — the old "write mode 2" label was wrong. Pass 3
+  `1E56:03F5` → `1F3D:00D5` → `2251` writes text directly to `A000` (bypasses AC00).
+  Asset images: `049D` decode → `244B` → `0260` → `A800` → `0086` → `245C` → `A000`.
+  `a4FC4` is X alignment mask, `a4FCC` end-X mask, `a4FD4` shift `[2,1,3]` (3 words; mode 3
+  skips).
+- **Engine identity:** FASA is only a trademark string; shared Westwood core = planar
+  graphics/text primitives in `207F`/`1E56`/`1F3D` (not mode-13h-only; runtime mapping
+  `runtime_phys = file - 0x1C30`).
 
-**Unverified / gaps**:
-- Is there a canonical **viewport struct** (`x, y, w, h, buffer, page`) + set/clip function, or is
-  the viewport implicit in the fixed panel widths?
-- The **rendering-config struct at segment `0x246C`** (holding `tB764`) is only partially mapped.
-- How viewports are **pushed/popped** per screen (modal/combat/stat) — we know `w4FBC`/`w014A`,
-  not a general save/restore.
-- Relationship to the later Westwood engine viewport model.
-- Whether a viewport primitive lives in the **recovered segments** (`19EF`/`1000`, now in `reko/gencode/` + `gencode-current/`) — re-examine against the recovered code.
-
-**Investigation needed**: trace `fn207F_24D7` callers and the seg-`0x246C` config struct.
+**Remaining opens:** live adapter matrix verifying all `tB764` branches; `1C83` per-tile
+call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
+`275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
+stats/combat screen layouts; complete shared-function/engine spec (subsystems A–H).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 

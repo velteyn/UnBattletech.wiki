@@ -26,7 +26,7 @@ cross-checked against sibling binaries.
 |---|-----------|---------------|
 | A | Memory model / startup | PSP/segment layout; **which segment holds game state (DS `0x1DE9` vs ES `0x2A0F`)**; protection screen |
 | B | Resource system | `.CMP/.ICN/.MTP/.ANM/.BLD` formats + loader; the Westwood RLE |
-| C | Rendering / viewport | viewport struct + set/clip + page; 3-pass pipeline; palette/DAC; `tB764`; seg `0x246C` config |
+| C | Rendering / viewport | **resolved 2026-12-17:** no viewport struct/set-clip/push-pop; scattered `1DE9` globals + per-call rect `B78A..B79C`; 4-plane VRAM pages `A000/A400/A800/AC00`; commit `245C/24D7`; `tB764`; asset staging `0260`/`0086`; text direct `03F5→00D5→2251` |
 | D | Input | keyboard/mouse, menu/cursor loop |
 | E | Text | font, renderer, word-wrap, markers |
 | F | Sound / music | driver + format (WONT_DO — modern replacement) |
@@ -35,12 +35,13 @@ cross-checked against sibling binaries.
 
 ## Immediate first steps
 
-1. ~~**Resolve the memory model (A)**~~ — **DONE (2026-09-28)**: the [ES-vs-DS game-state
-   segment](Open-Questions) issue is resolved (`0x2A0F` = game state; `0x1DE9` = map data; `0x3858`
-   = UI/viewport).
-2. **Recover the viewport workflow (C)** — trace `fn207F_24D7` callers and the seg-`0x246C`
-   config struct; decide whether a canonical viewport struct/set-clip exists.
-   See [`docs/engine/viewport.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/viewport.md).
+1. ~~**Resolve the memory model (A)**~~ — **DONE (2026-09-28, refined 2026-12-17)**: `0x2A0F` =
+   game state; `0x1DE9` = render/config data; `0x3858` = UI/viewport globals (selectors at
+   `DS:0x53A0`).
+2. ~~**Recover the viewport workflow (C)**~~ — **DONE core (2026-12-17)**: no canonical viewport
+   struct/set-clip/push-pop; VRAM pages + plane proof + commit/text pipeline mapped live.
+   See [`docs/engine/viewport.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/viewport.md);
+   remaining opens listed there (object layer `0377/28EB/2A93`, `w4FBC` meaning, adapter matrix).
 3. ~~Acquire Mines of Titan and begin fingerprinting~~ — **DONE** (see Progress below).
 
 ## Progress
@@ -56,7 +57,7 @@ cross-checked against sibling binaries.
 - **First shared engine routines identified** (rendering segment **207F**): the VGA **write-mode-2
   blitter** (`fn207F_0313` family — `mov dx,0x3CE; mov ax,0x205`), the 2-bit mask expansion
   (`207F:0A49` — `mov dx,0xF00F`, masks `C0/30/0C/03`), and a framebuffer scroll. Confirms the
-  shared renderer is **VGA mode-13h with write-mode-2 plotting**.
+  shared graphics/text core uses **VGA/EGA planar 4-plane primitives** (read-map-select plane reads, write-mode-2/set-reset, 2-bit mask expansion, page scroll). It is not mode-13h-only: the live BattleTech session runs EGA BIOS mode 0Dh (320×200×16, 4 planes); TITAN may use the same primitives in its own adapters. See `docs/engine/fingerprint-mines-of-titan.md`.
 - **Shared-function map (25 functions)**: mapped every shared byte-run to its Reko function.
   25 functions are shared with Mines of Titan, concentrated in the **graphics/text subsystem** —
   segment `207F` (renderer + text/char cluster), the text renderer (`1E56`), and border/config
@@ -80,7 +81,23 @@ cross-checked against sibling binaries.
 - **Viewport workflow (subsystem C) consolidated** into `docs/engine/viewport.md`: the mode-selected
   viewport (`w4FBA` per-mode tables `a4FC4`/`a4FCC`/`a4FD4`), the clipped filled-rectangle primitive
   (`fn1F3D_031C`), border dispatch (`fn1F3D_06C3`), the `tB764` blitter, and the 3-pass pipeline.
-  **Runtime segment RESOLVED**: the game switches `DS` — `0x1DE9` = map data, **`0x3858` = UI/viewport
-  struct**. Captured live (breakpoint on `fn1F3D_031C` @ `0x18EBC`): `w4FBA=3`, `w4FBC=1`,
-  `a4FC4=[3,1,7,0]`, `a4FCC=[0x1FC,0x1FE,0x1F8,0x1FF]`, `a4FD4=[2,0,1,0]`. Also derived the
-  reko↔runtime mapping: `runtime_linear = reko_linear − 0x6830` (Reko base `0x800`, runtime `0x17D`).
+  **Runtime segment RESOLVED**: the game switches `DS` — `0x1DE9` = map/render data, **`0x3858` = UI/viewport
+  globals**. Captured live (breakpoint on `fn1F3D_031C` @ `0x18EBC`): `w4FBA=3`, `w4FBC=1`,
+  `a4FC4=[3,1,7,0]` (X alignment mask), `a4FCC=[0x1FC,0x1FE,0x1F8,0x1FF]` (end-X mask),
+  `a4FD4=[2,1,3]` (3 words; old `[2,0,1,0]` value was wrong 2026-12-17). Runtime mapping
+  `runtime_phys = file - 0x1C30` (`file 0x1AE93 → runtime 0x19263` for `06C3`).
+- **2026-12-17 — viewport / inner-engine uncover pass 1 (canonical: `docs/engine/viewport.md`):**
+  Live plane-select dump (`GC[4]=0..3`) reconstructs the 320×200 screenshot **64000/64000**
+  exactly: VRAM aperture `A0000-AFFFF` is 4 bit-planes sharing every offset; pages `A000`
+  visible, `A400` 256×16×16 4bpp tile atlas, `A800` staged image, `AC00` 4-plane map
+  composition; `B800` CGA-only. Geometry: map cols 13..39 (27 B=216 px), left panel cols
+  0..12 = 104 px (`0x50` is only the CGA `0163` decode width). No canonical viewport
+  struct/push-pop; render state = scattered `1DE9` (Reko `246C`) globals + per-call blitter
+  rect `B78A..B79C`. `w4FBA` at `0x3858:0x4FBA` (not `0x569E:0x00FD`); `w4FBC` read only in
+  `1F3D:049D`'s CGA decode tail; `tB764` set only by `2CE1` (live EGA=2); `24D7` mode 2
+  sets GC `0x0105` = **write mode 1** 4-plane latch copy (old "write mode 2" wrong);
+  `18EF` sets GC `0x0205` + bit mask 0; text `03F5→00D5→2251` writes directly to `A000`.
+  Fingerprint updated: shared Westwood core = planar graphics/text primitives (not
+  mode-13h-only); FASA is only a trademark string. Docs/wiki/WIP/megamemory synced.
+  Remaining: live adapter matrix, `1C83` per-tile count, `0377/28EB/2A93` object layer,
+  `275C` sub-modes, `w4FBC` gameplay meaning, `w3988`/`w37FE`, exact stats/combat layouts.

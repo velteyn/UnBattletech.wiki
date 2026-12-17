@@ -64,7 +64,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | Animation format (ANM) | 🟢 22 files O0–O21 documented (`docs/formats/anm-format.md`); generic clips, not a building→ANM map |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
 | Save file format | 🟡 parser exists; round-trip **unverified** |
-| Viewport abstraction | 🔴 incomplete (no canonical viewport struct found; Dec 2026: dispatch `06C3` + blitter `1CB8` live-mapped; `0163` XLAT model proven byte-exact (CGA-only); 44×176 census = screen-derived reference) |
+| Viewport abstraction | 🟢 core verified 2026-12-17 (no canonical viewport struct/push-pop; 4-plane VRAM pages `A000/A400/A800/AC00` with live plane-select proof 64000/64000; `245C/24D7` commit; `18EF` composition; text direct to `A000`; geometry left panel 104 px / map 216 px). Opens: object painter `0377/28EB/2A93`, `w4FBC` meaning, adapter matrix, `275C` sub-modes |
 | Sound / music | 🔴 0% (format undecoded) |
 
 ## Recreation tracks
