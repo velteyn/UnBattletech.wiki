@@ -79,7 +79,12 @@ render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
   `AC00` 4-plane map composition (`18EF`→`06C3`/`245C`); `B800` CGA-only. Live plane-select
   dump + recombination matches the 320×200 screenshot **64000/64000 exactly**, and on the
   world map `w014A=1` AC00 cols 13..39 == A000 cols 13..39 for all 4 planes
-  (**21600/21600 bytes identical**; commit byte-proof). The old
+  (**21600/21600 bytes identical**; commit byte-proof).
+  MCGA/mode-13h (`w4FBA=3`, `tB764=3`) verified live: `18EF` non-VGA branch composes 4-bpp
+  nibble staging into render-seg `1DE9:244B` (160 B/row), and `06C3`→`1D3A` expands
+  108 B/row (`244B+0x34`) to A000 mode-13h at x=104 (216 px; `and 0x0FF0` → bytes
+  `[L&0xF0,L&0x0F,...]`), left 104 px untouched; DAC 0x20..0xF0 duplicate 0x02..0x0F;
+  `round(v*255/63)` matches screenshot **64000/64000**. The old
   "`AC00` 1-bpp plane / planes 1–3 zero at `+0x2000`" was an artifact of reading only the
   selected VGA plane. No per-plane `+0x2000` CPU layout.
 - **Geometry:** 320×200, 40 B/row; map region cols 13..39 (27 B = 216 px), left panel
