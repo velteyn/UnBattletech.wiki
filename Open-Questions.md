@@ -168,8 +168,16 @@ actuators, 11 bars 174C(x,y,armor,aux), heat 174C(0x100,0xB7,0x1E−heat,heat)),
 1F3D:0525 every 16 passes, wait any key. `174C` bottom rect = aux colour4, upper = armor colour2
 (heights exact; old `vb−1`/order wrong). Full detail in `docs/engine/viewport.md` §Stats.
 
-**Remaining opens:** per-scene descriptor-table `[539E]+39FA` contents; exact gameplay effect
-of `w4FBC`; exact combat panel layout; complete shared-function/engine spec (subsystems A–H).
+**Pass 7 closed (2026-12-17):** `w4FBC` has only two reads, both in `1F3D:049D` inside the
+`w4FBA==0` CGA tail (`0163` width 0x04 vs 0x50, optional `01D7`); inert on adapters 1/2/3
+(why live EGA `w4FBC=1` still has 104-px panel). Descriptor table `[539E]+39FA`: sole writer
+`1F3D:070A`, boot 0D27 loads MECHSHAP.CMP (DS:0CC8; also BTBORDER DS:0CAE, TINYLAND DS:0CBB)
+and extracts IDs **0x00–0x177 (376 sprites)** via 27 loops (ranges 24×3 / 8×1 / 14×2 / 16×2 /
+11×2) into heap descriptors; readers `0800:051B`, `0800:0E4B`, `0800:2A93`, `1631:1F73`;
+no per-scene repopulation.
+
+**Remaining opens:** exact combat panel layout; complete shared-function/engine spec
+(subsystems A–H; menu/window UI audit in progress).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
