@@ -23,7 +23,7 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 
 ### Combat System
 - Turn-based, 24 unit slots (0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry — C7-corrected)
-- 2D6 to-hit resolution with skill, terrain, heat, and story modifiers
+- 2D6 to-hit resolution with skill, attacker movement mode, target moved steps, heat, and story modifiers (no terrain TN term; corrected 2026-12-17)
 - 8-direction ray-cast Line of Sight
 - 24-slot ×24-byte per-unit movement path-step array at `0x40B4` (NOT fog; 12 signed dx,dy pairs/slot, `0x02` empty sentinel; `0x41D4` = slots 12–23)
 - Heat system (cap 30), ammo tracking (10 bins per mech)

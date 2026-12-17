@@ -168,7 +168,7 @@ actuators, 11 bars 174C(x,y,armor,aux), heat 174C(0x100,0xB7,0x1E−heat,heat)),
 1F3D:0525 every 16 passes, wait any key. `174C` bottom rect = aux colour4, upper = armor colour2
 (heights exact; old `vb−1`/order wrong). Full detail in `docs/engine/viewport.md` §Stats.
 
-**Pass 8/9 closed (2026-12-17):** window/menu UI engine (`1E56` descriptors `[56DE]=0x29D8`, `0281/0388/0004/01E0/03F5/07CB/0A3B/0AE5/0B5E/0D1D`, `1543:0CDE`; SPACE menu 7 rows fresh / 8 with party inserting Allocate, Load always present) and combat UI/message pipeline (`183B:1774/193B/28DB/2B87`, `0FAE` gates, `1465/1AE8` presentation). **Combat fog correction:** `40B4` is a 24-slot ×24-byte per-unit movement path-step array (12 signed dx,dy pairs, `0x02` empty sentinel), NOT fog; no combat fog grid exists. `32C6` dual-use (order/marker row vs terrain TN byte) remains open.
+**Pass 8/9/11 closed (2026-12-17):** window/menu UI engine (`1E56` descriptors `[56DE]=0x29D8`, `0281/0388/0004/01E7/03F5/07CB/0A3B/0AE5/0B5E/0D1D`, `1543:0CDE`; SPACE menu 7 rows fresh / 8 with party inserting Allocate, Load always present) and combat UI/message pipeline (`183B:1774/193B/28DB/2B87`, `0FAE` gates, `1465/1AE8` presentation). **Fog correction:** `40B4` is a 24-slot ×24-byte per-unit movement path-step array (12 signed dx,dy pairs, `0x02` empty sentinel), NOT fog; no combat fog grid exists. **`32C6`/`2D1A` correction (pass 11):** `0x32C6` is a 24-slot ×0x30 per-unit order/action queue (12 ×4-byte `{mode, packed coords}` entries, init FF; `3506`=row12 base). Entry0 byte0 = movement mode: FF stationary/no move, 0 Walk, 1 Run, 2 Jump (player `183B:1C1F` writes menu selection; AI `1631:03AB` writes 1 if mech heat 0 else 0). Attacker TN `sign_extend(byte)+1` = 0/1/2/3; heat `wLoc06` base same; target TN table `2D1A[target accepted steps 0..12]` = `00 00 00 01 01 02 02 03 03 03 04 04 04`. Not terrain; terrain only passability/LoS (`7AD` vs `t0150`).
 
 **Pass 7 closed (2026-12-17):** `w4FBC` has only two reads, both in `1F3D:049D` inside the
 `w4FBA==0` CGA tail (`0163` width 0x04 vs 0x50, optional `01D7`); inert on adapters 1/2/3
@@ -189,7 +189,7 @@ aux words `1C..23,0,0,0`, `131C` X / `1332` Y words, `1348` EGA palette, `1358` 
 MCGA DAC table, `1378`/`137C` animation values; path glyphs `3B06`, masks `3B12` `[9,3,12,6]`,
 and `7AD` tile-property path cost 1/2/3 (not fog/visibility).
 
-**Remaining opens:** live-only combat message placements; `32C6` dual-use; exact `2B87`
+**Remaining opens:** live-only combat message placements; exact `2B87`
 colour-combine semantics; complete shared-function/engine spec (subsystems A–H; A–F, G/H mapped).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
@@ -374,8 +374,8 @@ Verified clips: cockpit `O0`, portraits `O2`/`O5`/`O12`/`O13`, infantry `O7`, **
 §17.9). The 1988 print ad is an **artist's collage of real game pieces** (not a literal screenshot).
 **Closed 2026-11-05:** 16 static sites (O15 boot, EA-scripted clips, entries O0, combat O16/O5/O2 + 1AE8 variable site); guards closed (`0x2E3A` = post-combat outcome word via `183B:2556`; `0x4586` = story-pending flag via `1631:11AB`). Leftovers are live-only (clip contents, mode semantics, `[bp-24]` source, `2556` enum, `4586` lifecycle, `4602` remap).
 
-**Rules-fidelity findings (2026-09-29):** terrain drives **to-hit** (`0x32C6+1`) and **passability** only —
-**no terrain heat/water-cooling, no per-terrain MP cost**; physical combat = **Kick** (+ infantry personal
+**Rules-fidelity findings (2026-09-29; corrected 2026-12-17):** terrain drives **passability/LoS** (`7AD` vs `t0150`) only —
+**no terrain to-hit/heat/MP term**; to-hit uses attacker movement mode (`32C6` order byte0+1) + target moved steps (`2D1A[steps]`); physical combat = **Kick** (+ infantry personal
 melee weapons), **no Punch/Club/Charge/DFA**, **no area-fire**; the combat hit effect is the **impact VFX
 `19EF:18EF`**, not an ANM. Details in
 [Combat-System](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md) §26–§28.

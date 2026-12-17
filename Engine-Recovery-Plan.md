@@ -41,7 +41,7 @@ cross-checked against sibling binaries.
 2. ~~**Recover the viewport workflow (C)**~~ — **DONE core (2026-12-17)**: no canonical viewport
    struct/set-clip/push-pop; VRAM pages + plane proof + commit/text pipeline mapped live.
    See [`docs/engine/viewport.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/viewport.md);
-   remaining opens listed there (object-layer paint micros, live-only message placements, `32C6` dual-use).
+   remaining opens listed there (object-layer paint micros, live-only message placements, exact `2B87` colour combine).
 3. ~~Acquire Mines of Titan and begin fingerprinting~~ — **DONE** (see Progress below).
 
 ## Progress

@@ -5,7 +5,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
 > **Status (updated 2026-12-17).** The core model is decoded and ported to the C99 recreation:
-> to-hit (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24, signed), target heat scratch
+> to-hit (base/Kick/skill/attacker movement mode/target moved steps/story/heat thresholds 8/13/17/24, signed), target heat scratch
 > (`heat_vis >>3` mech / `>>1` non-mech), heat generation (mech slots 0-3/12-15 only) and full
 > end-of-round dissipation (`wLoc06`, surge +6, relief -4, clamps 0..30), hit-location, cluster
 > grouping, damage/overflow, crit/structure handler `0FAE:11AB` (message `"\rCritical!"`, `0x4586`
@@ -24,16 +24,16 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
 (personal weapons + armour: 17-byte record, burst cap 4, armour→health damage), **§24 heat management**
 (generation, pool→penalty via `wLoc06`, surge/relief, clamps 0..30; heat sinks not modelled), **§25 turn structure**,
-**§26 terrain**, **§27 physical/melee**, **§28 animations**.
+**§26 terrain/movement effects**, **§27 physical/melee**, **§28 animations**.
 
 ### Rules-fidelity audit (2026-09-29)
 
 | Classic tabletop rule | In this game? |
 |---|---|
-| Terrain → **to-hit** (cover) | ✅ `0x32C6[stride 0x30]+1` |
+| Terrain → **to-hit** | ❌ no terrain TN term; TN uses attacker movement mode (`32C6` order entry0 byte0 +1: stationary FF 0, Walk0 +1, Run1 +2, Jump2 +3) + target movement (`2D1A[target moved steps 0..12]` = `00 00 00 01 01 02 02 03 03 03 04 04 04`) — corrected 2026-12-17 |
 | Terrain → **movement blocking** | ✅ passability `prop < t0150` |
 | Terrain → **movement cost (MP)** | ❌ none found |
-| Terrain → **heat** | ✅ terrain term in `wLoc06` dissipation (`(s8)terrain+1`, replaced by `round_count` when 3 & >3; end-of-round `0FAE:0C63`); no separate water-cooling mechanic |
+| Terrain → **heat** | ❌ no terrain term; `wLoc06` starts at `(s8)order_mode+1` (stationary 0/Walk1/Run2/Jump3; Jump & accepted-step count >3 uses count; end-of-round `0FAE:0C63`) |
 | **Melee weapons** (infantry) | ✅ Cudgel/Knife/Sword/VibroBlade (skill *B&Blades*) |
 | **Mech Kick** | ✅ weapon #32, skill *Kick*, **TN = 3**; **damage = kicking mech's tonnage ÷ 5** |
 | **Punch / Club / Charge / DFA** | ❌ not implemented |
@@ -45,7 +45,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Combat sound cues** | ✅ `0000:30BF(cue)`→player (`27C5:7C52`) decodes 18 `00 00`-terminated entries at `DS:0x5008` into the `187F` **PC-speaker** API (PIT `0x42/0x43` + gate `0x61` — sound, not display); cue ids `0x1-0x9/0xB/0xD/0x12` mapped (kill = `0x8`). Workers `02A3/02EB/0345/03A8/040B` = count×(inner+delay); `0x3EB` vs `0x3EC` differ only in leaf (`0747` vs `07DA`). Stream reader `1732`: far-ptr table `DS:[0x1F6+id*4]`, auto-advance, literal return, ops `FD/FE/FF`, re-armed per pass from `[0x563E]:0x25A+unit*4` |
 | **Left-panel mech portrait** | ❌ no *persistent* portrait (the mech art is the on-map sprite; `MechPortrait.cs` is an invented always-on panel UI) |
 | **Left-panel animations (`O*.ANM`)** | `O*.ANM` are a **generic 88×88 animation resource** (top-left panel), no "combat vs story" split. **Decoder ✅** (`1000:AC12`, big-endian, `0xF20` frames) and **player ✅** `0000:48B7` (`"O<index>.ANM"`). **Trigger map closed (C11b, 2026-11-05 — 16 static sites, Ghidra-confirmed):** `O15` = game boot; every building entry `O0`; arena `O0`; mission-loop `O0`; post-combat unit-1 `O2`; combat `O16` (firing) + `O5` (pilot) + `O2`, attack-kind `O1`/`O3`/`O4`/`O7`, variable sites; BLD `EA` script gates (`O<cond>` mode `<action>`, incl. **stomp `O9`** = training invasion + theater); scene table `DS:0x141A` + `4602` remap. Guards: `0x2E3A` (post-combat outcome), `0x4586` (story-pending). Leftovers are live-only (clip contents, mode semantics). See §28.1a |
-| **Combat UI/message pipeline** (2026-12-17) | `183B:14C3` window 4 portrait + window 3 command menu; `24F0` messages→`[55F4]:2E38`, `2556` graphics→`[55F6]:2E3A`; `2E38` gates `0FAE:1DAB` message output; `183B:1774` width 3 (x=25,y=10..12) for slots 0–3/12–15, width 1 (x=26,y=12) for others via `207F:2B87` (cell-coordinate block-fill/invert, GC5=2/GC8=FF/GC3=18h, B782 only mode 3), slots ≥0x0C return early, slots <0x0C call `22BC(slot,terrainByte)`/`2474` then `193B`; `183B:28DB` scan/path trace (slots 12–23, 30-step `1631:0006`, restore cursor `2AA3`), not encounter placement; `0FAE:03AB` order/target builder (`32C6..C9`), `0BB5` octile distance, `0F24` threat class 0–3, `1057`/`1FDF` message gates; `183B:000A` makes no w4FBC write and no `0525` palette call, prints encounter strings directly (no BLD 0x33FC). `32C6` dual-use (order row vs terrain TN byte; selectors 55DC/5654 both live 0x2A0F) open |
+| **Combat UI/message pipeline** (2026-12-17) | `183B:14C3` window 4 portrait + window 3 command menu; `24F0` messages→`[55F4]:2E38`, `2556` graphics→`[55F6]:2E3A`; `2E38` gates `0FAE:1DAB` message output; `183B:1774` width 3 (x=25,y=10..12) for slots 0–3/12–15, width 1 (x=26,y=12) for others via `207F:2B87` (cell-coordinate block-fill/invert, GC5=2/GC8=FF/GC3=18h, B782 only mode 3), slots ≥0x0C return early, slots <0x0C call `22BC(slot,terrainByte)`/`2474` then `193B`; `183B:28DB` scan/path trace (slots 12–23, 30-step `1631:0006`, restore cursor `2AA3`), not encounter placement; `0FAE:03AB` order/target builder (`32C6..C9`), `0BB5` octile distance, `0F24` threat class 0–3, `1057`/`1FDF` message gates; `183B:000A` makes no w4FBC write and no `0525` palette call, prints encounter strings directly (no BLD 0x33FC). `32C6` closed 2026-12-17: 24-slot ×48-byte order/action queue (12 ×4-byte `{mode, packed coords}` entries; entry0 byte0 = movement mode FF stationary/Walk0/Run1/Jump2; `3506`=row12 base); attacker TN uses byte+1, heat uses byte+1; `2D1A` = target movement table (not terrain) |
 | **Status page** (two views) | ✅ U1 layout closed 2026-12-17: world-map overhead `fn0800_3D40`→`0800:3FAE` = 24×40 8×8 fog-gated cell stamp grid + 3 bands×5 strips + 3×3 descriptor cell blocks, black bottom row + hint, blink cursor; **no** BTSTATS; sets `[014C]=1`, exit 3×3 refresh via `2DA8`. Detail browser `fn0DAB_1467`→`fn0DAB_1AFE` loads `BTSTATS.CMP` once via `063B`→`049D`→`0260/A800` (or `0086`), header `ds:127E` at (0,0); fields/coords verified: name(6,0) fg0E, tons(6,1) fg0E C734, pilot(6,2) fg2, rider(6,3) fg3, skill bars `1858(0x25,0/1/2)` widths 3/2/2, armament bar `1858(0x22,6,0x0A, C74A+count prop22)`, armament rows x0/x0B y6+, actuators (0,0x13)/(0,0x14)/conditions x0x0A y0x14..17, 11 bars `174C(x,y,armor,aux)` at `131C`/`1332` (bottom aux colour4, upper armor colour2, exact heights), heat `174C(0x100,0xB7,0x1E−heat,heat)` from `+0x6E` clamp 0..0x1E; palette `1F3D:0525` every 16 passes; waits any key `1F3D:0259`. Combat **Scan Unit** = `183B:14C3` → `183B:2591` (Friends/Enemies/Cancel) → `0DAB:1467` |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
@@ -57,7 +57,7 @@ Turn-based tactical combat on the fixed 13×12-tile map viewport (216 px right r
 
 - **24 unit slots**: 0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry (C7-corrected slot map) — but see the roster puzzle below: these labels describe DG routing, allegiance is unconfirmed.
 - **8-direction movement**: fixed step costs (C9: no terrain-derived MP cost), skill-gated LoS
-- **2D6 to-hit**: Modified by skill, terrain, heat, story state
+- **2D6 to-hit**: Modified by skill, attacker movement mode, target moved steps, heat, story state (no terrain TN term)
 - **Line of Sight**: Ray-cast using 8-direction vectors
 - **Path-step array (NOT fog, corrected 2026-12-17)**: `DS:[0x55D8]→0x40B4..0x42F3` is 24 slots × 24 bytes (row stride 0x18) of up to twelve signed `(dx,dy)` movement-path pairs per slot (`0x02` = empty sentinel; `0x41D4` is just slots 12–23). `183B:000A` inits all 576 bytes to 2; `183B:193B` computes/stores advances via LoS `0971` + `1631:0006`; `183B:1774` replays pairs from (26,12) drawing glyphs from table `3B06` (16 bytes `08 01 02 00 07 00 03 00 06 05 04 00 09 03 0C 06`); `1AE8:1037` consumes them for movement animation; `1467:0D7E` zeroes all 576. Tile-property path cost uses `[5622]:7AD + [09ED]` and parity masks `3B12` = `09 03 0C 06`: cost 1 if order byte==2 or property >=0x40, else 2 when `prop & mask` set (3 if high nibble 0x20), else 1. No combat fog-of-war grid exists in the code.
 - **Heat system**: Pool-based, cap 30, penalty at threshold
@@ -82,7 +82,7 @@ Turn-based tactical combat on the fixed 13×12-tile map viewport (216 px right r
 
 ## To-Hit Formula
 
-`TN = 4 + terrain_mod + heat_penalty + skill_mod + range_mod + cover_mod`
+`TN = 4 + attacker_move_mod (0/1/2/3) + target_move_mod (2D1A[steps]) + heat_penalty + skill_mod + range_mod`
 
 Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via lookup table.
 
