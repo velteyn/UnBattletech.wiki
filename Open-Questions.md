@@ -77,7 +77,9 @@ render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
   via GC[4] Read Map Select, write planes via sequencer map mask). Four 8KB-per-plane pages:
   `A000` visible, `A400` 256×16×16 4bpp tile atlas, `A800` staged image (`0260`→`0086`),
   `AC00` 4-plane map composition (`18EF`→`06C3`/`245C`); `B800` CGA-only. Live plane-select
-  dump + recombination matches the 320×200 screenshot **64000/64000 exactly**. The old
+  dump + recombination matches the 320×200 screenshot **64000/64000 exactly**, and on the
+  world map `w014A=1` AC00 cols 13..39 == A000 cols 13..39 for all 4 planes
+  (**21600/21600 bytes identical**; commit byte-proof). The old
   "`AC00` 1-bpp plane / planes 1–3 zero at `+0x2000`" was an artifact of reading only the
   selected VGA plane. No per-plane `+0x2000` CPU layout.
 - **Geometry:** 320×200, 40 B/row; map region cols 13..39 (27 B = 216 px), left panel
