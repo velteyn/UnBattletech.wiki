@@ -13,8 +13,9 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > and the wrap-up `0728:0002` spec (now ported in `btech-c` `battle_wrap_up`, `v13_wrap_up`). The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
 > (*not* an LFSR). The weapon-definition table is decoded (`DS:0x2ED8`, 33×17 B).
 > Differential gates in `btech-c`: `combat_diff.py` 209/209. **Open:** AI targeting C2, faithful
-> per-round 12-pass × 12-stage sequencing (`btech-c` is still a single sweep),
-> `round_count` semantics, crit presentation side effects, unverified ammo/heat-sink/walk struct
+> per-round sequencing micro-items (`0x3800` producer, first-pass fog loop, tile loop, `BP-120`/
+> `round_count` semantics, 17BB epilogue — the 12-pass engine `battle_run_round_staged` is ported),
+> crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
 
