@@ -107,6 +107,8 @@ cross-checked against sibling binaries.
   Remaining: live adapter matrix, `1C83` per-tile count, `0377/28EB/2A93` object layer,
   `275C` full decode, `w4FBC` CGA-only decode tail, `w3988`/`w37FE`, stats View A/B closed,
   combat UI/message pipeline and `40B4` path-step array verified 2026-12-17 (no fog grid).
+  Pass 10 closed the static data tables (View A/B bars/palettes, descriptor pointers, path glyphs
+  `3B06`/masks `3B12`, `7AD` path cost).
 
 
 **Progress (2026-12-17 pass 4 — engine-map audit):**

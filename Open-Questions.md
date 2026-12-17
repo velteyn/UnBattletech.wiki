@@ -180,6 +180,15 @@ no per-scene repopulation.
 
 **Window/menu UI engine (closed 2026-12-17, static + live):** descriptor table `[56DE]=[53E4]=[53E6]=0x29D8` (live); window records 16 B at `id*16`: +0 X, +2 Y, +4 width, +6 height, +8 fg, +A bg, +C cursorX, +E cursorY. Functions: `0281` load descriptor (saves live fg/bg/cursor back to prior when `[4FA2]!=0`); `0388` bg clear via `1F3D:01FB` + cursor reset; `0004` 9-patch frame (far table `[4FA4]`, shapes 32 B/cell, corners `207F:275C`, edges `01E7`); `01E7` shape-run stamper; `03F5` control text (0D newline, 02 flush+next bg, 06 flush+next fg, 09 flush+next cursorX, 13 pad-to-column, 20 wrap, bit7 mask+stop — not inversion); `07CB` flush/pad/scroll via `245C`; `0A3B` 8×8 cell copy (adapter2 `0313` planar; others stride 0x28/0x50); `0AE5` heap cells via `05BC`; `0B5E` highlight menu record `0x90+id*16` (+2 Yoff, +4 width, +6 rows, +8 selection, +C colour; Up `0xFFB8`/Down `0xFFB0` wrap; Enter/Space confirm; ESC ignored); `0D1D` normalizer (W/w/8 Up, X/x/2/` Down, A/a/4 Left, D/d/6/0C Right, Q/q/7/\\ Home, Z/z/1 End, E/e/9 PgUp, C/c/3 PgDn); `1543:0CDE` numeric editor. SPACE menu: 7 rows fresh; any story slot 0–3 non-FF inserts Allocate and makes **8 rows with Load retained** (live descriptors `0D/07/07` → `0C/08/08`). `1E56:021D` does not exist; cursor reset is `0388`.
 
+**Pass 10 closed (2026-12-17):** static data tables extracted from `UNBTECH.exe` DS file
+base `0x3A1B0` and verified live: View A `A38/A46` zeros, `A54/A62` `[8,8,4,4,4,4,4,4,4,4,8,1,1,0]`,
+`A70` block sizes `[1000,1000,400×8,1000,200,200]`, label coords `A8A/A92`; `DS:0170` nine
+far pointers offsets `564,5A4,5E4,624,664,6A4,6E4,724,764` (file seg 1C6C → runtime 1DE9, 64-byte
+blocks runtime-filled); `1DE9:424/664` runtime mask/cell scratch (static zeros); View B `1306`
+aux words `1C..23,0,0,0`, `131C` X / `1332` Y words, `1348` EGA palette, `1358` 32-byte packed
+MCGA DAC table, `1378`/`137C` animation values; path glyphs `3B06`, masks `3B12` `[9,3,12,6]`,
+and `7AD` tile-property path cost 1/2/3 (not fog/visibility).
+
 **Remaining opens:** live-only combat message placements; `32C6` dual-use; exact `2B87`
 colour-combine semantics; complete shared-function/engine spec (subsystems A–H; A–F, G/H mapped).
 
