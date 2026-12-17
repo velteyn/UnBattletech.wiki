@@ -11,7 +11,24 @@ Westwood titles (Eye of the Beholder, Kyrandia, Lands of Lore). Same-era program
 Castle, Barry Green, Michael Goldberg. The engine's subsystems can be recovered once and
 cross-checked against sibling binaries.
 
-## Method
+## Golden rule — fixture-first evidence (binding, 2026-12-17)
+
+**Executable bytes and witnessed runtime artifacts are the only ground truth; docs, wiki and
+megamemory are caches of interpretations.** Run `python3 tools/verify_fixture.py`.
+
+- Frozen manifest `fixtures/unbtech_exe.json` pins `UNBTECH.exe` size `260528` / SHA-256
+  `e29007761fadd8679521d1fb1dc6b488f87c718ed8a4636cb4ffbe4bc4ed5306`, 4 byte-anchored
+  prologue slices, 17 DS data-table byte fixtures (`file = 0x3A1B0 + DS_offset` for runtime
+  `DS=0x3858`), the tracked 209-record combat corpus, and optional local live captures
+  (`live_descriptors.bin`, `mode13_palette.json`, `mode13_shot2.png`). See
+  `fixtures/README.md`.
+- **File offset + bytes/hash is primary truth.** Runtime segment:offset, Reko pseudo-segment
+  labels and `ghidra_guess_*` names are derived aliases; per-module bias exceptions exist
+  (`00D5` observed 0x18C75 vs formula 0x18C81; Reko_linear +0x1D00 non-uniform).
+- Every verified claim cites a fixture ID / byte anchor / witnessed trace / bench / green diff.
+  Plausible patterns stay 🟡 inferred / ❓ open. **Never fit; decode or measure.**
+- A new verified anchor/table requires manifest update + gate + docs/wiki/memory sync in the
+  same turn (Documentation Priority Rule).
 
 1. Acquire sibling binaries (DOS **Mars Saga**, **Mines of Titan**) for cross-reference (local only).
 2. **Fingerprint the engine**: match shared code by byte signatures, constants, table layouts and

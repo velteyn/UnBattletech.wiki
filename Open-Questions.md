@@ -194,6 +194,16 @@ and `7AD` tile-property path cost 1/2/3 (not fog/visibility).
 **Remaining opens:** live-only combat message placements; exact `2B87`
 colour-combine semantics; complete shared-function/engine spec (subsystems A–H; A–F, G/H mapped).
 
+## 7b. Golden rule — fixture-first evidence (binding, 2026-12-17)
+
+`fixtures/unbtech_exe.json` + `python3 tools/verify_fixture.py`: binary SHA-256
+`e29007761fadd8679521d1fb1dc6b488f87c718ed8a4636cb4ffbe4bc4ed5306` (260528 B), 4 byte-anchored
+prologue slices, 17 DS data-table byte fixtures (`file = 0x3A1B0 + DS_offset` for DS=0x3858),
+tracked 209-record combat corpus, optional local live captures. File offset+bytes are primary
+truth; runtime/Reko labels are derived aliases; docs/wiki/megamemory are caches, not evidence.
+Every verified claim cites fixture/trace/bench/diff; plausible patterns stay inferred/open.
+Never fit; decode or measure. See `fixtures/README.md`.
+
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
 - **No main menu observed**: boot goes title → copyright + "Is this your first time playing
