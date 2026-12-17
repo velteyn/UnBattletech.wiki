@@ -118,11 +118,17 @@ colour word (companion 0x377E; passed to `00D5`→`2127`), not a mode flag/encou
 `w3988` = tile/location graphics load state (live 0; nonzero skips `240B` animation swap; 1/2/3
 map/building loads). A400 filled by `0260` from decoded `3092:4614` (`0800:2E89`,
 `135D:0129/06A6`) + animated tiles via `240B`→`0A9F`; A800 from title/stats/room images.
-64-entry object layer at `0x2A0F` arrays D457/D497/D4D7/D517 + D557, appended by
-`183B:27C9` (call ids 0x7C/0x7E/0x7F/0x80/0x81/dynamic; live descriptor table [539E]=0x2A0F,
-0x39FA+id*4 far pointers to 0x4859 sprite data), cleared at init/room transitions; `2A93`
-paints via 0377→AC00 (adapter2) / 28EB→staging; live map entries all zero. Tandy key2 ->
-BIOS mode 0x09; Spice86 crashes unknown mode 9 (not runnable).
+64-entry dynamic marker layer at `0x2A0F`: D457 id, D4D7 X low7, D517 Y low7, D497 packed
+high bits (low nibble X bits8-11, high nibble Y bits12-15), D557 word counter wraps 0x40→0.
+`183B:27C9(id,wordA,wordB)` writes them; 9 call sites (ids 0x7C,0x7E,0x7F,0x80/0x81,dynamic
+at `1AE8:1C6E` [not 1AE8:3268]) used as removal/death/hit markers; new-game `0800:4F8F`
+clears D497/D4D7/D517+D557 but NOT D457; 1CD3 cases 0x03/0x23 clear (D457&0x7E)==0x7C
+(0x23 also D497==0x8A). `2A93` culls (`relX=X-A44B+0x1A` window 0x8D..0xA7, `relY=Y-A44D+0xC`
+window 0xF080..0x0F98) and paints via `[539E]+39FA+id*4` far-ptr descriptors; writer
+`1F3D:070A` allocates heap sprites (INT21 48h) via `05BC`; `0377` header `00 0D 02 00`=14x2
+cols (16px), `00 07 01 00`=8x1 (8px). `0800:051B` clears 406A[0..B], paints 8+8+4 unit
+descriptors and repositions units/mechs. 2A93 is the marker overlay, NOT the base map
+(13x12 tiles by 18EF). Tandy key2 -> BIOS mode 0x09; Spice86 crashes unknown mode 9.
 
 **Pass 3:** `207F:275C` decoded as the adapter-specific **8×8 cell/pattern stamper**
 `(srcOff,srcSeg,cellX,cellY)` (CGA B800 banked; EGA A000 4-plane via GC5=0/GC8=FF +
