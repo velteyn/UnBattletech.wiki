@@ -189,6 +189,8 @@ aux words `1C..23,0,0,0`, `131C` X / `1332` Y words, `1348` EGA palette, `1358` 
 MCGA DAC table, `1378`/`137C` animation values; path glyphs `3B06`, masks `3B12` `[9,3,12,6]`,
 and `7AD` tile-property path cost 1/2/3 (not fog/visibility).
 
+**Pass 12 (2026-12-17): Ring 5d-a AI plan producer ported.** `1631:03AB`/`10A2`/`0BB5` core in btech-c: `order_queue[24][12][4]` (0x32C6 rows, entry0 mode+packed coords), `ammo_stage[12]` (story +0x27+stage), `battle_distance_octile` (max+min/2), `battle_ai_select_target` (slot-class paired scan, strict <), `battle_ai_pick_weapon` (crit_slots raw&0x7F 0x10..0x20, match==stage -> raw-1 bit7 preserved iff ammo_stage!=0), `battle_ai_plan_unit/all` (mech mode Run=1 if heat==0 else Walk=0; heat>=0x1E -> order byte0 FF + target row FF; stages 0..9 target where picker!=FF, stage10 FF, stage11 target; infantry Walk + stage0 target only), `v16_ai_plan`. Docs combat-system §3.3 rewritten (03AB does NOT scan story 0x33..0x55 for target selection; that loop is weapon-entry scan/10A2). Open: autonomous round executor wiring, `1BFE` LoS/range destination adjust, melee `097C`, D333/D331/no-target edge, bit7 special routing, queue-shift consume.
+
 **Remaining opens:** live-only combat message placements; exact `2B87`
 colour-combine semantics; complete shared-function/engine spec (subsystems A–H; A–F, G/H mapped).
 
