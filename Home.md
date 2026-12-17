@@ -59,7 +59,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Combat (2D6 to-hit, LoS, AI, heat, crit) | 🟢 core model verified; 209-record `combat_diff` 209/209 in C99; Ring 5c detail items open (AI C2, wrap-up A7, per-round sequencing) — `docs/combat-system.md`, `docs/WIP.md` |
 | Story system (3-layer state machine) | 🟡 implemented; `b0057` et al. semantics **inferred** |
-| Economy/shop/inventory | 🟡 ComStar buy/sell validated live (holdings `D374/D378/D37C`, 26 B table, exact debits); old 0x2A/0x2B attribution disproven — see `docs/economy.md`; remaining economy open items in `docs/WIP.md` |
+| Economy/shop/inventory | 🟡 ComStar live-verified: all 3 stocks trade at **1 cr/unit** with clamps/gates (holdings `D374/D378/D37C`); **stock-holdings change tick** on `D323` wrap, pre-entry only (`bD310==0`, `wealth>=threshold`): `cx=RNG&mask[i]` (masks 255/7/1), `h*100/divisor` or `h*divisor/110` (divisors 96/90/48), BakPhar `>>2` guard; live ×100/90 on GAME5 load ticks. `D390` rows are seeded scratch, not a share quote; old `0x2A/0x2B` attribution disproven. Open: threshold writer 50→3000, `D378` dip, finance block, etc. — [`docs/economy.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/economy.md) |
 | Memory map (100+ addresses) | 🟢 solid (segment model confirmed live) |
 | Animation format (ANM) | 🟢 22 files O0–O21 documented (`docs/formats/anm-format.md`); generic clips, not a building→ANM map |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |

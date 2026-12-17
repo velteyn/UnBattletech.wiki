@@ -175,6 +175,19 @@ cap, `story-system.md`; broke-buy gate *"You need some cash…"* with 0 cr). The
 ~3100 in the `0xD390` table are **not** share prices — no per-share price is shown on these screens.
 The stock list shows 3 tickers (DefHes/NasDiv/BakPhar). The 8-entry loop is case `0x2A` position
 save in THEATER.BLD, not a ComStar stock seeder (see `docs/economy.md`).
+
+**How stock holdings change (live + machine-decoded 2026-12-15, canonical in `docs/economy.md`):**
+ComStar buy/sell itself is flat **1 cr/unit** for all three stocks (no moving quote; overbuy/oversell
+clamp with mirrored messages; broke-buy and wrong-stock-sell gates). The economy tick changes
+holdings on `D323` wrap only while `bD310==0` (pre-entry boot/title/load windows) and `wealth >=
+threshold` (`D340:D33F`; 50 new game, 3000 in GAME5): per stock `i=0..2`, `cx = RNG & mask[i]`
+with masks at `[0x3858:0x2A2] = {255,7,1}`; `cx != 0 → holdings[i] = holdings[i]*100 / divisor[i]`
+(divisors at `[0x3858:0x2A8] = {96,90,48}`); `cx == 0 → holdings[i] = holdings[i]*divisor[i] / 110`;
+BakPhar (`i=2`) additionally `>>2` if high word != 0 or low word > 18000. Live: NasDiv
+`D378 16451 → 18278` = exact ×100/90 on GAME5 load-window ticks, credits untouched. The `D390`
+`Price/PC/DF1/DF2/Trend/Flag` rows are seeded scratch (deterministic per fresh boot), not a share
+price; the old `0x2A/0x2B` stock-init attribution was wrong (theater/training position save/restore).
+Open: threshold writer 50→3000, `D378` dip, finance block `D55D`, `D390` source tables.
 `C-bill account:` on transaction screens is an entry-cash snapshot (stale after the debit; the
 left-panel `C-Bills:` is live). Sell picker defaults to NasDiv (row 1), Buy to DefHes (row 0).
 
