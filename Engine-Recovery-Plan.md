@@ -24,12 +24,12 @@ cross-checked against sibling binaries.
 
 | # | Subsystem | Key questions |
 |---|-----------|---------------|
-| A | Memory model / startup | PSP/segment layout; **which segment holds game state (DS `0x1DE9` vs ES `0x2A0F`)**; protection screen |
+| A | Memory model / startup | PSP/segment layout; segments resolved (`0x3858` UI, `0x1DE9` render, `0x2A0F` state); MS C startup `207F:2D82–2E3B`, alloca `2FDC`, heap `38FD/3874/38E2`, stdio `33D0/3580/366A`, kbhit `3BDC`; **no EMS/XMS/INT33**; protection screen |
 | B | Resource system | `.CMP/.ICN/.MTP/.ANM/.BLD` formats + loader; the Westwood RLE |
 | C | Rendering / viewport | **resolved 2026-12-17:** no viewport struct/set-clip/push-pop; scattered `1DE9` globals + per-call rect `B78A..B79C`; 4-plane VRAM pages `A000/A400/A800/AC00`; commit `245C/24D7`; `tB764`; asset staging `0260`/`0086`; text direct `03F5→00D5→2251` |
-| D | Input | keyboard/mouse, menu/cursor loop |
+| D | Input | **keyboard only (no INT33 mouse code)**; `207F:0B8A` INT16 + negate extended keys, `1F3D:0259` ring buffer/ticks, `1E56:0D1D` normalize, `0800:218F` cursor dispatch; menu/cursor loop |
 | E | Text | font, renderer, word-wrap, markers |
-| F | Sound / music | driver + format (WONT_DO — modern replacement) |
+| F | Sound / music | PC-speaker sequencer `1FC5:0002` (DS:0x5008 table, DS:0x5006 bound), speaker helpers `207F:001C...00A9`, `204B` IRQ0/INT8 PWM player, wrapper `0800:19BF` gated `[015C]`; data format WONT_DO |
 | G | Timing / animation | frame counter, ANM page swap, economy tick |
 | H | Script / event system | BLD bytecode + `fn1CD3` dispatch (game-specific layer) |
 
@@ -60,10 +60,15 @@ cross-checked against sibling binaries.
   shared graphics/text core uses **VGA/EGA planar 4-plane primitives** (read-map-select plane reads, write-mode-2/set-reset, 2-bit mask expansion, page scroll). It is not mode-13h-only: the live BattleTech session runs EGA BIOS mode 0Dh (320×200×16, 4 planes); TITAN may use the same primitives in its own adapters. See `docs/engine/fingerprint-mines-of-titan.md`.
 - **Shared-function map (25 functions)**: mapped every shared byte-run to its Reko function.
   25 functions are shared with Mines of Titan, concentrated in the **graphics/text subsystem** —
-  segment `207F` (renderer + text/char cluster), the text renderer (`1E56`), and border/config
-  (`1F3D`). This is the first concrete **engine-vs-game-specific** split.
+  segment `207F`, the text/window renderer (`1E56`), and border/config (`1F3D`). **Correction
+  2026-12-17:** the 25 shared functions mix the **MS C 5.x runtime** (alloca/stdio/heap/
+  32-bit shift/kbhit/retrace) with Westwood planar/text code (`0313`, format-02 RLE `2368`,
+  `01D7/022A`, `1E56` window/text); the CRT matches are compiler artifacts, not shared
+  Westwood engine. `1F6F` has no code in Reko; real coordinate primitives are `207F:0971/
+  1314/1DF8`.
 - **Scope of the shared core**: lowering the match threshold found no new segments — the shared
-  surface is the graphics/text core + a coordinate-ordering primitive (`1F6F`) + data tables.
+  surface is Westwood planar graphics/text/window code plus shared MS C runtime static code
+  and data tables (no `1F6F` segment exists in Reko).
   **Loader / RLE / input are NOT shared** (Mines of Titan packs resources into `DISK*.DAT` archives
   vs BattleTech's individual files), i.e. Mines of Titan kept the renderer but evolved the loader.
 - **Combat encounter flow documented** (`docs/combat-system.md` §22): world-map random encounter →
@@ -101,3 +106,10 @@ cross-checked against sibling binaries.
   mode-13h-only); FASA is only a trademark string. Docs/wiki/WIP/megamemory synced.
   Remaining: live adapter matrix, `1C83` per-tile count, `0377/28EB/2A93` object layer,
   `275C` sub-modes, `w4FBC` gameplay meaning, `w3988`/`w37FE`, exact stats/combat layouts.
+
+
+**Progress (2026-12-17 pass 4 — engine-map audit):**
+- **MS C runtime mapped:** startup `207F:2D82–2E3B`; argv parser `207F:3000`; `2FDC` alloca/`__chkstk`; stdio `33D0` fopen / `3580` fread (CRLF/^Z) / `366A` fgets-like / `3356` fclose / `3308` error; heap `38FD/3874/38E2/3A5E/3ACC`; 32-bit right shift `3EC4`; kbhit `3BDC` (INT21 AH=0Bh). No EMS/XMS/INT33 calls exist.
+- **Input:** extended key negation is in `207F:0B8A` (INT16h); `1F3D:0259` buffers at `[56F4]:39F8`, maps 0x68→0x48, waits ticks via `1F3D:0006` (0x1E after 0x48, else 1), calls `3BDC`; movement handlers are called by `0800:218F`, not 0259.
+- **Timing/palette:** `1F3D:0006` → `207F:0B40` retrace wait (3DA bit3); `1F3D:0525` is a **16-colour palette loader** (Tandy `2B45`, EGA `022A`, MCGA `207F:0FEE` INT10 AX=1010h), not an anim tick; stats animation passes DS:0x1348/0x1358 palette tables.
+- **Corrections:** `1F3D:0FEE` does not exist (207F:0FEE); `135D` has 13 ordinary functions and no `DISP/LOAD/INIT/CLEAR` +0x10/+0x20/+0x30 dispatch table; `fn1F6F` absent; sound sequencer `1FC5:0002`/`204B`; all docs/wiki/megamemory synced.

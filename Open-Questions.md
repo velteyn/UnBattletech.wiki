@@ -146,6 +146,13 @@ colour word, `w3988` = tile/location graphics load state; object layer producer
 `183B:27C9` + descriptor table `[539E]=0x2A0F`/`0x39FA`; Tandy key2 = BIOS mode 0x09
 (Spice86 unsupported).
 
+**Pass 4 engine map (2026-12-17):** MS C runtime mapped (`2FDC` alloca, `33D0/3580/366A` stdio,
+`38FD/3874/38E2` heap, `3EC4` 32-bit shift, `3BDC` kbhit, startup `2D82` argv `3000`), input
+layer (`0B8A` negates extended keys → `0259` buffer/tick → `0800:218F` dispatch), sound
+(`1FC5:0002` sequencer/`204B` IRQ0 PWM), timing (`0006`→`0B40` retrace), palette `0525` per
+adapter; no EMS/XMS/INT33; `1F3D:0FEE` absent; `135D` has no fake dispatch table; `1F6F`
+absent. 25 TITAN-shared functions mix MS C runtime with Westwood planar/text code.
+
 **Remaining opens:** complete `183B:27C9` call-site/arg semantics and per-scene descriptor
 table contents; exact gameplay effect of `w4FBC`; exact stats/combat screen layouts;
 complete shared-function/engine spec (subsystems A–H).
