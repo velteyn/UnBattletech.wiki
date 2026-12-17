@@ -19,7 +19,7 @@ BLD files are bytecode scripts that drive all building/room interactions. Each o
 | 1 | `0FDC:0008` | Entry point, loads BLD data |
 | 2 | `0FDC:01C0` | Bytecode interpreter (opcodes 0xE4-0xFF) |
 | 3 | `1CD3:0004` | 47-case dispatch (shop, heal, combat, flags) |
-| 4 | `1E56:03F5` | Text renderer with word-wrapping |
+| 4 | `1E56:03F5` | Control-code text interpreter (0x0D newline; 0x02/0x06 flush then next byte→bg/fg; 0x09 flush then next byte→cursorX; 0x13 pad-to-column; 0x20 wrap; bit7 mask+stop) |
 
 ## Cipher (corrected 2026-12-15 — the old table was the decrypt tabulated)
 

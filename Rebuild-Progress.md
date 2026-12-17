@@ -69,8 +69,8 @@ bash run.sh        # Run via xvfb-run godot
 > `render_diff.py` EMPTY on 10 static captures; live 256-glyph IBM 8x8 table
 > vendored + verified 2026-12-14, `--render-text` C-vs-Python EMPTY, 00D5 arg
 > frame + 2251 call shape wired with live-string verifier (11/11 EMPTY);
-> SPACE-menu string table holds all 8 rows incl. Load though display shows 7
-> (row-skip mechanism open); glyph fill mechanism still open; A1 TN follow-ups
+> SPACE-menu is 7 rows fresh and **8 rows with party (Allocate inserted;
+> Load always present)** — window/menu UI engine verified 2026-12-17; glyph fill mechanism still open; A1 TN follow-ups
 > ported 2026-12-14 (INC ladder, popcount, terrain sign, slot scope, zero
 > clamp — tn_bench 72/72 + 9/9). Draw-order bench accepted 2026-12-14
 > (07D9/0971/09D9/0A1A/0A42/1E52 executed + hook-counted; two-path census

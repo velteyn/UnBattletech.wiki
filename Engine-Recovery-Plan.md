@@ -27,8 +27,8 @@ cross-checked against sibling binaries.
 | A | Memory model / startup | PSP/segment layout; segments resolved (`0x3858` UI, `0x1DE9` render, `0x2A0F` state); MS C startup `207F:2D82–2E3B`, alloca `2FDC`, heap `38FD/3874/38E2`, stdio `33D0/3580/366A`, kbhit `3BDC`; **no EMS/XMS/INT33**; protection screen |
 | B | Resource system | `.CMP/.ICN/.MTP/.ANM/.BLD` formats + loader; the Westwood RLE |
 | C | Rendering / viewport | **resolved 2026-12-17:** no viewport struct/set-clip/push-pop; scattered `1DE9` globals + per-call rect `B78A..B79C`; 4-plane VRAM pages `A000/A400/A800/AC00`; commit `245C/24D7`; `tB764`; asset staging `0260`/`0086`; text direct `03F5→00D5→2251` |
-| D | Input | **keyboard only (no INT33 mouse code)**; `207F:0B8A` INT16 + negate extended keys, `1F3D:0259` ring buffer/ticks, `1E56:0D1D` normalize, `0800:218F` cursor dispatch; menu/cursor loop |
-| E | Text | font, renderer, word-wrap, markers |
+| D | Input | **keyboard only (no INT33 mouse code)**; `207F:0B8A` INT16 + negate extended keys, `1F3D:0259` ring buffer/ticks, `1E56:0D1D` normalize (arrows + W/A/D/X/Q/E/Z/C + numpad, S unmapped), `0800:218F` cursor dispatch; menu/cursor loop |
+| E | Text | **resolved 2026-12-17:** `1E56` window/menu engine — descriptor table `[56DE]=0x29D8` (16B records: x,y,w,h,fg,bg,cursorX,cursorY; menu records `0x90+id*16`: Yoff,width,rows,sel,colour), `0281` load/save, `0388` clear+cursor reset, `0004` 9-patch, `01E7` shape-run, `03F5` control text (0D newline, 02→bg, 06→fg, 09→cursorX, 13 pad, bit7 mask+stop), `07CB` scroll via 245C, `0AE5/0A3B` cell copy, `0B5E` highlight menu; `1543:0CDE` numeric editor |
 | F | Sound / music | PC-speaker sequencer `1FC5:0002` (DS:0x5008 table, DS:0x5006 bound), speaker helpers `207F:001C...00A9`, `204B` IRQ0/INT8 PWM player, wrapper `0800:19BF` gated `[015C]`; data format WONT_DO |
 | G | Timing / animation | frame counter, ANM page swap, economy tick |
 | H | Script / event system | BLD bytecode + `fn1CD3` dispatch (game-specific layer) |

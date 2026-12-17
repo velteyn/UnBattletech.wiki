@@ -230,8 +230,11 @@ after the next tick. (An earlier edit of this line mistakenly called 50 the init
 the docs' `NEW_GAME_INIT` = 1500 cr is wrong.
 
 ### COMSTAR navigation — mechanics solved (2026-09-28)
-- **Movement = arrow keys** (`Up/Down/Left/Right`), *not* WASD — this is an old DOS game; the handler
-  `fn0800_218F` checks negated scan codes (`0xB8/0xB0/0xB5/0xB3`).
+- **Movement = arrow keys** (`Up/Down/Left/Right`); the handler `fn0800_218F` checks negated scan
+  codes (`0xB8/0xB0/0xB5/0xB3`). **Correction 2026-12-17:** `1E56:0D1D` normalizes letter/numpad
+  aliases to the same navigation codes — `W/w/8` Up, `X/x/2/backtick` Down, `A/a/4` Left,
+  `D/d/6/0x0C` Right, `Q/q/7/\\` Home, `Z/z/1` End, `E/e/9` PgUp, `C/c/3` PgDn (`S` unmapped);
+  raw arrows pass through. See `docs/engine/input-navigation.md`.
 - **Building entry** = walk onto the building's **entrance tile** → popup `Will you enter the
   <building>?  Yes/No` (no enter key). Verified: stepping onto ~`(34,10)` on the start map gives
   `Will you enter the Citadel?` → the Citadel interior.
