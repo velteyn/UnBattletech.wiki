@@ -10,10 +10,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > end-of-round dissipation (`wLoc06`, surge +6, relief -4, clamps 0..30), hit-location, cluster
 > grouping, damage/overflow, crit/structure handler `0FAE:11AB` (message `"\rCritical!"`, `0x4586`
 > notification flag — **not** ammo explosion), kick = attacker tonnage ÷ 5, infantry 17-byte records,
-> and the wrap-up `0728:0002` spec. The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
+> and the wrap-up `0728:0002` spec (now ported in `btech-c` `battle_wrap_up`, `v13_wrap_up`). The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
 > (*not* an LFSR). The weapon-definition table is decoded (`DS:0x2ED8`, 33×17 B).
 > Differential gates in `btech-c`: `combat_diff.py` 209/209. **Open:** AI targeting C2, faithful
-> wrap-up A7, per-round 12-pass × 12-stage sequencing (`btech-c` is still a single sweep),
+> A6 kill cleanup (full), per-round 12-pass × 12-stage sequencing (`btech-c` is still a single sweep),
 > `round_count` semantics, crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
