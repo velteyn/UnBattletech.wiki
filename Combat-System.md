@@ -31,7 +31,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | Terrain → **to-hit** (cover) | ✅ `0x32C6[stride 0x30]+1` |
 | Terrain → **movement blocking** | ✅ passability `prop < t0150` |
 | Terrain → **movement cost (MP)** | ❌ none found |
-| Terrain → **heat** (water cooling) | ❌ **not implemented** (heat code reads no terrain) |
+| Terrain → **heat** | ✅ terrain term in `wLoc06` dissipation (`(s8)terrain+1`, replaced by `round_count` when 3 & >3; end-of-round `0FAE:0C63`); no separate water-cooling mechanic |
 | **Melee weapons** (infantry) | ✅ Cudgel/Knife/Sword/VibroBlade (skill *B&Blades*) |
 | **Mech Kick** | ✅ weapon #32, skill *Kick*, **TN = 3**; **damage = kicking mech's tonnage ÷ 5** |
 | **Punch / Club / Charge / DFA** | ❌ not implemented |
