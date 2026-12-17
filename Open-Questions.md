@@ -133,6 +133,13 @@ Tandy B800), used for window-frame cells (`1E56:0004`) and stats cells (`0800:43
 (CGA branch after `23EC` ANM decode; decoded frame → `246C:336B`, DL=0x16, CX=0x790;
 not map-entry border assembly).
 
+**18EF counts resolved (static 2026-12-17):** map region 216×200 = (8+13×16) × (8+12×16);
+per invocation 182 tile-painter calls = 156 `1AF4` body + 12 side `1AA8` (one per body row)
++ 13 partial-row tiles + 1 partial-row side; cursor X parity picks left/right side column,
+Y parity picks top partial row (Y odd, `1ACE`/`1BDF` 8px) vs bottom partial row (Y even,
+`1AF4` with `A44F=1` → 8 rows); mode2 `1C83` exactly **13 times** per 18EF, `1B71`
+156/169, `1BDF` 13/0.
+
 **Remaining opens:** `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
