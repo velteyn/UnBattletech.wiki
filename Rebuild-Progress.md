@@ -1,4 +1,10 @@
-# Godot Rebuild Progress
+# Godot Rebuild Progress (historical)
+
+> **FROZEN TRACK (2026-12-16).** The Godot 4 / C# prototype is frozen until the active C99 recreation
+> (`btech-c/`) is green. Live ring status and gates are in
+> [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md); open items
+> in [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md). This page is a
+> record of Godot code present, not verified behaviour.
 
 The rebuild uses **Godot 4.4 (.NET SDK)** with C#. Project in [`BattleTechCHI/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI).
 

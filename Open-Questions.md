@@ -2,6 +2,10 @@
 
 Working theories and unresolved findings. Mirrors `docs/UNVERIFIED_DISCOVERIES.md`.
 
+> **Canonical docs win.** This page mirrors `docs/UNVERIFIED_DISCOVERIES.md` and older session
+> notes. For verified current facts (economy, mech layout, combat/heat/wrap-up) see `docs/INDEX.md`,
+> `docs/economy.md`, `docs/formats/memory-map.md`, `docs/combat-system.md`, and `docs/WIP.md`.
+
 ## 1. Game-state segment: ES (`0x2A0F`) vs DS (`0x1DE9`) — RESOLVED
 
 **Status (2026-09-28): RESOLVED.** BattleTech switches data segments at runtime; the `bt_*` tools
@@ -169,7 +173,8 @@ Entered amounts are **share counts at a flat 1 cr/share** (live matrix 2026-12-1
 holdings +5; buy 99 @50 cr clamps to 50 — the decoded `if quantity > tD370 then quantity = credits`
 cap, `story-system.md`; broke-buy gate *"You need some cash…"* with 0 cr). The `Price` field values
 ~3100 in the `0xD390` table are **not** share prices — no per-share price is shown on these screens.
-The stock list shows 3 tickers (DefHes/NasDiv/BakPhar) though the `0x2A` seed loop touches 8 entries.
+The stock list shows 3 tickers (DefHes/NasDiv/BakPhar). The 8-entry loop is case `0x2A` position
+save in THEATER.BLD, not a ComStar stock seeder (see `docs/economy.md`).
 `C-bill account:` on transaction screens is an entry-cash snapshot (stale after the debit; the
 left-panel `C-Bills:` is live). Sell picker defaults to NasDiv (row 1), Buy to DefHes (row 0).
 

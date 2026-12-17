@@ -2,12 +2,12 @@
 
 ## Overview
 
-Reverse engineering analysis and Godot 4 + C# rebuild of **BattleTech: The Crescent Hawk's Inception** (1988, Infocom; engine by Westwood Associates).
+Reverse engineering of **BattleTech: The Crescent Hawk's Inception** (1988, Infocom; engine by Westwood Associates), plus an active **C99 recreation** (`btech-c/`, differential-gated) and a **frozen** Godot 4 / C# prototype (`BattleTechCHI/`).
 
 > **Honesty first.** The **RE record** (formats, story text, memory map) is broad, but several areas
 > remain *inferred* or *open* (combat internals, viewport model, some story semantics, sound). The
-> **Godot rebuild** reads original data files but *re-implements* engine logic and has **never been
-> validated end-to-end**; combat and viewport are reconstructions. See the
+> **Godot prototype** reads original data files but *re-implements* engine logic and has **never been
+> validated end-to-end**; it is frozen until the C99 loop is green. See the
 > [README](https://github.com/velteyn/UnBattletech#read-this-section-before-trusting-anything-else-in-this-repo)
 > for the authoritative status matrix.
 
@@ -33,7 +33,8 @@ faithful as the RE is complete and verified.
 - **[combat-system.md](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)** — Canonical combat spec
 - **[world-map.md](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md)** — Canonical world-map spec
 - **[formats/](https://github.com/velteyn/UnBattletech/tree/main/docs/formats)** — file formats, BLD bytecode/opcode-coverage, ANM, **map→BLD triggers**, **weapon system**, memory map
-- **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap
+- **[btech-c/README.md](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md)** — active C99 recreation: rings, gates, open items
+- **[rebuild/roadmap.md](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md)** — Godot rebuild roadmap (frozen historical track)
 - **[Engine Recovery Plan](Engine-Recovery-Plan)** — engine-first strategy for the shared Westwood engine
 - **[Main Loop](Main-Loop)** — the `fn0800_0000` integration point: phases, gates, live behavior
 - **[Combat/movement function map](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/segments-19ef-1000.md)** — runtime segments `0x1000`/`0x19EF` (recovered Spice86 codegen, 254 functions)
@@ -56,34 +57,24 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); never played end-to-end (rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
-| Combat (2D6 to-hit, LoS, AI) | 🟡 ~90% documented; parts **inferred**; never diffed vs original |
+| Combat (2D6 to-hit, LoS, AI, heat, crit) | 🟢 core model verified; 209-record `combat_diff` 209/209 in C99; Ring 5c detail items open (AI C2, wrap-up A7, per-round sequencing) — `docs/combat-system.md`, `docs/WIP.md` |
 | Story system (3-layer state machine) | 🟡 implemented; `b0057` et al. semantics **inferred** |
-| Economy/shop/inventory | 🟡 buy/sell validated live (holdings `D374/D378/D37C`, 26 B table, exact debits); old 0x2A/0x2B attribution disproven — see `docs/economy.md`; day-cycle/fee isolation open |
+| Economy/shop/inventory | 🟡 ComStar buy/sell validated live (holdings `D374/D378/D37C`, 26 B table, exact debits); old 0x2A/0x2B attribution disproven — see `docs/economy.md`; remaining economy open items in `docs/WIP.md` |
 | Memory map (100+ addresses) | 🟢 solid (segment model confirmed live) |
-| Animation format (ANM) | 🟢 format documented; **no ANM assets in repo** |
+| Animation format (ANM) | 🟢 22 files O0–O21 documented (`docs/formats/anm-format.md`); generic clips, not a building→ANM map |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
 | Save file format | 🟡 parser exists; round-trip **unverified** |
 | Viewport abstraction | 🔴 incomplete (no canonical viewport struct found; Dec 2026: dispatch `06C3` + blitter `1CB8` live-mapped; `0163` XLAT model proven byte-exact (CGA-only); 44×176 census = screen-derived reference) |
 | Sound / music | 🔴 0% (format undecoded) |
 
-## Godot Rebuild Progress
+## Recreation tracks
 
-*(The phase names below are reorganisation labels; the real test of progress is verification, not code.)*
+**Active: C99 recreation (`btech-c/`).** From-scratch C99 + SDL2 port built main-loop-first in rings,
+each gated by differential tests against the original. Last gates (2026-12-17): clean build,
+`--selftest` 10 OK, `combat_diff.py` 209/209; `replay_corpus.py check` 209/209 needs the Unicorn venv.
+Ring status/gates: [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 
-**Phase 5** — ANM animation system + ViewportManager (runtime ANM decompression, layout management) — code present, unverified.
-
-**Phase 6** — Combat mech panel ANM, map cursor ANM, stock-market RE/dispatcher cases (0x2A/0x2B), and the Spice86 `master` sync (upstream `ILogger`, MCP transport PR #2246, A:/B: game-data mount moved into `BattleTechOverrideSupplier`; 2026-10-13: fast-forward to `28a877fc`, clean rebuild, no API breaks) — code present, unverified.
-
-> "Done" here means **code present**, not **behaviour verified**. The authoritative plan is
-> [`docs/rebuild/roadmap.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).
-
-| Phase | Status |
-|-------|--------|
-| 0-1: Core engine, data models, loaders | Implemented — unverified |
-| 2: Tile rendering, world/local maps | Implemented — unverified (tilesets not in repo) |
-| 3: BLD interpreter, dialogue, shop, 47-case dispatch | Implemented — unverified (opcode gaps) |
-| 4: Combat system | ⚠️ **Re-implementation, not a verified port** — never diffed vs original |
-| 5: ANM animation + ViewportManager | Implemented — unverified (ANM assets absent) |
-| 6: Combat mech panel ANM, map cursor ANM, stock cases, Spice86 sync | Implemented — unverified |
-| **Track 3: differential-validation harness (emulator vs rebuild)** | ⬜ Pending — the keystone |
-| 7: Polish (Godot stock UI, BTSTATS, TileMapLayer migration, w4FBC refactor, sound) | ⬜ Pending |
+**Frozen historical: Godot 4 / C# prototype (`BattleTechCHI/`).** Frozen until the C99 loop is green;
+its Phase 4–6 pages are a record of code present, never an end-to-end verified port. See
+[Rebuild-Progress](Rebuild-Progress) and the historical
+[`docs/rebuild/roadmap.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md).

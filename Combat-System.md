@@ -4,19 +4,24 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 (encounter **setup / population / positioning** = §20; the world-map encounter **trigger** is in
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
-> **Status (2026-09-29, RNG corrected 2026-11-08):** the **core formulas were re-verified against the decompilation** — to-hit
-> (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24), heat generation **and dissipation**,
-> ammo, the RNG (a **3-byte rotate at `19FC:0BC0`**, *not* an LFSR), hit-location path A, cluster grouping, damage slot-advance and AI targeting all
-> match the code (see `docs/combat-system.md` "B2 verification"). The **weapon-definition table** is now
-> fully decoded (base `DS:0x2ED8`, 33×17 B): damage, cluster/personal flag, min-range+heat, packed
-> short/medium range bands, long range, skill class. Remaining: the damage-overflow internals and a full
-> **differential** test. See the
-> [honest status matrix](https://github.com/velteyn/UnBattletech#2-honest-status-matrix).
+> **Status (updated 2026-12-17).** The core model is decoded and ported to the C99 recreation:
+> to-hit (base/Kick/skill/terrain/story/heat thresholds 8/13/17/24, signed), target heat scratch
+> (`heat_vis >>3` mech / `>>1` non-mech), heat generation (mech slots 0-3/12-15 only) and full
+> end-of-round dissipation (`wLoc06`, surge +6, relief -4, clamps 0..30), hit-location, cluster
+> grouping, damage/overflow, crit/structure handler `0FAE:11AB` (message `"\rCritical!"`, `0x4586`
+> notification flag — **not** ammo explosion), kick = attacker tonnage ÷ 5, infantry 17-byte records,
+> and the wrap-up `0728:0002` spec. The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
+> (*not* an LFSR). The weapon-definition table is decoded (`DS:0x2ED8`, 33×17 B).
+> Differential gates in `btech-c`: `combat_diff.py` 209/209. **Open:** AI targeting C2, faithful
+> wrap-up A7, per-round 12-pass × 12-stage sequencing (`btech-c` is still a single sweep),
+> `round_count` semantics, crit presentation side effects, unverified ammo/heat-sink/walk struct
+> offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
+> [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
 (personal weapons + armour: 17-byte record, burst cap 4, armour→health damage), **§24 heat management**
-(gen, pool→penalty, clamp 30, to-hit thresholds; heat sinks *not* modelled), **§25 turn structure**,
+(generation, pool→penalty via `wLoc06`, surge/relief, clamps 0..30; heat sinks not modelled), **§25 turn structure**,
 **§26 terrain**, **§27 physical/melee**, **§28 animations**.
 
 ### Rules-fidelity audit (2026-09-29)
@@ -41,8 +46,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 | **Status page** (two views) | ✅ U1 closed 2026-10-13: world-map overview `fn0800_3D40`→`0800:3FAE` (map strips + 3-column unit cells, **no** BTSTATS) vs detail browser `fn0DAB_1467`→`fn0DAB_1AFE` (loads `BTSTATS.CMP`, renders Type/Tons/Pilot/Rider/Armament+Loc/actuators/11 location bars/heat). Combat **Scan Unit** = `183B:14C3` → `183B:2591` (Friends/Enemies/Cancel) → `0DAB:1467` |
 | **Weapon-definition fields** | ✅ decoded 2026-09-29 (C5): base `DS:0x2ED8`; dmg / class+cluster / min-range+heat / short+medium / long / skill |
 
-Open items are tracked with IDs (**C1–C11, U1, P1/P2, T3**) in
-[`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) — **all C/U/P gaps closed** (C11b trigger map closed 2026-11-05); remaining work is live-trace-only (T3 harness + per-item live recipes).
+Open items are tracked in [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md#open-items-deduplicated--canonical-details-live-in-the-linked-docs); historical session detail is archived in `docs/archive/WIP-2026-12.md`.
 
 ## Overview
 
@@ -85,14 +89,10 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - Stage counter dispatch
 - Validates story state bytes for engagement logic
 
-## Rebuild Status
+## Recreation status
 
-> ⚠️ The Godot combat code is a **re-implementation of this spec, not a verified port** — its
-> to-hit, damage and AI have **never been diffed** against the original. Treat it as *unverified*
-> until parity testing passes. **RNG update (2026-11-08):** the original's random source is a
-> 3-byte rotate at `19FC:0BC0` (state `0x3858:0x4FC0`), now ported exactly in
-> `Scripts/Combat/CombatRng.cs` (9 Runner vectors, 105/105 pass). The earlier "24-bit LFSR"
-> description was wrong.
-
-C# code: [`BattleTechCHI/Scripts/Combat/`](https://github.com/velteyn/UnBattletech/tree/main/BattleTechCHI/Scripts/Combat).
-See [Rebuild-Progress](Rebuild-Progress) and the [true roadmap](https://github.com/velteyn/UnBattletech/blob/main/docs/rebuild/roadmap.md) (Track 3 = differential validation).
+- **Active C99 track (`btech-c/`)**: differential-gated against the original; `--selftest` 10 OK and
+  `combat_diff.py` 209/209 (2026-12-17). Ring table + gates:
+  [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
+- **Frozen Godot prototype (`BattleTechCHI/`)**: a re-implementation of this spec, never diffed
+  end-to-end; treat as historical/unverified (`Rebuild-Progress` page).
