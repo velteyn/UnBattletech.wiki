@@ -140,10 +140,15 @@ Y parity picks top partial row (Y odd, `1ACE`/`1BDF` 8px) vs bottom partial row 
 `1AF4` with `A44F=1` → 8 rows); mode2 `1C83` exactly **13 times** per 18EF, `1B71`
 156/169, `1BDF` 13/0.
 
-**Remaining opens:** `1C83` per-tile
-call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
-`275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
-stats/combat screen layouts; complete shared-function/engine spec (subsystems A–H).
+**Resolved since:** `1C83` count = 13 side calls per 18EF / 182 tile calls total; `275C`
+decoded as 8×8 cell stamper all 4 adapters; `A400`/`A800` writers mapped; `w37FE` = text
+colour word, `w3988` = tile/location graphics load state; object layer producer
+`183B:27C9` + descriptor table `[539E]=0x2A0F`/`0x39FA`; Tandy key2 = BIOS mode 0x09
+(Spice86 unsupported).
+
+**Remaining opens:** complete `183B:27C9` call-site/arg semantics and per-scene descriptor
+table contents; exact gameplay effect of `w4FBC`; exact stats/combat screen layouts;
+complete shared-function/engine spec (subsystems A–H).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
