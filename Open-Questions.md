@@ -127,6 +127,10 @@ map/building loads). A400 filled by `0260` from decoded `3092:4614` (`0800:2E89`
 sequencer map mask 1/2/4/8 row 40 B; MCGA mode13h nibble-expand at `cellY*0xA00+cellX*8`;
 Tandy B800), used for window-frame cells (`1E56:0004`) and stats cells (`0800:4334`).
 
+**Pass 3b:** second `0163` caller resolved statically = `0800:1B3D` inside `fn0800_1AFD`
+(CGA branch after `23EC` ANM decode; decoded frame → `246C:336B`, DL=0x16, CX=0x790;
+not map-entry border assembly).
+
 **Remaining opens:** Tandy retry; `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
