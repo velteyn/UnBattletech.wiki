@@ -122,6 +122,11 @@ map/building loads). A400 filled by `0260` from decoded `3092:4614` (`0800:2E89`
 `183B:27C9` (combat tile 0x7E), cleared at init/room transitions; `2A93` paints via
 0377→AC00 (adapter2) / 28EB→staging; live map all zero.
 
+**Pass 3:** `207F:275C` decoded as the adapter-specific **8×8 cell/pattern stamper**
+`(srcOff,srcSeg,cellX,cellY)` (CGA B800 banked; EGA A000 4-plane via GC5=0/GC8=FF +
+sequencer map mask 1/2/4/8 row 40 B; MCGA mode13h nibble-expand at `cellY*0xA00+cellX*8`;
+Tandy B800), used for window-frame cells (`1E56:0004`) and stats cells (`0800:4334`).
+
 **Remaining opens:** Tandy retry; `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
