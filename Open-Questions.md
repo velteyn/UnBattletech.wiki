@@ -159,9 +159,17 @@ layer (`0B8A` negates extended keys → `0259` buffer/tick → `0800:218F` dispa
 adapter; no EMS/XMS/INT33; `1F3D:0FEE` absent; `135D` has no fake dispatch table; `1F6F`
 absent. 25 TITAN-shared functions mix MS C runtime with Westwood planar/text code.
 
-**Remaining opens:** complete `183B:27C9` call-site/arg semantics and per-scene descriptor
-table contents; exact gameplay effect of `w4FBC`; exact stats/combat screen layouts;
-complete shared-function/engine spec (subsystems A–H).
+**Stats/status layout (2026-12-17, U1 closed):** View A `0800:3D40`/`3FAE` = 24×40 8×8 map-cell
+stamp grid + 3 bands×5 strips + 3×3 descriptor cell blocks, black bottom row + hint, blink cursor;
+no BTSTATS.CMP load; sets `[014C]=1`, exit refresh 3×3 via 2DA8. View B `0DAB:1467`/`1AFE` =
+BTSTATS.CMP load-once→049D→0260/A800→245C (or 0086), header ds:127E at (0,0), fields/coords
+verified (name/ton/pilot/rider, skill bars 1858(0x25,0/1/2), armament bar 1858(0x22,6,0x0A,...),
+actuators, 11 bars 174C(x,y,armor,aux), heat 174C(0x100,0xB7,0x1E−heat,heat)), palette
+1F3D:0525 every 16 passes, wait any key. `174C` bottom rect = aux colour4, upper = armor colour2
+(heights exact; old `vb−1`/order wrong). Full detail in `docs/engine/viewport.md` §Stats.
+
+**Remaining opens:** per-scene descriptor-table `[539E]+39FA` contents; exact gameplay effect
+of `w4FBC`; exact combat panel layout; complete shared-function/engine spec (subsystems A–H).
 
 ## 8. New-game start state & reaching combat (open; F5-label corrected 2026-11-05)
 
