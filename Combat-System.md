@@ -59,7 +59,7 @@ Turn-based tactical combat on the fixed 13×12-tile map viewport (216 px right r
 - **8-direction movement**: fixed step costs (C9: no terrain-derived MP cost), skill-gated LoS
 - **2D6 to-hit**: Modified by skill, terrain, heat, story state
 - **Line of Sight**: Ray-cast using 8-direction vectors
-- **Path-step array (NOT fog, corrected 2026-12-17)**: `DS:[0x55D8]→0x40B4..0x42F3` is 24 slots × 24 bytes (row stride 0x18) of up to twelve signed `(dx,dy)` movement-path pairs per slot (`0x02` = empty sentinel; `0x41D4` is just slots 12–23). `183B:000A` inits all 576 bytes to 2; `183B:193B` computes/stores advances via LoS `0971` + `1631:0006`; `183B:1774` replays pairs from (26,12) drawing glyphs from table `3B06`; `1AE8:1037` consumes them for movement animation; `1467:0D7E` zeroes all 576. No combat fog-of-war grid exists in the code.
+- **Path-step array (NOT fog, corrected 2026-12-17)**: `DS:[0x55D8]→0x40B4..0x42F3` is 24 slots × 24 bytes (row stride 0x18) of up to twelve signed `(dx,dy)` movement-path pairs per slot (`0x02` = empty sentinel; `0x41D4` is just slots 12–23). `183B:000A` inits all 576 bytes to 2; `183B:193B` computes/stores advances via LoS `0971` + `1631:0006`; `183B:1774` replays pairs from (26,12) drawing glyphs from table `3B06` (16 bytes `08 01 02 00 07 00 03 00 06 05 04 00 09 03 0C 06`); `1AE8:1037` consumes them for movement animation; `1467:0D7E` zeroes all 576. Tile-property path cost uses `[5622]:7AD + [09ED]` and parity masks `3B12` = `09 03 0C 06`: cost 1 if order byte==2 or property >=0x40, else 2 when `prop & mask` set (3 if high nibble 0x20), else 1. No combat fog-of-war grid exists in the code.
 - **Heat system**: Pool-based, cap 30, penalty at threshold
 - **Ammo**: 10 bins per mech, per-missile for LRM/SRM
 
