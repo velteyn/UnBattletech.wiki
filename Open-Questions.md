@@ -113,6 +113,15 @@ A000 cols 13..39 all 4 planes (21600/21600 bytes); `w014A` is the world-render g
 `w4FBA=tB764=0/2/3` with BIOS modes 0x04/0x0D/0x13 (key 2 Tandy dropped MCP connection —
 retry).
 
+**Pass 2 resolved (2026-12-17):** `w37FE` (game state `0x2A0F:37FE` live 0x0F) = primary text
+colour word (companion 0x377E; passed to `00D5`→`2127`), not a mode flag/encounter count.
+`w3988` = tile/location graphics load state (live 0; nonzero skips `240B` animation swap; 1/2/3
+map/building loads). A400 filled by `0260` from decoded `3092:4614` (`0800:2E89`,
+`135D:0129/06A6`) + animated tiles via `240B`→`0A9F`; A800 from title/stats/room images.
+64-entry object layer at `0x2A0F` arrays D457/D497/D4D7/D517 + D557, appended by
+`183B:27C9` (combat tile 0x7E), cleared at init/room transitions; `2A93` paints via
+0377→AC00 (adapter2) / 28EB→staging; live map all zero.
+
 **Remaining opens:** Tandy retry; `1C83` per-tile
 call multiplicity; `0377`/`28EB`/`0800:2A93` object-layer semantics and table population;
 `275C` full sub-modes; exact gameplay effect of `w4FBC`; `w3988`/`w37FE`; exact
