@@ -2,13 +2,16 @@
 
 Full specification in **[`docs/formats/bld-bytecode.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/formats/bld-bytecode.md)**.
 
-## Overview
+## Overview (loader/base corrected 2026-12-18)
 
 BLD files are bytecode scripts that drive all building/room interactions. Each of the 26 `.BLD` files contains:
 
-1. **8-byte header** (type, paragraph count, signature `EE C6 EB EA`, content type)
-2. **Metadata / cipher text** at `0x08–0x9F` — **NOT bytecode** (the interpreter never reads it as opcodes)
-3. **Encrypted bytecode** starting at offset `0xA0` (the interpreter base; decrypted via `((b+41)&0xFF)^233`)
+1. **2-byte little-endian payload length** at raw offset 0 (`== filesize - 2` for all 26 files)
+2. **Encrypted payload from raw offset 2** — decrypted via `((b+0x29)&0xFF)^0xE9`
+
+There is **no plaintext 8-byte header/signature/content type**: raw bytes 2-5 `EE C6 EB EA` are ciphertext of `FE 06 FD FA` (window-6 load, clear, frame 0); raw `C0 EC`/`C0 F5` decrypt to `00 FC`/`00 F7`.
+
+Loader chain: `fn1F3D_063B` reads the 2-byte length and copies payload raw[2..] to `3092:00A0`; `fn0FDC_1D30` decrypts `0x2328` bytes at loaded segment offset `0xA0`; `fn0FDC_01C0` starts at `3092:00A0`. Thus interpreter memory base `0xA0` = payload offset 0 = **raw file offset 2**. Older notes conflated segment offset `0xA0` with raw file offset `0xA0`, which is payload offset `0x9E` (mid-stream); C `bld_load_raw` now stages payload at `BLD_BASE=0xA0` and 26 replay pins were regenerated.
 
 ## Architecture
 
@@ -23,7 +26,7 @@ BLD files are bytecode scripts that drive all building/room interactions. Each o
 
 ## Cipher (corrected 2026-12-15 — the old table was the decrypt tabulated)
 
-BLD files are decrypted at load (`((b+0x29)&0xFF)^0xE9` from `0xA0`) and text
+BLD payloads are decrypted at load (`((b+0x29)&0xFF)^0xE9` from raw offset 2 / loaded payload start) and text
 bytes are then **literal ASCII** — no substitution applies after decrypt
 (`0x6B`=`'k'` as in Talk/stock, `0x59`=`'Y'` as in Youngblood, `0xA0`=space,
 `0x00`=skip). The old "substitution table" is the decrypt function tabulated
@@ -33,7 +36,7 @@ survey (Dec 2026, every claim byte-checked) confirmed: `0x6B` is never a
 terminator, `eouipment`/`ouite`/`reouest` are stale tool garble (not 1988 typos),
 but two REAL typos survive — `craftmanship` (ARMOR), `proprieter` ×7
 (WEAPON/CLOTHES). Bytes `0x80–0xE3` are structural (interpreter skips them);
-every post-`0xA0` `0x81–0x87`/`0x90–0x96` byte in the corpus is an opcode
+every `0x81–0x87`/`0x90–0x96` byte in the decrypted payload is an opcode
 operand or jump-table byte, never text. VIEWDISK @088E (VERDICT 2026-12-15:
 **intentional diegetic corruption**, not a bug): `uxxedsd .d.dke 32fffrhntg t`
 sits in an unconditionally rendered page degrading exactly at the payload
@@ -59,14 +62,7 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 > `0xF6` **CHECK_CONDITION** is really a **Yes/No prompt** — `fn0800_1A13(1)` returns 1=Yes / 0=No
 > (Y/y → 1, N/n → 0, Space/Enter → default). Jump to the target on Yes. Implemented in the rebuild.
 
-> **Tooling (updated 2026-12-15):** `bld_json_converter.py` walks the **decrypted**
-> stream since 2026-12-11 (opcodes/operands/jump tables are game-domain and
-> citable), but its `decoded` text fields still apply the RAW table post-decrypt
-> (double-map — do NOT cite decoded text), miss all uppercase/`k` letters, and
-> mis-segment inline F3 jump tables as text. `decode_bld_interp.py` walks
-> **raw** bytes without decrypting, so both its opcodes and its text are stale.
-> Use `opcode_coverage.py` for control flow, and decrypt-then-read-literally
-> for text (see Cipher above).
+> **Tooling (updated 2026-12-18):** C `btech-c` loader `bld_load_raw` now follows the verified raw 2-byte-prefix loader and decrypts payload from raw offset 2 (26 pins regenerated; F3 table word is `base+ip+2+state*2`). `tools/bld` JSON converter/coverage scripts still carry the old raw-0xA0/rawmeta base and are being corrected; until then do not treat their opcode streams as authoritative. `decode_bld_interp.py` remains stale (walks raw bytes from offset 8 without decrypting). Decrypt raw[2:] and read decrypted text literally for authoritative evidence.
 
 ## Key Opcodes
 
@@ -75,7 +71,7 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 | `0xE4` | WRITE_CHAR — Emit decoded character |
 | `0xE8` | RNG_CHECK — Skip next opcode unless `(RNG() & mask)==0` |
 | `0xEA` | COND_STATE_ACTION — If `w3938==0`, play ANM `O<cond>` mode `<action>` (the scripted-ANM trigger, C11b) |
-| `0xED` | UNIT_CHECK_LOOP — **4 bytes** (`idx`, `thresh`, LE target): loop 8 unit slots, match if `C618[slot·0x11+idx] ≥ thresh` (idx 5→Tech, 6→Medical); **match→jump, else continue** (thresholds ≥244 = NOP) |
+| `0xED` | UNIT_CHECK_LOOP — **4 bytes** (`idx`, `thresh`, LE target): loop 8 unit slots (skip `C614==0xFF`), **signed** compare `C618[slot·0x11+idx]` vs `thresh` (`0FDC:041A..0473`); **match→jump, else continue**; C staged 8×0x11 unit records implemented |
 | `0xEC` | CHECK_FLAG_EC — Branch on TrainingComplete flag |
 | `0xEB` | CHECK_FLAG_EB — Branch on Milestone flag |
 | `0xF5` | SHOP_DISPATCH — Dispatch to fn1CD3 (47 cases) |

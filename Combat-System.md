@@ -5,8 +5,8 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 [`docs/world-map.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/world-map.md) §17).
 
 > **Status (updated 2026-12-17).** The core model is decoded and ported to the C99 recreation:
-> to-hit (base/Kick/skill/attacker movement mode/target moved steps/story/heat thresholds 8/13/17/24, signed), target heat scratch
-> (`heat_vis >>3` mech / `>>1` non-mech), heat generation (mech slots 0-3/12-15 only) and full
+> to-hit (base/Kick/skill/attacker movement mode/target moved steps/story/heat thresholds 8/13/17/24, signed), target terrain/cover modifier
+> (`0x32AE >>3` mech / `>>1` non-mech; legacy C field `heat_vis`), heat generation (mech slots 0-3/12-15 only) and full
 > end-of-round dissipation (`wLoc06`, surge +6, relief -4, clamps 0..30), hit-location, cluster
 > grouping, damage/overflow, crit/structure handler `0FAE:11AB` (message `"\rCritical!"`, `0x4586`
 > notification flag — **not** ammo explosion), kick = attacker tonnage ÷ 5, infantry 17-byte records,
@@ -17,9 +17,10 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > executor (`battle_run_round_ai/manual/exec` sharing `battle_run_round_exec_core`) and v21–v29 slices
 > ported (destination/map/LoS/path, `1314/13D9` window, facing stream, enemy ammo `C363` alias,
 > no-target slot `0x17` edge, 193B cross-row). **Open:** 17BB epilogue presentation, 16AB presentation,
-> post-round `09ED=0xc8`, between-round RNG draws outside 1AE8, 396C/weapon_map side-channel
-> diffs, 0C63 trailing C614 loop, manual redraw, A6 E48E room branch; v30 Path B row/pilot
-> skill/heat fixes landed (full-loop rounds 1–2 exact).
+> post-round `09ED=0xc8`, 0C63 trailing C614 loop, manual redraw, A6 E48E room branch;
+> v31 full-loop audit fixes landed: `battle_post_round_rout` (`183B:0EC2` post-round draw) and
+> actor-only `396C=FF` clear (`1AE8:1E28`) — tracked full-loop fixture strict exact (0 known-open).
+> Open: `0800:0E4B` renderer for `32AE`/`3750` terrain/tile caches + `45CE`/`4554`.
 > crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
@@ -247,7 +248,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
   183B seg 0x11B8.
 - Open: residual no-target wrap extension (`bp-2==0x00FF`, C bounds 2 phases), 16AB presentation,
-  0C63 trailing C614 loop, between-round RNG draws, 396C/weapon_map side diffs, manual redraw.
+  0C63 trailing C614 loop, manual redraw, 0800:0E4B map renderer/32AE/3750 writer.
   (v27 ammo alias, v28 no-target slot 0x17, v29 193B cross-row, v30 Path B row/pilot skill/heat
   fixes closed.)
 
@@ -262,8 +263,8 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   `[3858:2E40][row*11+2D6]`; `battle_hitloc_row_live` + per-shot `45B6` sync. Also fixed
   pilot skill subtraction (`1AE8:071B-0747`, weapon +0x10 skill class -> unit record
   `[4+class]`) and weapon heat byte (+0x0D low nibble). Dead-kill cleanup clears x/y FFFF.
-  Live full-loop rounds 1–2 now match RNG/state exactly; open: between-round RNG draws
-  outside 1AE8, 396C/weapon_map side-channel diffs, full-loop fixture.
+  v31 closes post-round rout draw and 396C actor clear; tracked full-loop fixture is strict exact
+  (0 known-open); open: 0800:0E4B renderer for 32AE/3750/45CE/4554 (terrain/tile caches, not heat).
 - `battle_dissipate_heat` now clears dead mapped story-slot heat pools (`0FAE:0C63`); audit
   corrected 3994 setter = `03AB:0426`, C756 = story `+0x32` Jump MP; 0C63 trailing C614 loop
   `0EA5-0F1F` remains unknown/unported.
