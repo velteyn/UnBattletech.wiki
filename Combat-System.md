@@ -133,7 +133,8 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - Order-queue consume rows 0..B: entry0 coords match packed unit X/Y → shift 44B
   `+32CA→+32C6`, entry11 byte0 (+32F2)=FF.
 - After passes `1631:0C63(&bp-78)` heat once.
-- `183B:193B`: clear 40B4 row to 02; scan 4-byte order entries; unpack packed coords; 0971
+- `183B:193B`: clear 40B4 row to 02; scan 4-byte order entries (stops at FIRST FF mode);
+  unpack X=`xlow|(high&0x0F)<<8`, Y=`ylow|(high&0xF0)<<8`; 0971
   facing conditions; `1631:0006` steps; cost from `7AD` + `3B12` parity masks (XOR 0xA/0x5),
   1/2/3; MP budget `3770` floor 0; `3920` writeback clobber open.
 - C `battle_run_round_staged` gaps: scripted plan/weapon, no 193B path/path_steps/16AB/
@@ -158,8 +159,12 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - Plan fill: infantry stage0 only; mech row clear; heat>=0x1E → 0B46 entry0 byte0 FF + OR 0x80
   (no-op; coords preserved); stages 0..9 via 10A2 (raw−1 bit7 iff story+0x27+stage!=0), stage
   0xA FF, stage 0xB target.
-- 1BFE: special E48E target 0xD clear; start/ray `7AD` vs `t0150`; 0971 dir rotation, DS tables
-  328A/329A/32AA/32BA/32CA; no cap; table values absent from corpus (open).
+- 1BFE: special E48E target 0xD clear; start/ray blocked iff `7AD >= t0150`; 0971 dir rotation,
+  DS tables 328A/329A/32AA/32BA/32CA (pinned in fixture: dx `[0,1,1,1,0,-1,-1,-1]`, dy
+  `[-1,-1,0,1,1,1,0,-1]`, xcarry `[0,128,128,128,0,-128,-128,-128]`, ycarry
+  `[-3968,-3968,0,3968,3968,3968,0,-3968]`, rowstep `[-24,-24,0,24,24,24,0,-24]`); no cap;
+  blocked snaps to target; map_index base `[09ED]+0x96`; x_parity=1 (odd cursor X → +1/parity0),
+  y_parity=cursor Y&1.
 
 ##### Executor helpers (verified 2026-12-18)
 
@@ -171,9 +176,10 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   (NOT threat class): mech-target dist>3 packed nudge; band=3; 2 if weapon+0x0F>dist;
   short/medium ×3 unless flag bit7 or weapon 0x20; compare `2EE6` bands.
 - **`0006(slot,tx,ty,cx,cy,anim)`** = one-step chooser: 0971 dir + turn lerp; direction tables
-  310A/311A/312A/313A/314A; tile index `(ty>>1)*0x18+((tx-0x0D)>>1)` parity; tile 7AD<0150
-  blocked; mech parity recheck; temp cursor +16AB; success writes E486/E488, facing 3920,
-  advances 458E/4590. No map bounds/return.
+  310A/311A/312A/313A/314A (pinned; 315A/315C mutable state init unknown); tile index
+  `(ty>>1)*0x18+((tx-0x0D)>>1)` parity; blocked iff `7AD >= 0150` (passable `<`); mech parity
+  recheck; temp cursor +16AB; success writes E486/E488, facing 3920, advances 458E/4590.
+  No map bounds/return; anim timer toggles 315A countdown 0x1E / 315C^=8.
 - **`22BC` mech MP**: C755 base / C756 mode2; actuator C748/C749 bit8/clear bits -> MP;
   heat+6E/5; mode1 +50%+bit0; heat1E ->0; clamp>=0. **`2474` infantry MP**: base6, slot>=0xC
   flat6; else -4, (3*C616)>>2 floor3, C621>1 halve, cap8.
@@ -184,13 +190,28 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 
 - `battle_build_path`: clears 40B4 row 02, walks order_queue entries to unpacked coords
   (`tx=e[2]|((e[1]&0x0F)<<8)`, `ty=e[3]|((e[1]&0xF0)<<8)`), appends signed dx,dy pairs up to
-  12/MP (terrain cost/7AD/0006 parity OPEN).
-- `battle_run_round_ai`: plan_all + build paths; 12 guarded passes; movement consumes
-  `path_steps[slot][path_index]` with occupancy-only blocker, increments path_index/round_count;
-  stage loop over target_table with heat cap, dead-target FF, 10A2 stages 0..9, stage 0xA skip,
-  stage 0xB kick act bits, range band >=3 skip, LoS OPEN/modeled clear, fire, cell|=0x80,
-  one action/unit/pass; order-queue consume rows 0..0xB; heat once (0FAE:0C63 cleanup clears
-  0x80). `v18_ai_round` selftest; scripted runner unchanged.
-- Order-entry high-nibble packing fixed: `((y>>12)&0xF)<<4|((x>>8)&0xF)` (193B unpack).
-- Open: 16AB exact adjacency/kill, 1BFE LoS, 0F24 sub-tile nudge, 03AB destination parity,
-  bit7 routing, map tile/LoS model, manual executor.
+  12/MP (terrain cost/7AD/0006 parity OPEN; tables pinned).
+- `battle_round_begin`: clears path_index + per-call round_count (1AE8:0034).
+- `battle_consume_ammo`: mech slots stage<0xB decrement unless FF (party verified; enemy base open).
+- `battle_fire_shot_exec`: TN base = 0F24 band*2+4 (not a->action), kick popcounts from
+  actuators +0x24/+0x25, target-move DS:2D1A[target.round_count] via `combat_target_move_tn`;
+  public `battle_fire_shot` legacy unchanged (corpus 209/209).
+- `battle_run_round_ai`: plan_all + build paths; 12 guarded passes + per-unit [014A] guard;
+  movement consumes path_steps with occupancy-only blocker, increments path_index/round_count;
+  stage loop over target_table with signed heat cap, dead-target FF, 10A2 picker for stages
+  except 0xB (incl. 0xA), stage 0xB kick actuator bit3, range band >=3 skip, ammo decrement,
+  LoS OPEN/treated clear, fire_exec, cell|=0x80, one action/unit/pass; order-queue consume
+  rows 0..0xB; heat once (0FAE:0C63 cleanup clears 0x80). `v18_ai_round` +
+  `v19_executor_semantics` selftests; scripted runner unchanged.
+- Order-entry high-nibble packing: `((y>>12)&0xF)<<4|((x>>8)&0xF)` (193B unpack).
+- Live golden capture `fixtures/runtime/ai_round_game5_v1.json` (GAME5, RNG 04 03 02,
+  manual mode): slot0 row `11x9 ff ff 11`/order `01 c2 20 45`/path 7x(1,1); slot1 row
+  `11x3 ffx8 11`/order `01 c2 1e 49`/path 3x(1,1); infantry target stage0 `01`, orders
+  `00 c2 2a/2b/2c 4c` (±6 branch), paths 2/4/4; round1 RNG 401812, enemy17 dead;
+  round2 clean at return: slot0 0x21F,0xC044, slot1 0x219,0xC044, enemy20 dead (cleared),
+  enemy22 0x22E,0xC04E, RNG ba0240. Live code addresses found by signature: 1631 base linear
+  0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
+  183B seg 0x11B8.
+- Open: 16AB exact adjacency/kill, 1BFE LoS, 0F24 sub-tile nudge, 03AB destination parity
+  (±6/07EB/1BFE/exclusions/no-target 0x17), bit7 routing, map tile/LoS model, manual executor,
+  enemy ammo base, 0C63 enemy-group accepted-count quirk.
