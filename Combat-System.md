@@ -118,3 +118,25 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - **Picker `1543:07CB(slot,weapon,stage)`**: `[2B20]` init 0x0C; choice 0 writes
   `3800[0xC*slot+stage]=[2B20]` (0xC..0x17), choice 2 FF, choice 1 advance/wrap 0x17→0x0C.
   Unknown: 3994 lifecycle, C756 field, row-full edge, manual C plan representation.
+
+##### Autonomous round executor `1AE8:000C` (verified 2026-12-18)
+
+- 12 outer passes guarded `[5630]:014A != 0`.
+- Per pass: movement loop slots 0..23 consumes `path_steps[slot][[562E]:[slot+78]]` dx,dy pairs
+  via `1631:16AB(slot,dx,dy,1)` (accept 0): increments `[slot+78]`, commits cursor to unit
+  X/Y 4004/4036, increments per-slot accepted-step `[bp-78h]` only if dx||dy nonzero; optional
+  presentation; attack loop slots×stages 0..B: target `3800[0xC*slot+stage]`, heat cap override
+  (party<4 +6E>=1E / enemy 0xC-0xF +66>=1E → FFFF), skip bit 0x80, class fork, stage B kick via
+  C748/C749 bit3 else weapon 0x80+cell FF, `10A2` stage picker, bit7 skip, dead target FF,
+  `0F24` >=3 skip, `0971` direction + `17BB` restore + `1BFE` LoS, Path A/B fire, `12C7`,
+  cell |=0x80, stage loop exit (one action/unit/pass).
+- Order-queue consume rows 0..B: entry0 coords match packed unit X/Y → shift 44B
+  `+32CA→+32C6`, entry11 byte0 (+32F2)=FF.
+- After passes `1631:0C63(&bp-78)` heat once.
+- `183B:193B`: clear 40B4 row to 02; scan 4-byte order entries; unpack packed coords; 0971
+  facing conditions; `1631:0006` steps; cost from `7AD` + `3B12` parity masks (XOR 0xA/0x5),
+  1/2/3; MP budget `3770` floor 0; `3920` writeback clobber open.
+- C `battle_run_round_staged` gaps: scripted plan/weapon, no 193B path/path_steps/16AB/
+  slot+78/order shift/heat cap/1BFE/0F24, Manhattan move/range, extra same-side guard;
+  passes 12×24×12/0x80/dead-FF/kick/guard/heat-once are correct. Helpers `16AB`/`0F24`/`0006`
+  in flight.
