@@ -54,7 +54,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | System | Status |
 |--------|--------|
 | BLD format, cipher decoder, story text | 🟢 raw 2-byte length prefix + encrypted payload from raw offset 2 (corrected 2026-12-18; no plaintext header); C `bld_load_raw` stages payload at `BLD_BASE=0xA0` / decrypts loaded offset 0xA0, 26 pins regenerated; JSON/coverage/story tools fixed payload offset 0/literal ASCII, 26/26 byte-identical round-trip (`verify_bld_tools.py`), STORY_TEXT regenerated clean |
-| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand/control flow corrected (`ED` signed 8-slot unit check + staging; `F9` no table scan/clamp, C explicit bounds only; `F3` table word `base+ip+2+state*2`; no implicit OOB slack); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` with `phase_bld` harness staging + text-window library `1E56:0281/0388/03F5/07CB` + BARRACKS yield selftest; render event bridge landed (`f6810ec`: BldEvent/BldEventSink + embedded static 0x2B9B0 TextWindowTable + loop select/clear/cursor/03F5, BARRACKS opening in id6 before F9 input); menu-input/F5 dispatcher/FA frame pixels/shared RNG bridge open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
+| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand/control flow corrected (`ED` signed 8-slot unit check + staging; `F9` no table scan/clamp, C explicit bounds only; `F3` table word `base+ip+2+state*2`; no implicit OOB slack); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` with `phase_bld` harness staging + text-window library `1E56:0281/0388/03F5/07CB` + BARRACKS yield selftest; render event bridge landed (`f6810ec`: BldEvent/BldEventSink + embedded static 0x2B9B0 TextWindowTable + loop select/clear/cursor/03F5, BARRACKS opening in id6 before F9 input); interactive menu/YesNo input bridge landed (`198262e`: 0B5E highlight/0D1D + 0800:1A13 prompt/text_03f5_len, staged keys/pause APIs, BARRACKS Down->Enter target 0x0094); F5 dispatcher/FA frame pixels/F2 timing/shared RNG bridge open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Fixture-first evidence | 🟢 **Golden rule (2026-12-17):** `fixtures/unbtech_exe.json` pins `UNBTECH.exe` (260528 B, SHA-256 `e2900776…ed5306`) + byte-anchored prologue slices + 17 DS table byte fixtures + 209-record corpus + optional live captures; gate `python3 tools/verify_fixture.py`. File offset+bytes is truth; docs/wiki/memory are caches; never fit — decode or measure. |
@@ -72,7 +72,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 **Active: C99 recreation (`btech-c/`).** From-scratch C99 + SDL2 port built main-loop-first in rings,
 each gated by differential tests against the original. Last gates (2026-12-17): clean build,
-`--selftest` 11 OK (includes BLD text-window 03F5/07CB library + BARRACKS yield integration), `combat_diff.py` 209/209; `replay_corpus.py check` 209/209 needs the Unicorn venv.
+`--selftest` 12 OK (includes BLD text-window 03F5/07CB library, render event bridge, interactive menu/YesNo input), `combat_diff.py` 209/209; `replay_corpus.py check` 209/209 needs the Unicorn venv.
 Ring status/gates: [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 
 **Frozen historical: Godot 4 / C# prototype (`BattleTechCHI/`).** Frozen until the C99 loop is green;
