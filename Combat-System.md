@@ -259,6 +259,15 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - `2474` call-arg mapping corrected: 03AB passes local+bp36 → party 4-11 record slot-4,
   enemy 16-19 record slot-12, 20-23 flat6.
 - v23 live GAME5 v1 replay (slot0/1/17/20/22 orders+target rows), ±6 carry, 0F24 vectors,
-  16AB tests. Open: 1BFE 1314/1DF8 map/viewport side effects (v3 capture shows 09ED changing
-  0x64/0xAC/0x32/0x4E/0x36/0x37/0x38/0x39/0x7B per unit/phase; C replay matched 10/10 target
-  rows, 9/10 orders, 6/10 paths with entry snapshots); no-target wrap; enemy ammo; 0C63 quirk.
+  16AB tests. Live capture v2 (tracked `fixtures/runtime/ai_round_game5_v2.json`, 4 humans)
+  closed the map-timing gap: 1BFE calls 1314/1DF8 before E48E, 1DF8 sets `[09ED]=xt+24*yt`
+  from cursor low bytes (xt=((A44B&FF)>>1&7)+2, yt=((A44D&FF)>>1&7)+2); 03AB computes score,
+  then calls 1BFE **before** the ±6 branch (branch zeroes score/LoS but base still updates).
+  C `battle_los_1bfe` calls `battle_map_update_base`; `battle_run_round_exec` runs prebuilt
+  plans; executor calls 1BFE LoS (actor cursor) before ammo/fire; Path A kill cleanup
+  (1AE8:1B15) sets record byte0 FF/393C/409A 7E/D55E 0/x-y FFFF/target cells FF/014A idx<2;
+  enemy inf weapon = unitrec record(slot-8)+0x0B; battle_init x/y sentinel FFFF. `ai_diff.py`
+  (negative control) matches live plan orders/target/facing/flags/map base and round
+  x/y/st/orders/target/paths/flags/RNG 690d0b->788596/unitrec/story armor; known open:
+  slot16 path pair 2-byte diff (live 2 vs C 3) and 1AE8 facing update via 0800:1732 animation
+  stream (396C->3920); post-round 09ED 0xc8. Other open: no-target wrap; enemy ammo; 0C63 quirk.
