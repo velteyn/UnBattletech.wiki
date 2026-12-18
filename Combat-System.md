@@ -264,7 +264,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   pilot skill subtraction (`1AE8:071B-0747`, weapon +0x10 skill class -> unit record
   `[4+class]`) and weapon heat byte (+0x0D low nibble). Dead-kill cleanup clears x/y FFFF.
   v31 closes post-round rout draw and 396C actor clear; tracked full-loop fixture is strict exact
-  (0 known-open); v32 adds `battle_present_0e4b` cache helper; v33 wires it into executor movement/post-shot presentation (1AE8:11DF-1286/12C7->1631:1F09, 17BB cursor center C620<8?C620:4, 1ECE save/restore, 18EF base) and strict-gates 32AE/3750/45CE/4554/map_base every checkpoint (10 negative controls; fixture 127,085 B sha 4bccfb90...). Still open: paint/sprite/240B/06C3 and 1AE8:1D0C E48E branch.
+  (0 known-open); v32 adds `battle_present_0e4b` cache helper; v33 wires it into executor movement/post-shot presentation (1AE8:11DF-1286/12C7->1631:1F09, 17BB cursor center C620<8?C620:4, 1ECE save/restore, 18EF base) and strict-gates 32AE/3750/45CE/4554/map_base every checkpoint (10 negative controls; fixture 127,085 B sha 4bccfb90...). T3 tools: BattleDrawLedger + round_ledger.py (live4 round totals/per-shot; round2 1 known-open post-shot 0800:48B7 presentation raw draw; 3 negative controls); live_shots_diff.py routes 141 live shots (120 routed/18 partial/3 unroutable/0 hard mismatches/13 known-open notes, 6 controls). Still open: 48B7 presentation RNG, A8 5847 draw count, paint/sprite/240B/06C3, 1AE8:1D0C E48E branch.
 - `battle_dissipate_heat` now clears dead mapped story-slot heat pools (`0FAE:0C63`); audit
   corrected 3994 setter = `03AB:0426`, C756 = story `+0x32` Jump MP; 0C63 trailing C614 loop
   `0EA5-0F1F` remains unknown/unported.
