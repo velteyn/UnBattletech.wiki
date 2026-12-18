@@ -140,3 +140,23 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   slot+78/order shift/heat cap/1BFE/0F24, Manhattan move/range, extra same-side guard;
   passes 12×24×12/0x80/dead-FF/kick/guard/heat-once are correct. Helpers `16AB`/`0F24`/`0006`
   in flight.
+
+##### `1631:03AB` order destination / 1BFE (verified 2026-12-18)
+
+- Target selection: slot-class paired ranges 0-3→12-15 / 4-11→16-23 / 12-15→0-3 / 16-23→4-11;
+  cursor-centered octile `0BB5` strict `<`; exclusions inactive, E48E cand 0x0D, enemy
+  D333!=0 && D331+4==cand. No-target word compare `bp-2==0x00FF` leaves slot 0x17 typically.
+- `bp-2C` range score: mech min weapon `2EE6&0xE0` over crit bytes 0x10..0x20 → `>>3` (0..28);
+  infantry `(2EE6>>5)&7` via C5DB/C597.
+- `1BFE` returns 1 clear / 0 blocked. 0797: score==0 → 07A3 direct target coords; else 1BFE!=0
+  → 07EB range-step destination; else 07A3.
+- ±6 branch (infantry targeting mech class): dest = cursor ±6 away from target as coded (carry
+  fixes), sets 3992/374C, zeroes bp-2C/bp-32.
+- 07EB: if dist<=score skip (entry0 remains FF); else per-axis step computed once (unsigned
+  compare), do-while k=dist-score steps with carry fixes, 08AF writes entry0 from final pos
+  (mixed-axis overshoot as-coded). Packed logical X=hi*0x80+lo, Y=hi*0x80+lo.
+- Plan fill: infantry stage0 only; mech row clear; heat>=0x1E → 0B46 entry0 byte0 FF + OR 0x80
+  (no-op; coords preserved); stages 0..9 via 10A2 (raw−1 bit7 iff story+0x27+stage!=0), stage
+  0xA FF, stage 0xB target.
+- 1BFE: special E48E target 0xD clear; start/ray `7AD` vs `t0150`; 0971 dir rotation, DS tables
+  328A/329A/32AA/32BA/32CA; no cap; table values absent from corpus (open).
