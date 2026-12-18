@@ -119,6 +119,26 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   `3800[0xC*slot+stage]=[2B20]` (0xC..0x17), choice 2 FF, choice 1 advance/wrap 0x17→0x0C.
   Unknown: 3994 lifecycle, C756 field, row-full edge, manual C plan representation.
 
+##### Manual plan C API (implemented 2026-12-18, selftest v20)
+
+- BattleState: `order_clear_flag[12]` ([55E6]:3994), `picker_cursor`
+  ([55CA]:2B20 init 0x0C), `plan_source` tag.
+- `battle_manual_move_prepare` (row clear FF if slot<0xC && flag!=0, flag=0,
+  move_mode=FF), `battle_manual_move_check` (2 bypass slot>=4; 1 exit on empty
+  word FFFF / jump_mp0 for sel2 / same mode; else 0 proceed),
+  `battle_manual_order_insert` (dup compare +1..+3 suppress=0, full=-1,
+  pack `{sel,((y>>12)&0xF)<<4|((x>>8)&0xF),x&0x7F,y&0x7F}`, move_mode sync=1),
+  `battle_manual_attack_prepare` (flag=0 only), `battle_manual_attack_list`
+  (crit raw&0x7F 0x10..0x20 max12), `battle_manual_attack_heat_cap` (mech
+  heat==0x1E OR 0x80 all 12), `battle_manual_attack_stage` (raw bit7/dead→FF,
+  live&=0x7F), `battle_manual_attack_can_fire` (ammo_stage!=0),
+  `battle_picker_step` (0=select cursor,1=next wrap 0x17→0x0C,2=FF; dead skip
+  bounded 12), `battle_run_round_manual` (round_begin + build paths for
+  non-FF order rows + shared 12-pass exec core; AI uses same core).
+- v20 selftest F1-F16 + manual round. Open: 3994 lifecycle, C756 mapping
+  inferred, row-full reachability, picker all-dead bound, 0F24 nudge,
+  move_mode mirror C-only, presentation redraw.
+
 ##### Autonomous round executor `1AE8:000C` (verified 2026-12-18)
 
 - 12 outer passes guarded `[5630]:014A != 0`.
