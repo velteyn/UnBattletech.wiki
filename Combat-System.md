@@ -275,5 +275,9 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   tables 0x211D/213D, 209D, scratch 20DD; branch transform patterns/direct copy; returns
   g1|g2 at 7A4..7AC. C port `battle_map_rebuild_1314`/`battle_map_13d9` matches live
   snapshots ev024/ev034 0 diffs; fixture stores full 1DE9 map segment; ai_diff plan paths
-  576/576 OK. Known open: 1AE8 facing update via 0800:1732 animation stream (396C->3920),
-  post-round 09ED 0xc8; no-target wrap; enemy ammo; 0C63 quirk.
+  576/576 OK. v26 resolved facing: 0800:1732 streams (16x8 static EXE file 0x2B4F0, table
+  0x3858:25A -> 0x2965:270+8*i; FD val writes 396C, FE rewinds, nonneg returns 409A) and
+  2ED1 step-dir table (file 0x3D07C) ported as battle_anim_1732/battle_step_direction;
+  accepted move updates 396C/stream/409A/3920; ai_diff now 0 known-open notes (round facing
+  3920 + weapon_map 396C match). Open: post-round 09ED 0xc8 presentation; no-target wrap;
+  enemy ammo; 0C63 quirk; 16AB presentation; manual redraw.
