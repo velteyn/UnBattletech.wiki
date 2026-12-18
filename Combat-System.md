@@ -264,7 +264,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   pilot skill subtraction (`1AE8:071B-0747`, weapon +0x10 skill class -> unit record
   `[4+class]`) and weapon heat byte (+0x0D low nibble). Dead-kill cleanup clears x/y FFFF.
   v31 closes post-round rout draw and 396C actor clear; tracked full-loop fixture is strict exact
-  (0 known-open); open: 0800:0E4B renderer for 32AE/3750/45CE/4554 (terrain/tile caches, not heat).
+  (0 known-open); v32 adds `battle_present_0e4b` cache helper (visible/32AE/3750/45CE/4554, DS:364/39E/372 tables, live ev193 24/24/16/16 exact); still open: 0E4B call-site/executor integration + sprite queue/painters/C620 centering.
 - `battle_dissipate_heat` now clears dead mapped story-slot heat pools (`0FAE:0C63`); audit
   corrected 3994 setter = `03AB:0426`, C756 = story `+0x32` Jump MP; 0C63 trailing C614 loop
   `0EA5-0F1F` remains unknown/unported.

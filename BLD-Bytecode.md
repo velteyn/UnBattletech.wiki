@@ -64,19 +64,28 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 
 > **Tooling (updated 2026-12-18):** C `btech-c` loader `bld_load_raw` follows the verified raw 2-byte-prefix loader and decrypts payload from raw offset 2 (26 pins regenerated; F3 table word is `base+ip+2+state*2`). `tools/bld` converter/coverage/story extractor are fixed to raw[2:] / payload offset 0 / literal ASCII: `verify_bld_tools.py` passes 26/26 byte-identical JSON round-trip and clean STORY_TEXT openings/spellings; coverage now 1827 slots, 27/28 distinct; `decode_bld_interp.py` is marked stale/legacy. F3/F9 inline table lengths use scan-ahead heuristic (`LE word < payload length`), exact runtime length menu/state-dependent.
 
-## Key Opcodes
+## Key Opcodes (corrected 2026-12-18 against `0FDC:01C0` + `1E56`)
 
-| Opcode | Name |
+| Opcode | Name / exact semantics |
 |--------|------|
-| `0xE4` | WRITE_CHAR — Emit decoded character |
-| `0xE8` | RNG_CHECK — Skip next opcode unless `(RNG() & mask)==0` |
-| `0xEA` | COND_STATE_ACTION — If `w3938==0`, play ANM `O<cond>` mode `<action>` (the scripted-ANM trigger, C11b) |
-| `0xED` | UNIT_CHECK_LOOP — **4 bytes** (`idx`, `thresh`, LE target): loop 8 unit slots (skip `C614==0xFF`), **signed** compare `C618[slot·0x11+idx]` vs `thresh` (`0FDC:041A..0473`); **match→jump, else continue**; C staged 8×0x11 unit records implemented |
-| `0xEC` | CHECK_FLAG_EC — Branch on TrainingComplete flag |
-| `0xEB` | CHECK_FLAG_EB — Branch on Milestone flag |
-| `0xF5` | SHOP_DISPATCH — Dispatch to fn1CD3 (47 cases) |
-| `0xF9` | JUMP_INDEXED — Computed GOTO |
-| `0xFF` | STOP_INTERPRETER |
+| `0xE4` | PLAY_SOUND — 1 byte id -> `0800:19BF` -> `1FC5:0002` (gated `[015C]`); not a text char |
+| `0xE8` | RNG_CHECK — 3 operand bytes (mask + LE target); jump if `(RNG() & mask)!=0`, else +4 total |
+| `0xEA` | COND_STATE_ACTION — cond + action; if `w3938==0` call `0800:48B7`; width 3 |
+| `0xED` | UNIT_CHECK_LOOP — 4 bytes (`idx`,`thresh`, LE target): 8 slots stride 0x11, skip `C614==0xFF`, **signed** compare `C618[slot·0x11+idx]` vs `thresh` (`0FDC:041A..0473`); match→jump; C staging implemented |
+| `0xEC` | CHECK_FLAG_EC — branch on TrainingComplete flag (2-byte LE target) |
+| `0xEB` | CHECK_FLAG_EB — branch on Milestone flag (2-byte LE target) |
+| `0xF0` | SET_TEXT_CURSOR — 2 cbw bytes → text cursor X (`2A0F:3748`), Y (`374E`); **not margins** |
+| `0xF2` | WAIT_DELAY — `1F3D:086A`: delay `0006(0x32)` + `0800:2A2B` key/display wait; **no text render/flush** |
+| `0xF5` | SHOP_DISPATCH — synchronous `1CD3:0004(case)` call; no flush/yield in original |
+| `0xF9` | JUMP_INDEXED — menu `1E56:0B5E(menu)`, direct word table read (no original bounds/scan) |
+| `0xFA` | WINDOW_FRAME — 1 byte id -> `1E56:0004` 9-patch frame (not sprite) |
+| `0xFB` | WAIT_KEY — `1F3D:0259`; no text flush |
+| `0xFC` | RENDER_INLINE_TEXT — call `03F5(base+ip)` then `strlen+1` advance; no stream accumulator |
+| `0xFD` | CLEAR_WINDOW — `1E56:0388` fill bg + reset cursor |
+| `0xFE` | SELECT_WINDOW — `1E56:0281(id)` load descriptor + save previous live fg/bg/cursor if `[4FA2]!=0` |
+| `0xFF` | EXIT — set exit flag only; outer `0FDC:0008` calls `1CD3:0004(0x0E)` |
+
+**Window descriptor table:** static EXE file `0x2B9B0` len `0x368` (= runtime linear `0x29D80`, selector `[56DE]=0x29D8` via static `0x285B`+0x17D): windows id0..8 at +id*16, menus at 0x90+id*16 (static menu1 rows 8, +C=0x0E colour), shapes at 0x320..0x367 (12 words each, sentinel `0x00FF`; `[4FA4]` frame ids 0..4). `live_descriptors.bin` is a mutated snapshot (id1 14,13,25×7 cursor 17,7; id3 cursor 10,10; id6 cursor 6,18; menu1 rows 7/party 8; scratch), not defaults. BARRACKS `FE 06` selects static id6 `(14,1,25×23)`. C `bld_run` text/trace/FNV accumulation/yield stream is a legacy harness model; verified rendering uses an event sink + `TextWindow` (implementation in progress). C fixture anchor `TABLE_WINDOW_DESCRIPTORS` pins file `0x2B9B0` len `0x368` (sha `2791222f…`).
 
 ## Tools
 
