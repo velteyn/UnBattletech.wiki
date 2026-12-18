@@ -179,3 +179,18 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   flat6; else -4, (3*C616)>>2 floor3, C621>1 halve, cap8.
 - **`193B`**: no 0x30 order-row bound / no 40B4 row bound; 3920 writeback may clobber 0006
   facing; doesn't init 3770.
+
+##### Ring 5d-b C autonomous executor (implemented 2026-12-18; open approximations)
+
+- `battle_build_path`: clears 40B4 row 02, walks order_queue entries to unpacked coords
+  (`tx=e[2]|((e[1]&0x0F)<<8)`, `ty=e[3]|((e[1]&0xF0)<<8)`), appends signed dx,dy pairs up to
+  12/MP (terrain cost/7AD/0006 parity OPEN).
+- `battle_run_round_ai`: plan_all + build paths; 12 guarded passes; movement consumes
+  `path_steps[slot][path_index]` with occupancy-only blocker, increments path_index/round_count;
+  stage loop over target_table with heat cap, dead-target FF, 10A2 stages 0..9, stage 0xA skip,
+  stage 0xB kick act bits, range band >=3 skip, LoS OPEN/modeled clear, fire, cell|=0x80,
+  one action/unit/pass; order-queue consume rows 0..0xB; heat once (0FAE:0C63 cleanup clears
+  0x80). `v18_ai_round` selftest; scripted runner unchanged.
+- Order-entry high-nibble packing fixed: `((y>>12)&0xF)<<4|((x>>8)&0xF)` (193B unpack).
+- Open: 16AB exact adjacency/kill, 1BFE LoS, 0F24 sub-tile nudge, 03AB destination parity,
+  bit7 routing, map tile/LoS model, manual executor.
