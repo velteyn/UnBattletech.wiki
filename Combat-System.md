@@ -17,7 +17,9 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > executor (`battle_run_round_ai/manual/exec` sharing `battle_run_round_exec_core`) and v21–v29 slices
 > ported (destination/map/LoS/path, `1314/13D9` window, facing stream, enemy ammo `C363` alias,
 > no-target slot `0x17` edge, 193B cross-row). **Open:** 17BB epilogue presentation, 16AB presentation,
-> post-round `09ED=0xc8`, 0C63 enemy-group quirk, manual redraw, A6 E48E room branch.
+> post-round `09ED=0xc8`, between-round RNG draws outside 1AE8, 396C/weapon_map side-channel
+> diffs, 0C63 trailing C614 loop, manual redraw, A6 E48E room branch; v30 Path B row/pilot
+> skill/heat fixes landed (full-loop rounds 1–2 exact).
 > crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
@@ -119,7 +121,8 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   **1543 does not touch 32C6.**
 - **Picker `1543:07CB(slot,weapon,stage)`**: `[2B20]` init 0x0C; choice 0 writes
   `3800[0xC*slot+stage]=[2B20]` (0xC..0x17), choice 2 FF, choice 1 advance/wrap 0x17→0x0C.
-  Unknown: 3994 lifecycle, C756 field, row-full edge, manual C plan representation.
+  Resolved/updated 2026-12-18: 3994 setter = 03AB:0426, C756 = story +0x32 Jump MP, manual
+  plan C API implemented (v20). Still open: row-full +0x30 reachability, picker all-dead bound.
 
 ##### Manual plan C API (implemented 2026-12-18, selftest v20)
 
@@ -137,9 +140,9 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   `battle_picker_step` (0=select cursor,1=next wrap 0x17→0x0C,2=FF; dead skip
   bounded 12), `battle_run_round_manual` (round_begin + build paths for
   non-FF order rows + shared 12-pass exec core; AI uses same core).
-- v20 selftest F1-F16 + manual round. Open: 3994 lifecycle, C756 mapping
-  inferred, row-full reachability, picker all-dead bound, 0F24 nudge,
-  move_mode mirror C-only, presentation redraw.
+- v20 selftest F1-F16 + manual round. Updated 2026-12-18: 3994 setter 03AB:0426,
+  C756 story +0x32; still open: row-full reachability, picker all-dead bound, 0F24 nudge,
+  move_mode resync C-only, presentation redraw.
 
 ##### Autonomous round executor `1AE8:000C` (verified 2026-12-18)
 
@@ -244,8 +247,9 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
   183B seg 0x11B8.
 - Open: residual no-target wrap extension (`bp-2==0x00FF`, C bounds 2 phases), 16AB presentation,
-  0C63 enemy-group accepted-count quirk, manual redraw; bit7 routing. (v27 enemy ammo alias,
-  v28 no-target slot 0x17 edge, v29 193B cross-row closed.)
+  0C63 trailing C614 loop, between-round RNG draws, 396C/weapon_map side diffs, manual redraw.
+  (v27 ammo alias, v28 no-target slot 0x17, v29 193B cross-row, v30 Path B row/pilot skill/heat
+  fixes closed.)
 
 ##### Full-loop live capture + Path B hitloc row finding (2026-12-18)
 
