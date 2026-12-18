@@ -252,11 +252,14 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 - Captured full loop raw at `/mnt/data/opencode/full-loop-live3/`: GAME5 `2 Mechs and 4 humans`,
   auto-pilot, RNG `52c876`, 4 rounds, wrap-up `0728:0002` (ret `0x12CEE`); C plan matches live
   exactly, round1 matches first 7 shots then diverges.
-- Verified Path B hitloc row (`1AE8:091D-0990`): `link = game[0x396C+target]` (FF -> fallback
-  `game[0x45B6+target]`), `dir = 207F:0971(actor,target)` (FFFF->0), row =
+- **Fixed v30:** Path B hitloc row (`1AE8:091D-0990`): `link = game[0x396C+target]` (FF ->
+  fallback `game[0x45B6+target]`), `dir = 207F:0971(actor,target)` (FFFF->0), row =
   `[3858:2D11][link-dir]` (signed index; preceding bytes valid rows), hitloc =
-  `[3858:2E40][row*11+2D6]`. C currently uses staged `d->link/link_base` default row2; fix +
-  tracked fixture pending.
+  `[3858:2E40][row*11+2D6]`; `battle_hitloc_row_live` + per-shot `45B6` sync. Also fixed
+  pilot skill subtraction (`1AE8:071B-0747`, weapon +0x10 skill class -> unit record
+  `[4+class]`) and weapon heat byte (+0x0D low nibble). Dead-kill cleanup clears x/y FFFF.
+  Live full-loop rounds 1–2 now match RNG/state exactly; open: between-round RNG draws
+  outside 1AE8, 396C/weapon_map side-channel diffs, full-loop fixture.
 - `battle_dissipate_heat` now clears dead mapped story-slot heat pools (`0FAE:0C63`); audit
   corrected 3994 setter = `03AB:0426`, C756 = story `+0x32` Jump MP; 0C63 trailing C614 loop
   `0EA5-0F1F` remains unknown/unported.
