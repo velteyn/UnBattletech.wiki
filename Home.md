@@ -54,7 +54,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | System | Status |
 |--------|--------|
 | BLD format, cipher decoder, story text | 🟢 round-trip BLD↔JSON byte-identical |
-| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); never played end-to-end (rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
+| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` (yields at text flushes and F6/F9 callbacks) with `phase_bld` harness staging; real loader/renderer/menu-input/F5 dispatcher open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Fixture-first evidence | 🟢 **Golden rule (2026-12-17):** `fixtures/unbtech_exe.json` pins `UNBTECH.exe` (260528 B, SHA-256 `e2900776…ed5306`) + byte-anchored prologue slices + 17 DS table byte fixtures + 209-record corpus + optional live captures; gate `python3 tools/verify_fixture.py`. File offset+bytes is truth; docs/wiki/memory are caches; never fit — decode or measure. |
