@@ -54,7 +54,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | System | Status |
 |--------|--------|
 | BLD format, cipher decoder, story text | 🟢 round-trip BLD↔JSON byte-identical |
-| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` (yields at text flushes and F6/F9 callbacks) with `phase_bld` harness staging; real loader/renderer/menu-input/F5 dispatcher open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
+| BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand sizes corrected (incl. `ED` = 4 bytes, match→jump); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` (yields at text flushes and F6/F9 callbacks) with `phase_bld` harness staging; text-window library `1E56:0281/0388/03F5/07CB` (`TextWindow`, `text_03f5/07cb`) landed + BARRACKS yield selftest; real loader/loop renderer bridge/menu-input/F5 dispatcher open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
 | Fixture-first evidence | 🟢 **Golden rule (2026-12-17):** `fixtures/unbtech_exe.json` pins `UNBTECH.exe` (260528 B, SHA-256 `e2900776…ed5306`) + byte-anchored prologue slices + 17 DS table byte fixtures + 209-record corpus + optional live captures; gate `python3 tools/verify_fixture.py`. File offset+bytes is truth; docs/wiki/memory are caches; never fit — decode or measure. |
@@ -72,7 +72,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 **Active: C99 recreation (`btech-c/`).** From-scratch C99 + SDL2 port built main-loop-first in rings,
 each gated by differential tests against the original. Last gates (2026-12-17): clean build,
-`--selftest` 10 OK, `combat_diff.py` 209/209; `replay_corpus.py check` 209/209 needs the Unicorn venv.
+`--selftest` 11 OK (includes BLD text-window 03F5/07CB library + BARRACKS yield integration), `combat_diff.py` 209/209; `replay_corpus.py check` 209/209 needs the Unicorn venv.
 Ring status/gates: [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 
 **Frozen historical: Godot 4 / C# prototype (`BattleTechCHI/`).** Frozen until the C99 loop is green;
