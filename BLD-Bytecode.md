@@ -62,7 +62,7 @@ unobserved (unused in the corpus, not removed). Full table + method: repo
 > `0xF6` **CHECK_CONDITION** is really a **Yes/No prompt** — `fn0800_1A13(1)` returns 1=Yes / 0=No
 > (Y/y → 1, N/n → 0, Space/Enter → default). Jump to the target on Yes. Implemented in the rebuild.
 
-> **Tooling (updated 2026-12-18):** C `btech-c` loader `bld_load_raw` now follows the verified raw 2-byte-prefix loader and decrypts payload from raw offset 2 (26 pins regenerated; F3 table word is `base+ip+2+state*2`). `tools/bld` JSON converter/coverage scripts still carry the old raw-0xA0/rawmeta base and are being corrected; until then do not treat their opcode streams as authoritative. `decode_bld_interp.py` remains stale (walks raw bytes from offset 8 without decrypting). Decrypt raw[2:] and read decrypted text literally for authoritative evidence.
+> **Tooling (updated 2026-12-18):** C `btech-c` loader `bld_load_raw` follows the verified raw 2-byte-prefix loader and decrypts payload from raw offset 2 (26 pins regenerated; F3 table word is `base+ip+2+state*2`). `tools/bld` converter/coverage/story extractor are fixed to raw[2:] / payload offset 0 / literal ASCII: `verify_bld_tools.py` passes 26/26 byte-identical JSON round-trip and clean STORY_TEXT openings/spellings; coverage now 1827 slots, 27/28 distinct; `decode_bld_interp.py` is marked stale/legacy. F3/F9 inline table lengths use scan-ahead heuristic (`LE word < payload length`), exact runtime length menu/state-dependent.
 
 ## Key Opcodes
 

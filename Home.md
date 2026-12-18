@@ -53,7 +53,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 | System | Status |
 |--------|--------|
-| BLD format, cipher decoder, story text | 🟢 raw 2-byte length prefix + encrypted payload from raw offset 2 (corrected 2026-12-18; no plaintext header); C `bld_load_raw` stages payload at `BLD_BASE=0xA0` / decrypts loaded offset 0xA0, 26 pins regenerated; JSON/coverage tools stale-base fix in progress |
+| BLD format, cipher decoder, story text | 🟢 raw 2-byte length prefix + encrypted payload from raw offset 2 (corrected 2026-12-18; no plaintext header); C `bld_load_raw` stages payload at `BLD_BASE=0xA0` / decrypts loaded offset 0xA0, 26 pins regenerated; JSON/coverage/story tools fixed payload offset 0/literal ASCII, 26/26 byte-identical round-trip (`verify_bld_tools.py`), STORY_TEXT regenerated clean |
 | BLD opcode interpreter (28 slots `0xE4–0xFF`) | 🟡 operand/control flow corrected (`ED` signed 8-slot unit check + staging; `F9` no table scan/clamp, C explicit bounds only; `F3` table word `base+ip+2+state*2`; no implicit OOB slack); C99 Ring 4 `bld_run` + resumable `bld_run_yield`/`bld_resume` with `phase_bld` harness staging + text-window library `1E56:0281/0388/03F5/07CB` + BARRACKS yield selftest; loop renderer bridge/menu-input/F5 dispatcher/shared RNG bridge open; never played end-to-end (frozen rebuild still consumes 2 bytes for `ED` and skips its check — Track 2 bug) |
 | World map (64×64, 93 tiles) | 🟢 format solid |
 | Local maps (15 MTP files) | 🟢 parser + structure solid |
