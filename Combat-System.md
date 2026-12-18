@@ -160,3 +160,22 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   0xA FF, stage 0xB target.
 - 1BFE: special E48E target 0xD clear; start/ray `7AD` vs `t0150`; 0971 dir rotation, DS tables
   328A/329A/32AA/32BA/32CA; no cap; table values absent from corpus (open).
+
+##### Executor helpers (verified 2026-12-18)
+
+- **`0BB5` distance = `(max(|dx|,|dy|)>>1)+min(|dx|,|dy|)`** (NOT max+min/2).
+- **`16AB`** = movement-step blocker (dx/dy dead): 1 if non-self unit occupies/is adjacent
+  cursor; 0 clear; flag!=0 attack branch clears status/story/C614 and sets 409A/014A; no
+  393C/3994 writes; NOT a target selector.
+- **`0F24(target_slot,weapon)`** = range band 0 short / 1 medium / 2 long / 3 out-of-range
+  (NOT threat class): mech-target dist>3 packed nudge; band=3; 2 if weapon+0x0F>dist;
+  short/medium ×3 unless flag bit7 or weapon 0x20; compare `2EE6` bands.
+- **`0006(slot,tx,ty,cx,cy,anim)`** = one-step chooser: 0971 dir + turn lerp; direction tables
+  310A/311A/312A/313A/314A; tile index `(ty>>1)*0x18+((tx-0x0D)>>1)` parity; tile 7AD<0150
+  blocked; mech parity recheck; temp cursor +16AB; success writes E486/E488, facing 3920,
+  advances 458E/4590. No map bounds/return.
+- **`22BC` mech MP**: C755 base / C756 mode2; actuator C748/C749 bit8/clear bits -> MP;
+  heat+6E/5; mode1 +50%+bit0; heat1E ->0; clamp>=0. **`2474` infantry MP**: base6, slot>=0xC
+  flat6; else -4, (3*C616)>>2 floor3, C621>1 halve, cap8.
+- **`193B`**: no 0x30 order-row bound / no 40B4 row bound; 3920 writeback may clobber 0006
+  facing; doesn't init 3770.
