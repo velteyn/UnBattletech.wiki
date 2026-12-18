@@ -99,3 +99,22 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 - **Frozen Godot prototype (`BattleTechCHI/`)**: a re-implementation of this spec, never diffed
   end-to-end; treat as historical/unverified (`Rebuild-Progress` page).
+
+
+##### Manual player move/attack writers (verified 2026-12-18)
+
+- **Move `183B:1C1F(slot,sel)`**: for slot<0x0C only, if `3994[slot]!=0` clears full 48-byte
+  `32C6` row to FF + `1774(slot,1)` + `3994=0`; slots>=4 bypass mode/Jump(`C756`)/same-mode/confirm
+  checks; scans 4-byte entries for first FF (full row stops 0x30); `22BC`/`2474` + `193B`;
+  cursor loop only if `[3770]!=0`, Space/Enter exits, X 0x0D..0x27/Y 0..0x18; packs
+  `{sel, hi=((Y&F000)|(X&0F00))>>8, xlo=X&7F, ylo=Y&7F}`. Duplicate scan compares +1..+3 only:
+  match suppresses new entry (empty slot byte0 FF, existing duplicate stays); row-full +0x30 edge
+  reachability open.
+- **Attack `1543:0004(slot)`** Use Weapons: slot<0x0C clears 3994; slot>=4 → `05FD` single
+  equipped weapon; mech<4 lists story +0x33..55 raw&0x7F 0x10..0x20; heat cap `[+0x6E]==0x1E`
+  ORs `0x80` ×12 and exits; per-stage cell `3800+0xC*slot+i`: personal raw&0x80 → FF, ammo gate
+  story +0x27+i, dead target → FF, else `&=0x7F`; stage menu `0B5E(5)` → `07CB(slot,raw-1,stage)`.
+  **1543 does not touch 32C6.**
+- **Picker `1543:07CB(slot,weapon,stage)`**: `[2B20]` init 0x0C; choice 0 writes
+  `3800[0xC*slot+stage]=[2B20]` (0xC..0x17), choice 2 FF, choice 1 advance/wrap 0x17→0x0C.
+  Unknown: 3994 lifecycle, C756 field, row-full edge, manual C plan representation.
