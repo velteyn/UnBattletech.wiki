@@ -64,7 +64,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 | Memory map (100+ addresses) | 🟢 solid (segment model confirmed live) |
 | Animation format (ANM) | 🟢 22 files O0–O21 documented (`docs/formats/anm-format.md`); generic clips, not a building→ANM map |
 | Graphics format (CMP RLE, EGA planar) | 🟡 RLE formats documented; completeness unclear |
-| Save file format | 🟡 parser exists; round-trip **unverified** |
+| Save file format | 🟡 shipped saves are **3913 B (0xF49)**; frozen `SaveManager` expects 4096 B (broken); round-trip **unverified** |
 | Viewport abstraction | 🟢 core verified 2026-12-17 (no canonical viewport struct/push-pop; 4-plane VRAM pages `A000/A400/A800/AC00` with live plane-select proof 64000/64000; `245C/24D7` commit; `18EF` composition; text direct to `A000`; geometry left panel 104 px / map 216 px). `w4FBC` = CGA-only `0163` decode width, `275C` 8×8 cell stamper all 4 modes, descriptor table boot-static, window/menu UI engine `1E56` closed. Pass 10 closed static data tables (View A/B bars/palettes, descriptor pointers, path glyphs/masks/7AD path cost). Opens: object-layer paint micros, live-only message placements, exact 2B87 colour combine |
 | Sound / music | 🔴 0% (format undecoded) |
 

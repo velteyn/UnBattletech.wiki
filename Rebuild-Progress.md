@@ -114,7 +114,7 @@ bash run.sh        # Run via xvfb-run godot
 - Input handler (WASD, space, F-keys)
 - EGA palette (16 colors, swappable per asset)
 - Border compositing (80px left panel + viewport)
-- Save/load (original binary format)
+- Save/load (original binary format; shipped `GAME1–6` are **3913 B = 0xF49** — the frozen 4096-byte `SaveManager` parser is broken)
 
 ### Phase 2: Maps & Navigation ✅
 - Tile system (ICN tileset, 16×16 tiles, EGA palette)
