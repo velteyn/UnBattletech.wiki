@@ -269,5 +269,11 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   enemy inf weapon = unitrec record(slot-8)+0x0B; battle_init x/y sentinel FFFF. `ai_diff.py`
   (negative control) matches live plan orders/target/facing/flags/map base and round
   x/y/st/orders/target/paths/flags/RNG 690d0b->788596/unitrec/story armor; known open:
-  slot16 path pair 2-byte diff (live 2 vs C 3) and 1AE8 facing update via 0800:1732 animation
-  stream (396C->3920); post-round 09ED 0xc8. Other open: no-target wrap; enemy ammo; 0C63 quirk.
+  v25 resolved slot16 path: 207F:1314 calls 13D9 nine times to rebuild the full 24x24
+  property window at 1DE9:7AD..9EC from the 3x3 8x8 block neighborhood around cursor block
+  ((A44B&FF)>>4,(A44D&FF)>>4); 13D9 sources grid1/2 0x424/0x664, template 0x0C1D+g1*64,
+  tables 0x211D/213D, 209D, scratch 20DD; branch transform patterns/direct copy; returns
+  g1|g2 at 7A4..7AC. C port `battle_map_rebuild_1314`/`battle_map_13d9` matches live
+  snapshots ev024/ev034 0 diffs; fixture stores full 1DE9 map segment; ai_diff plan paths
+  576/576 OK. Known open: 1AE8 facing update via 0800:1732 animation stream (396C->3920),
+  post-round 09ED 0xc8; no-target wrap; enemy ammo; 0C63 quirk.
