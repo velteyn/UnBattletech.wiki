@@ -189,12 +189,18 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 ##### Executor helpers (verified 2026-12-18)
 
 - **`0BB5` distance = `(max(|dx|,|dy|)>>1)+min(|dx|,|dy|)`** (NOT max+min/2).
-- **`16AB`** = movement-step blocker (dx/dy dead): 1 if non-self unit occupies/is adjacent
-  cursor; 0 clear; flag!=0 attack branch clears status/story/C614 and sets 409A/014A; no
-  393C/3994 writes; NOT a target selector.
+- **`16AB`** = movement-step blocker (dx/dy dead), NOT a target selector: mech slots 0-3/12-15
+  scan 8 mech slots (alive/self-skip/same Y/`|unpack(Xunit+1)-unpack(cursorX+1)|<3`), then
+  same-side infantry (4-11 party mech / 16-23 enemy mech: alive/same Y/|unpackX diff|<2);
+  flag!=0 attack branch flips group 4↔0x10 and kills opposite infantry matches (406A=0,
+  409A=0x7E, D55E=0, C623=0, C614=FF, 014A=0 if rec<2) without setting found; infantry slots
+  4-11/16-23 do exact-position occupancy (self excluded, no alive check) then scan mech slots
+  0-3/12-15 same Y horizontal ±1 via 191B; return 1 blocked/0 clear.
 - **`0F24(target_slot,weapon)`** = range band 0 short / 1 medium / 2 long / 3 out-of-range
-  (NOT threat class): mech-target dist>3 packed nudge; band=3; 2 if weapon+0x0F>dist;
-  short/medium ×3 unless flag bit7 or weapon 0x20; compare `2EE6` bands.
+  (NOT threat class): reads packed target/cursor; 0BB5 unpacks both; mech target dist>3 nudge
+  targetX--/+ (carry masks) toward cursor and targetY-=2 (mask 0xF07F); dist=0BB5; band=3;
+  2 if weapon+0x0F>dist; M/S from +0x0E; ×3 unless +0x0C bit7 or weapon 0x20; dist<M→1,
+  dist<S→0.
 - **`0006(slot,tx,ty,cx,cy,anim)`** = one-step chooser: 0971 dir + turn lerp; direction tables
   310A/311A/312A/313A/314A (pinned; 315A/315C mutable state init unknown); tile index
   `(ty>>1)*0x18+((tx-0x0D)>>1)` parity; blocked iff `7AD >= 0150` (passable `<`); mech parity
@@ -232,6 +238,27 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   enemy22 0x22E,0xC04E, RNG ba0240. Live code addresses found by signature: 1631 base linear
   0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
   183B seg 0x11B8.
-- Open: 16AB exact adjacency/kill, 1BFE LoS, 0F24 sub-tile nudge, 03AB destination parity
-  (±6/07EB/1BFE/exclusions/no-target 0x17), bit7 routing, map tile/LoS model, manual executor,
-  enemy ammo base, 0C63 enemy-group accepted-count quirk.
+- Open: 1BFE 1314/1DF8 viewport/map side effects, 03AB no-target wrap edge, 16AB presentation,
+  enemy ammo base, 0C63 enemy-group accepted-count quirk, manual redraw; bit7 routing.
+
+##### Destination / map / LoS / 193B C port (implemented 2026-12-18, v21-v23)
+
+- Map model `BattleTileMap` (props 0x800 = 5588:7AD, base=5586:09ED, gate=558A:0150; blocked
+  prop>=gate), cursor/facing/anim/step/MP/room/d331/d333/3992/374c/weapon_map fields; open-map
+  init.
+- `battle_dir8` = 207F:0971 exact comparator + pinned table `TABLE_0971_DIR16` (file 0x1FD00);
+  `battle_unpack_x/y`; `battle_distance_octile` unpacks packed words.
+- `battle_los_1bfe` (v21 L1-L7), `battle_step_0006` (v22 anim/ring/mech recheck/commit),
+  `battle_build_path` full 193B (order first-FF scan/facing/310A-314A/3B12 cost 1-3/MP floor/
+  facing writeback), 16AB exact, executor movement 0800:191B carry step + 16AB flag=1.
+- `battle_ai_plan_unit` full 03AB: target class scan + one wrap/exclusions/0BB5; range score
+  raw crit byte → `combat_weapons[raw].b3 & 0xE0` (min>>3); 1BFE branch; ±6 far-side cursor±6
+  with carry masks; 07EB dist-score carry steps; 097C melee check; signed heat cap; stage fill;
+  tail 193B. `battle_range_band` packed 0F24 nudge; `combat_weapons` regenerated from live
+  DS:0x2ED8 table (Cudgel..Kick; index32 Kick dmg10).
+- `2474` call-arg mapping corrected: 03AB passes local+bp36 → party 4-11 record slot-4,
+  enemy 16-19 record slot-12, 20-23 flat6.
+- v23 live GAME5 v1 replay (slot0/1/17/20/22 orders+target rows), ±6 carry, 0F24 vectors,
+  16AB tests. Open: 1BFE 1314/1DF8 map/viewport side effects (v3 capture shows 09ED changing
+  0x64/0xAC/0x32/0x4E/0x36/0x37/0x38/0x39/0x7B per unit/phase; C replay matched 10/10 target
+  rows, 9/10 orders, 6/10 paths with entry snapshots); no-target wrap; enemy ammo; 0C63 quirk.
