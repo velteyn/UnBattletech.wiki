@@ -12,10 +12,12 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > notification flag — **not** ammo explosion), kick = attacker tonnage ÷ 5, infantry 17-byte records,
 > and the wrap-up `0728:0002` spec (now ported in `btech-c` `battle_wrap_up`, `v13_wrap_up`). The RNG is a **3-byte rotate-through-carry** at `19FC:0BC0`
 > (*not* an LFSR). The weapon-definition table is decoded (`DS:0x2ED8`, 33×17 B).
-> Differential gates in `btech-c`: `combat_diff.py` 209/209. **Open:** AI targeting C2, faithful
-> per-round sequencing micro-items (`0x3800` producer, first movement unit loop, tile loop, 17BB
-> epilogue — the 12-pass engine `battle_run_round_staged` + `0FAE:0C63` target cleanup are ported;
-> `BP-120`/`round_count` = accepted non-zero movement count per slot),
+> Differential gates in `btech-c`: `combat_diff.py` 209/209; live AI plan+round fixture
+> `ai_round_game5_v2` `ai_diff.py` 0 known-open notes. **2026-12-18 update:** producer + autonomous
+> executor (`battle_run_round_ai/manual/exec` sharing `battle_run_round_exec_core`) and v21–v29 slices
+> ported (destination/map/LoS/path, `1314/13D9` window, facing stream, enemy ammo `C363` alias,
+> no-target slot `0x17` edge, 193B cross-row). **Open:** 17BB epilogue presentation, 16AB presentation,
+> post-round `09ED=0xc8`, 0C63 enemy-group quirk, manual redraw, A6 E48E room branch.
 > crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
@@ -215,10 +217,13 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 ##### Ring 5d-b C autonomous executor (implemented 2026-12-18; open approximations)
 
 - `battle_build_path`: clears 40B4 row 02, walks order_queue entries to unpacked coords
-  (`tx=e[2]|((e[1]&0x0F)<<8)`, `ty=e[3]|((e[1]&0xF0)<<8)`), appends signed dx,dy pairs up to
-  12/MP (terrain cost/7AD/0006 parity OPEN; tables pinned).
+  (`tx=e[2]|((e[1]&0x0F)<<8)`, `ty=e[3]|((e[1]&0xF0)<<8)`), appends signed dx,dy pairs;
+  original unbounded order scan/path writes modeled cross-row inside contiguous arrays
+  (v29; array-end guarded). Terrain cost/7AD/0006 tables pinned/ported (v21–v23 residual:
+  simplified occupancy blocker).
 - `battle_round_begin`: clears path_index + per-call round_count (1AE8:0034).
-- `battle_consume_ammo`: mech slots stage<0xB decrement unless FF (party verified; enemy base open).
+- `battle_consume_ammo`: mech slots stage<0xB decrement unless FF; player `C74B` and enemy
+  `C363 = C74B − 8*0x7D` both verified statically (v27; enemy 12-15 → story 4-7 +0x27+stage).
 - `battle_fire_shot_exec`: TN base = 0F24 band*2+4 (not a->action), kick popcounts from
   actuators +0x24/+0x25, target-move DS:2D1A[target.round_count] via `combat_target_move_tn`;
   public `battle_fire_shot` legacy unchanged (corpus 209/209).
@@ -226,7 +231,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   movement consumes path_steps with occupancy-only blocker, increments path_index/round_count;
   stage loop over target_table with signed heat cap, dead-target FF, 10A2 picker for stages
   except 0xB (incl. 0xA), stage 0xB kick actuator bit3, range band >=3 skip, ammo decrement,
-  LoS OPEN/treated clear, fire_exec, cell|=0x80, one action/unit/pass; order-queue consume
+  `battle_los_1bfe` with dynamic map window (v24/v25), fire_exec, cell|=0x80, one action/unit/pass; order-queue consume
   rows 0..0xB; heat once (0FAE:0C63 cleanup clears 0x80). `v18_ai_round` +
   `v19_executor_semantics` selftests; scripted runner unchanged.
 - Order-entry high-nibble packing: `((y>>12)&0xF)<<4|((x>>8)&0xF)` (193B unpack).
@@ -238,8 +243,9 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   enemy22 0x22E,0xC04E, RNG ba0240. Live code addresses found by signature: 1631 base linear
   0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
   183B seg 0x11B8.
-- Open: 1BFE 1314/1DF8 viewport/map side effects, 03AB no-target wrap edge, 16AB presentation,
-  enemy ammo base, 0C63 enemy-group accepted-count quirk, manual redraw; bit7 routing.
+- Open: residual no-target wrap extension (`bp-2==0x00FF`, C bounds 2 phases), 16AB presentation,
+  0C63 enemy-group accepted-count quirk, manual redraw; bit7 routing. (v27 enemy ammo alias,
+  v28 no-target slot 0x17 edge, v29 193B cross-row closed.)
 
 ##### Destination / map / LoS / 193B C port (implemented 2026-12-18, v21-v23)
 
@@ -279,5 +285,6 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   0x3858:25A -> 0x2965:270+8*i; FD val writes 396C, FE rewinds, nonneg returns 409A) and
   2ED1 step-dir table (file 0x3D07C) ported as battle_anim_1732/battle_step_direction;
   accepted move updates 396C/stream/409A/3920; ai_diff now 0 known-open notes (round facing
-  3920 + weapon_map 396C match). Open: post-round 09ED 0xc8 presentation; no-target wrap;
-  enemy ammo; 0C63 quirk; 16AB presentation; manual redraw.
+  3920 + weapon_map 396C match). Open: post-round 09ED 0xc8 presentation; residual no-target
+  wrap extension; 0C63 quirk; 16AB presentation; manual redraw. (v27–v29 closed enemy ammo
+  alias, no-target slot 0x17 edge, 193B cross-row.)
