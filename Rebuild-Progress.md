@@ -114,7 +114,7 @@ bash run.sh        # Run via xvfb-run godot
 - Input handler (WASD, space, F-keys)
 - EGA palette (16 colors, swappable per asset)
 - Border compositing (80px left panel + viewport)
-- Save/load (original binary format; shipped `GAME1–6` are **3913 B = 0xF49**: version `0x0C` + 0xF44 body `[0x3092]:C614..D557` + cursor X `A44B` + cursor Y `A44D` LE, verified 2026-12-19 — the frozen 4096-byte `SaveManager` parser is broken; C6a landed (`8216daa`: savegame.c/.h 3913-byte parse/write/anchors, GAME1..6 byte-exact round-trip selected; group 28)
+- Save/load (original binary format; shipped `GAME1–6` are **3913 B = 0xF49**: version `0x0C` + 0xF44 body `[0x3092]:C614..D557` + cursor X `A44B` + cursor Y `A44D` LE, verified 2026-12-19 — the frozen 4096-byte `SaveManager` parser is broken; C6a landed (`8216daa`: savegame.c/.h 3913-byte parse/write/anchors, GAME1..6 byte-exact round-trip; group 28); BLD UI small slice (`cb0b264`: menu17 selection sync, 11B8:1441 ledger, 2DA8 state subset, internal 0CDE editor; group 29)
 
 ### Phase 2: Maps & Navigation ✅
 - Tile system (ICN tileset, 16×16 tiles, EGA palette)
