@@ -24,6 +24,20 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > crit presentation side effects, unverified ammo/heat-sink/walk struct
 > offsets — see [`docs/WIP.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md) and
 > [honest status](https://github.com/velteyn/UnBattletech#2-current-state-2026-12-17).
+>
+> **2026-12-19 L-AI-1 loop wiring (`42681e1`):** `phase_combat` now supports an optional
+> `LoopCombatPlan` AI mode (default SCRIPTED byte-identical): formation delta tables
+> DS:3A16/3A1E/3A26/3A2A at file `0x3DBC6` (fixture `DS_3A16_formation_deltas`: party dx
+> `0,0,0,1,-1,1,-1,1`, party dy `0,-1,1,0,0,-1,1,1`, enemy dx `0,0,3,-3`, enemy dy
+> `-2,4,1,1`) or explicit staged positions, `battle_run_round_ai` +
+> `battle_post_round_rout` under `combat_active`/sides/64-cap, records staging, D370 credits
+> sync through `battle_wrap_up` (A7 scrap), combat phase moved before economy to match
+> `0800:0287..02B5` → `183B:000A(0)` before `0800:02FE`. New `selftest_loop_combat_ai` →
+> **30 OK groups** (derived pins explicit positions 6 rounds/6 shots/RNG `472F07`/694cr;
+> seed9 5/5/`D7E421`/641; twin deterministic). The audit probe expectations (seed8
+> 1 round/7 shots/`f88978`; seed9 2/9/`fafa06`) had no recorded setup and did not reproduce;
+> not fitted, OPEN. Remaining OPEN: L-AI-2 map/props staging, L-AI-3 party-wipe game-over/
+> story writeback, C1 enemy spawner `0DAB:0D3D`, `D330=0x7F` write.
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
