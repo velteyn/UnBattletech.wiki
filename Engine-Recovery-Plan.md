@@ -135,3 +135,23 @@ megamemory are caches of interpretations.** Run `python3 tools/verify_fixture.py
 - **Corrections:** `1F3D:0FEE` does not exist (207F:0FEE); `135D` has 13 ordinary functions and no `DISP/LOAD/INIT/CLEAR` +0x10/+0x20/+0x30 dispatch table; `fn1F6F` absent; sound sequencer `1FC5:0002`/`204B`; all docs/wiki/megamemory synced.
 
 **Progress (2026-12-17 passes 5–9):** marker/object layer verified (`183B:27C9` fields `D457/D497/D4D7/D517`, D4D7=X, D517=Y, 9 call sites, 2A93 cull math, descriptor table `[539E]+39FA` from `1F3D:070A` heap alloc) and stats/status View A/B layout closed (View A `3D40/3FAE` 24×40 map-cell grid + strips/fog, no BTSTATS; View B `1467/1AFE` BTSTATS load + exact field/bar coords, `174C(x,y,armor,aux)` bottom aux/upper armor, `1858` fill-from-index). See `docs/engine/viewport.md`.
+
+**2026-12-19 world-map render slice audit (read-only):** `1314`/`13D9`/`18EF` are
+`207F` routines (no `fn0800_1314`); runtime `1DE9` maps to EXE file base `0x1FAC0`.
+Static anchors corrected (earlier audit off by 0x400): `TABLE_1DE9_209D` file `0x21B5D`
+len 64 sha `e3a878f2…`; `TABLE_1DE9_211D` file `0x21BDD` len 32 sha `513e0371…`;
+`TABLE_1DE9_213D` file `0x21BFD` len 32 sha `d81bed15…` (byte-identical to tracked runtime
+map segments; fixture anchors added). Verified EGA pipeline: `207F:1314` → `207F:18EF`
+(13×12 tiles from `A400` into `AC00`; 182 calls; `1C83=13`, `1BDF=13 iff Y odd else 0`,
+`1B71=156/169`; tile=prop>>3, stride 0x28) → `1F3D:06C3`→`245C`/`24D7` commit cols 13..39
+to `A000`; no RNG; `0800:051B` marker/unit layer separate; EGA left-panel writer OPEN.
+C gaps: `13D9/1314/1DF8` exist but 0x3000 raw cap too small for world grid1 `0x90..0x9F`
+(needs 64K segment); missing `18EF` composer, `A400` atlas/`0260`, planar→chunky, 24D7
+plane wrapper, `phase_render` world call (heartbeat); `world.c` discards raw MTP bytes.
+OPEN decode links: A400 source chain (0/240 naive layout), `0x424/0x664` population,
+left panel, cursor/unit/marker overlay, movement/scroll, palette loader `1F3D:0525`.
+Proposed W0 shared map-window core 64K → W1 `18EF` composer/commit/chunky → W2 CLI
+`--render-world MAP1 OUT.ppm` + optional `phase_render` hook → W3 capture diff. Reference
+live hashes (not gates; cursor unrecorded): AC strip `0x97f0ee3e`, full chunky `0xfa1baa06`,
+map region `0x3622a872`, left panel `0xa50bcf3d`, A400 `0x65552d71`; 11:39 plane set
+incoherent (must not pair). Docs `engine/viewport.md`/WIP/AGENTS synced.
