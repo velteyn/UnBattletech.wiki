@@ -139,7 +139,9 @@ byte-for-byte **except `BTECH.EXE`**. The entire `+119` discrepancy is one byte:
   the clean unpack only at `0x104DE`.
 
 So the asset set is complete and exact apart from the intentional one-byte quiz patch;
-`$VERIFY.EXE`'s aggregate caught it. No open discrepancy remains.
+`$VERIFY.EXE`'s aggregate caught it. No open discrepancy remains. A pristine copy is retained
+locally (outside git) at `/mnt/data/originals/BattleTech-1988-MS-DOS-IA/` (original zip,
+extracted 79 files, clean unpack, verify report, diff report, SHA256SUMS, README).
 
 ### 2.4 Host-side replica
 [`tools/analysis/verify_disk_qa.py`](https://github.com/velteyn/UnBattletech/blob/main/tools/analysis/verify_disk_qa.py) reproduces the
