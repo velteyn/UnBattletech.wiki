@@ -36,8 +36,8 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > **30 OK groups** (derived pins explicit positions 6 rounds/6 shots/RNG `472F07`/694cr;
 > seed9 5/5/`D7E421`/641; twin deterministic). The audit probe expectations (seed8
 > 1 round/7 shots/`f88978`; seed9 2/9/`fafa06`) had no recorded setup and did not reproduce;
-> not fitted, OPEN. Remaining OPEN (L-AI-2 landed below): L-AI-3 party-wipe game-over/
-> story writeback, C1 enemy spawner `0DAB:0D3D`, traitor `D330=0x7F`/cleanup.
+> not fitted, OPEN. Remaining OPEN (L-AI-2 landed below): L-AI-3b death prompt/restart/
+> 04F9/weapon swap, C1 enemy spawner `0DAB:0D3D` (traitor D330/cleanup landed below).
 >
 > **2026-12-19 L-AI-2 map/props staging (`558a5ad`):** original `183B:000A` arg0 does not
 > load map; `1DE9` is live, spawner `0DAB:0D3D` and `183B:28DB` call `1314/1DF8`, arg2 adds
@@ -51,7 +51,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > 6/6/472F07/694 & seed9 5/5/D7E421/641, synthetic blocked map 64 rounds/0 shots/RNG
 > 08C61C/500cr twin, 1314 rebuild, formation, GAME5 save staging). OPEN: gate 0x55
 > provenance, C units4..11 not alive/targeting unaffected, 0x55D2/55D6/55E0 identities,
-> 3750 initial fidelity, L-AI-3/C1 spawner.
+> 3750 initial fidelity, L-AI-3 state tail landed/C1 spawner.
 >
 > **2026-12-19 L-AI-3 post-combat audit (read-only):** `183B:0CA1` traitor cleanup is the
 > only ordinary combat `D330=0x7F` writer (gate `014A!=0 && D333!=0 && 374A!=0`; writes
@@ -69,6 +69,24 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > C gaps/owner decisions: PARTY_WIPE outcome, loot/D335/heal, traitor subset, story/state
 > out APIs, party-wipe UX, C1 spawner. Docs combat-system §20.3d/§25.6.8/§25.6.13 +
 > economy/world-map/story-system/WIP synced.
+>
+> **2026-12-19 L-AI-3a post-combat state subset (`6f74ce4`):** `BattleOutcome.OUTCOME_PARTY_WIPE`
+> (`combat_active==0` skips wrap-up/tail, latches `party_wipe`); `BattleState`
+> `d330/d332/d335/w374a/party_wipe/heal_sum/heal_request/loot`; `battle_pocket_loot`
+> (0DAB:094B gate slots4..11, N=3954 count, exactly N raw draws `(raw&0xF)+3`, floor 2
+> reachable at N=0 -> credits +2/0 draws), `battle_heal_sum` (10*C615-C623 records0..7),
+> `battle_traitor_cleanup` (gate 014A&&D333&&374A: C614[D331]=FF, 4072[D331]=0, D333=0,
+> D330=0x7F); loop `LoopCombatTraitor`/`loop_stage_combat_traitor`, setup cb, heal cb,
+> `LoopCombatResult`/`loop_combat_result`, `loop_combat_story_out` (out-of-band, staged
+> snapshot unchanged); `phase_combat` stages D330/D335/traitor, checks traitor before rout,
+> ELUDE/PARTY_WIPE/VICTORY tails, writes RNG/credits/D335 always and D330 only if cleanup
+> changed it; `g.w014A` untouched. `selftest_loop_combat_post` v43 → **35 OK groups**:
+> L-AI-1 pins unchanged; loot B one marker 253→+16→710, C two 253/237→+32→726, D 393C-only
+> 0 draws +2→696, E 694; elude/party-wipe/rout (`C130E1`, 3 rounds/3 draws/500cr/D335
+> cleared); traitor 0xFB→0x7F + gate-off; heal sum 15→cb(0); story_out/result/twin.
+> HARNESS: setup cb markers/infantry/owned status, heal callback, round cap. OPEN: 04F9
+> grant, weapon swap C6A7/C61F/395C, C6EB, death prompt/restart 0800:0496/4DC7, turn texts,
+> presentation branches, C1 spawner, 014A dual role.
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
