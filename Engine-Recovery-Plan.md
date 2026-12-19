@@ -164,8 +164,8 @@ index is linear 32-byte planar/128-byte nibble chunks. `MAP*.MTP` never reaches 
 overhead/star-map atlas; `0800:240B`/`0A9F` overwrites 10 animated tiles DS:0x4B0
 `57 58 59 5A 5B 69 6A 6B 6F 71` when [3988]==0. Independent proof: BTTLTECH decode+0260 vs
 coherent 11:55 live A400 planes 0/1/2/3 differs **0/9/4/2 bytes**, all in animated tiles
-105/111/113. Earlier hash `A400=0x65552d71` not reproduced by full-plane FNV test → hash
-definition OPEN. Block grids: nine 0x40 cells 1DE9:564..7A3 via DS:0x170; `0x664` primary
+105/111/113. Live A400 hash `0x65552d71` is FNV-1a over the four live planes × 0x2000
+in plane order (re-verified; earlier test used wrong FNV basis). Block grids: nine 0x40 cells 1DE9:564..7A3 via DS:0x170; `0x664` primary
 center; `0x424` shadow center is bit7-cleared copy of 0x664 via 1886+11BB (`value-0x80` at
 0x1CEC3 bytes `8A D8 80 EB 80 C3`); `0800:2DA8` ramp 0x90++ writes arg6=4; `104E/0BFB`
 segments static tile-type/region map 1DE9:B0B (768 B, 703 nonzero, file `0x205CB`, fixture
@@ -212,3 +212,23 @@ MTP 0x101D); derive 0x564..0x7A3/0x424/0x7AD to check. Needs map_window 104E/0BF
 0DF8/1886/11BB + 2DA8 marker helper with explicit dither parameter; world.c keep raw MTP
 bytes. Owner decisions: fresh MAP1 cursor (0x0C3C/0xC04F vs post-training), staged dither vs
 boot RNG replay, capture 0x3000 vs 64K. Docs viewport/main-loop/WIP/AGENTS synced.
+
+**2026-12-19 world render W1a landed (`ffc9157`):** `render.c/.h` adds
+`render_expand_0260` (exact `207F:0260`: CX=0x1F40 iterations, 4 source bytes -> one byte
+per 4 planes 0..0x1F3F; pixel bit p -> plane p; tile-linear 32-byte planar/128-byte nibble
+chunks; tiles 0xFA..0xFF untouched), `render_icn_load` (`1F3D:063B` validates u16 prefix
+`<= raw_len-2` and reads raw[2:] + `1F3D:049D` fmt1 -> `decode_row_major_22f8(raw+3,
+prefix-1)`, fmt2 -> new exact `decode_col_major_2368` in assets.c/.h), and
+`render_a400_from_icn` (page tail 0x1F40..0x1FFF caller/stale). Legacy `decode_col_major`
+is NOT exact vs `2368` (BTTITLE.CMP exact FNV `0x5e04241e` vs legacy pin `0x0ab25950`);
+old ring-2 fmt2 pins preserved untouched. fmt2 exact by ASM but no shipped fmt2 ICN live
+gate. Live gate: shipped BTTLTECH.ICN decode+0260 vs coherent `viewport-live/map_plane{0..3}.bin`
+A400 differs **0/9/4/2 bytes** in planes 0/1/2/3, all in animated tiles 105/111/113; decode
+FNVs BTTLTECH `0xc3537ad1`, MAP `0x8c561185`, STARLEAG `0xb83e5cdc`. New group **37**
+`selftest_world_icn` (37 OK data/no-data; 36 prior groups/26 BLD pins unchanged):
+hand bit-order vector, tile-linear vs screen-row, literal reference walk, source tail to
+0x1F3F, untouched 0x1F40..0x1FFF, ICN NULL/short/zero-prefix/truncated/unknown-format
+rejects, prefix-bounds-stream, fmt2 routing, `2368` wrap/negative-repeat/16-bit zero count,
+file-backed BTTLTECH header/FNV/live diff, MAP/STARLEAG. HARNESS/OPEN: live-artifact paths
+loud-skip when absent; `render_icn_load` stricter than `049D` (fmt1/2 only, truncated
+rejected); W2 CLI/`phase_render` hook, W3 dither capture, A400 block grids/left panel OPEN.
