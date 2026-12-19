@@ -38,6 +38,15 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > 1 round/7 shots/`f88978`; seed9 2/9/`fafa06`) had no recorded setup and did not reproduce;
 > not fitted, OPEN. Remaining OPEN: L-AI-2 map/props staging, L-AI-3 party-wipe game-over/
 > story writeback, C1 enemy spawner `0DAB:0D3D`, `D330=0x7F` write.
+>
+> **2026-12-19 L-AI-2 audit (read-only):** original `183B:000A` arg0 does not load map;
+> `1DE9` is live, spawner `0DAB:0D3D` and `183B:28DB` call `1314/1DF8`, arg2 adds
+> `1314/18EF/0E4B/06C3`. Tracked map segments match raw MTP tile bytes
+> (`MAP5.MTP[0x21D..0x61D]` 1024/1024; stale `MAP1.MTP[0x61D..0x121D]` 3072/3072).
+> Formation mapping correction: `3A26/2A`→story slots0..3/units0..3, `3A16/1E`→C614
+> records0..7/units4..11, enemy 12..15 from spawner; C L-AI-1 formation mapping is wrong
+> (fix L-AI-2). C lacks cursor copy, map staging (`LoopCombatMap` host-staged 0x3000 segment,
+> len/window/gate), and `1DF8` `[09EF]/[09F1]` fields; `3750` initial fidelity OPEN.
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
