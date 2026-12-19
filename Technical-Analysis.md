@@ -16,7 +16,7 @@ See [`docs/INDEX.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/IND
 ## Summary
 
 ### Executable
-- **Original shipped binary**: `BTECH.EXE` (EXEPACK-packed; 152429 B, SHA-256 `15a1712682cf1fe50ca9e6a68a4b31d3bef7912401915edf7bb6242be193562a`)
+- **Original shipped binary**: `BTECH.EXE` (EXEPACK-packed; pristine 1988 floppy 152429 B, SHA-256 `615c7535dee64038c50aaa21a32012811e134bf0d743adf61ecd6b9d55034103`; project packaged copy 152429 B, SHA-256 `15a1712682cf1fe50ca9e6a68a4b31d3bef7912401915edf7bb6242be193562a` carries the known one-byte quiz-bypass crack at packed `0xD2DE`/unpacked `0x104DE`: `0xEB` vs pristine `0x74`)
 - **Locally unpacked working copy**: `UNBTECH.EXE` (MS-DOS 16-bit Real Mode, MZ executable; created by the project author with `exepack.exe -d` for manual analysis because the packed version gave strange tool results at the time — **not an original shipped artifact**; deterministic unpack, 260528 B, SHA-256 `e29007761fadd8679521d1fb1dc6b488f87c718ed8a4636cb4ffbe4bc4ed5306`)
 - **Compiler**: Microsoft C 5.0
 - **Code segments**: 23 segments covering game loop, combat, rendering, BLD interpreter
