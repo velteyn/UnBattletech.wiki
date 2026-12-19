@@ -36,17 +36,22 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > **30 OK groups** (derived pins explicit positions 6 rounds/6 shots/RNG `472F07`/694cr;
 > seed9 5/5/`D7E421`/641; twin deterministic). The audit probe expectations (seed8
 > 1 round/7 shots/`f88978`; seed9 2/9/`fafa06`) had no recorded setup and did not reproduce;
-> not fitted, OPEN. Remaining OPEN: L-AI-2 map/props staging, L-AI-3 party-wipe game-over/
+> not fitted, OPEN. Remaining OPEN (L-AI-2 landed below): L-AI-3 party-wipe game-over/
 > story writeback, C1 enemy spawner `0DAB:0D3D`, `D330=0x7F` write.
 >
-> **2026-12-19 L-AI-2 audit (read-only):** original `183B:000A` arg0 does not load map;
-> `1DE9` is live, spawner `0DAB:0D3D` and `183B:28DB` call `1314/1DF8`, arg2 adds
+> **2026-12-19 L-AI-2 map/props staging (`558a5ad`):** original `183B:000A` arg0 does not
+> load map; `1DE9` is live, spawner `0DAB:0D3D` and `183B:28DB` call `1314/1DF8`, arg2 adds
 > `1314/18EF/0E4B/06C3`. Tracked map segments match raw MTP tile bytes
-> (`MAP5.MTP[0x21D..0x61D]` 1024/1024; stale `MAP1.MTP[0x61D..0x121D]` 3072/3072).
-> Formation mapping correction: `3A26/2A`→story slots0..3/units0..3, `3A16/1E`→C614
-> records0..7/units4..11, enemy 12..15 from spawner; C L-AI-1 formation mapping is wrong
-> (fix L-AI-2). C lacks cursor copy, map staging (`LoopCombatMap` host-staged 0x3000 segment,
-> len/window/gate), and `1DF8` `[09EF]/[09F1]` fields; `3750` initial fidelity OPEN.
+> (`MAP5.MTP[0x21D..0x61D]` 1024/1024; stale `MAP1.MTP[0x61D..0x121D]` 3072/3072). C:
+> `BattleTileMap.col/row_off` + `battle_map_update_base` all 1DF8 words; `LoopCombatMap` +
+> `loop_stage_combat_map` host-staged 0x3000 segment/window/gate; `phase_combat` cursor copy
+> + map copy (base 0); formation mapping fixed (`3A26/2A`→units0..3, `3A16/1E`→C614
+> records0..7 slots4..11; enemy 12..15 cursor HARNESS until C1 spawner).
+> `selftest_loop_combat_map` v42 → **32 OK groups** (1DF8 vectors, unstaged L-AI-1 pins
+> 6/6/472F07/694 & seed9 5/5/D7E421/641, synthetic blocked map 64 rounds/0 shots/RNG
+> 08C61C/500cr twin, 1314 rebuild, formation, GAME5 save staging). OPEN: gate 0x55
+> provenance, C units4..11 not alive/targeting unaffected, 0x55D2/55D6/55E0 identities,
+> 3750 initial fidelity, L-AI-3/C1 spawner.
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
