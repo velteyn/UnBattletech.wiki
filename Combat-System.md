@@ -37,7 +37,7 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > seed9 5/5/`D7E421`/641; twin deterministic). The audit probe expectations (seed8
 > 1 round/7 shots/`f88978`; seed9 2/9/`fafa06`) had no recorded setup and did not reproduce;
 > not fitted, OPEN. Remaining OPEN (L-AI-2 landed below): L-AI-3 party-wipe game-over/
-> story writeback, C1 enemy spawner `0DAB:0D3D`, `D330=0x7F` write.
+> story writeback, C1 enemy spawner `0DAB:0D3D`, traitor `D330=0x7F`/cleanup.
 >
 > **2026-12-19 L-AI-2 map/props staging (`558a5ad`):** original `183B:000A` arg0 does not
 > load map; `1DE9` is live, spawner `0DAB:0D3D` and `183B:28DB` call `1314/1DF8`, arg2 adds
@@ -52,6 +52,23 @@ Full documentation in **[`docs/combat-system.md`](https://github.com/velteyn/UnB
 > 08C61C/500cr twin, 1314 rebuild, formation, GAME5 save staging). OPEN: gate 0x55
 > provenance, C units4..11 not alive/targeting unaffected, 0x55D2/55D6/55E0 identities,
 > 3750 initial fidelity, L-AI-3/C1 spawner.
+>
+> **2026-12-19 L-AI-3 post-combat audit (read-only):** `183B:0CA1` traitor cleanup is the
+> only ordinary combat `D330=0x7F` writer (gate `014A!=0 && D333!=0 && 374A!=0`; writes
+> C614[D331]=FF, 4072[D331]=0, D333=0, D330=0x7F); ordinary victory/elude do not write D330.
+> `183B:1251` calls `0DAB:094B` then `D335=0`; missing-HP sum over occupied C614 records
+> 0..7 → `1431:000A(0)` if nonzero; `12E2` `014A==0`→141A; arg1..2 return message/window4/
+> 4CAC(1); 141A restores positions/markers. Wrap gate 114A first record byte0!=FF &&
+> Tech>0 → `0DAB:0002`; `04F9` grant gate 117C. Loot `0DAB:094B`: gate returns if no
+> 393C/3954 markers; N=count of `3954` markers; draws exactly N (0 at N=0) of `(raw&0xF)+3`;
+> floor 2 reachable at N=0 → credits +2, 0 draws (corrects old do-while/one-draw claim).
+> Strings corrected: " has died..." DS:0xFB file `0x3A2AB`; "Do you want to play again?"
+> DS:0x12F file `0x3A2DF` (`0x3A2BB`/`0x3A2EE` are interior, not starts); death refs
+> `0800:04BC/04C1/04C4/04E5`, gate `0800:0496`; Yes `0800:4DC7` restart zeroes
+> D30C..D36F/014A=1, No `[0152]=1`; `[014A]=0` writers `1631:1A9F/1AE8:1BD7/1CD3:139A`.
+> C gaps/owner decisions: PARTY_WIPE outcome, loot/D335/heal, traitor subset, story/state
+> out APIs, party-wipe UX, C1 spawner. Docs combat-system §20.3d/§25.6.8/§25.6.13 +
+> economy/world-map/story-system/WIP synced.
 
 **Single doc:** all combat now lives in [`docs/combat-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/combat-system.md)
 — §21 weapon system (incl. SRM/LRM cluster), §22 encounter flow, **§23 infantry/soldier combat**
