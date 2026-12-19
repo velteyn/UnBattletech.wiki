@@ -95,7 +95,7 @@ render segment `0x1DE9` (Reko `246C`), plus a per-call blitter rect context
   `01D7`) — live EGA `w4FBC=1` still has a 104-px panel, so it is not a global panel-width
   switch. Values: 0=CGA 2-bpp B800, 1=Tandy/4-plane, 2=EGA/VGA 320×200 4-plane, 3=320-byte
   linear copy (not proven mode X).
-- **Pipeline:** Pass 1 `18EF` composes 13×12 16×16 tiles from `A400` into all 4 planes of
+- **Pipeline:** Pass 1 `18EF` composes 13 tile rows × 13 full 16×16 tiles + half-width side byte from `A400` into all 4 planes of
   `AC00` (GC `0x0205` write mode 2 + `GC[8]=0`; painters `1B71/1BDF/1C83`). Pass 2 `06C3`
   → `245C(0,AC00,0,A000,0x0D,0,0x1B,200)` → `24D7` mode 2 sets GC `0x0105` (**write
   mode 1**, 4-plane latch copy) — the old "write mode 2" label was wrong. Pass 3
@@ -128,7 +128,7 @@ window 0xF080..0x0F98) and paints via `[539E]+39FA+id*4` far-ptr descriptors; wr
 `1F3D:070A` allocates heap sprites (INT21 48h) via `05BC`; `0377` header `00 0D 02 00`=14x2
 cols (16px), `00 07 01 00`=8x1 (8px). `0800:051B` clears 406A[0..B], paints 8+8+4 unit
 descriptors and repositions units/mechs. 2A93 is the marker overlay, NOT the base map
-(13x12 tiles by 18EF). Tandy key2 -> BIOS mode 0x09; Spice86 crashes unknown mode 9.
+(13 rows × 13 tiles + half-width side byte by 18EF). Tandy key2 -> BIOS mode 0x09; Spice86 crashes unknown mode 9.
 
 **Pass 3:** `207F:275C` decoded as the adapter-specific **8×8 cell/pattern stamper**
 `(srcOff,srcSeg,cellX,cellY)` (CGA B800 banked; EGA A000 4-plane via GC5=0/GC8=FF +

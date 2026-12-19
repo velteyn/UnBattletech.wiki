@@ -142,7 +142,7 @@ Static anchors corrected (earlier audit off by 0x400): `TABLE_1DE9_209D` file `0
 len 64 sha `e3a878f2…`; `TABLE_1DE9_211D` file `0x21BDD` len 32 sha `513e0371…`;
 `TABLE_1DE9_213D` file `0x21BFD` len 32 sha `d81bed15…` (byte-identical to tracked runtime
 map segments; fixture anchors added). Verified EGA pipeline: `207F:1314` → `207F:18EF`
-(13×12 tiles from `A400` into `AC00`; 182 calls; `1C83=13`, `1BDF=13 iff Y odd else 0`,
+(13 tile rows × 13 full tiles + half-width side byte from `A400` into `AC00`; 182 calls; `1C83=13`, `1BDF=13 iff Y odd else 0`,
 `1B71=156/169`; **tile=prop** (A400+prop*32; old audit prop>>3 wrong), stride 0x28) → `1F3D:06C3`→`245C`/`24D7` commit cols 13..39
 to `A000`; no RNG; `0800:051B` marker/unit layer separate; EGA left-panel writer OPEN.
 C gaps: `13D9/1314/1DF8` exist but 0x3000 raw cap too small for world grid1 `0x90..0x9F`
@@ -191,7 +191,7 @@ A400 tile copies tile ids 15..249 (observed not gate). New group 36 `selftest_wo
 (36 OK data/no-data; 35 prior groups/26 BLD pins unchanged): W0 64K grid1 0x90/0x9F/0x3000
 cap guard/edges/wrapper parity/guarded 1DF8; W1 five cursor parities vs literal reference
 walk, call census, exact coverage/no strays, commit, chunky. `phase_render` still heartbeat;
-W1a ICN/0260, W2 CLI/hook, W3 capture open. Docs viewport/WIP/README/PLAN/AGENTS synced.
+W1a then landed `ffc9157`; W2 CLI/hook, W3 capture remain open. Docs viewport/WIP/README/PLAN/AGENTS synced.
 
 **2026-12-19 block-grid derivation audit:** byte-exact fresh MAP1 frame is **NOT derivable
 from shipped data alone**. `1DE9:B0B` is 768 B static (old 24×24 label inconsistent; geometry

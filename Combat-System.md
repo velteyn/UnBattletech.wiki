@@ -121,7 +121,7 @@ Open items are tracked in [`docs/WIP.md`](https://github.com/velteyn/UnBattletec
 
 ## Overview
 
-Turn-based tactical combat on the fixed 13×12-tile map viewport (216 px right region; NOT a visible 12×24 grid — the old "12×24" came from the per-slot path-step array at `0x40B4`) with:
+Turn-based tactical combat on the fixed 13-row × (13 full tiles + half-width side byte) map viewport (216 px right region, 8-px partial rows by Y parity; NOT a visible 12×24 grid — the old "12×24" came from the per-slot path-step array at `0x40B4`) with:
 
 - **24 unit slots**: 0-3 player mechs, 4-11 player infantry, 12-15 enemy mechs, 16-23 enemy infantry (C7-corrected slot map) — but see the roster puzzle below: these labels describe DG routing, allegiance is unconfirmed.
 - **8-direction movement**: fixed step costs (C9: no terrain-derived MP cost), skill-gated LoS
