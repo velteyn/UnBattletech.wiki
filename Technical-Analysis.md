@@ -52,10 +52,11 @@ The shipped game contains the authors' own test/debug harness — no cheat menu,
   runtime `18BA:0259`, file `0x1AA29`), so setting `[0x2A0F:0x3938]=1` turns *any* session into
   deterministic scripted play. Proven live mid-game 2026-11-08 (script cursor advanced 25 bytes).
   Playback ignores the (dead) recording gate `[0x458C]`; all `[0x3938]` side effects are input-only.
-- **`$VERIFY.EXE`** — disk-integrity QA utility (1988-10-25) that enumerates/crc-checks shipped assets.
+- **`$VERIFY.EXE`** — disk-integrity QA utility (1988-10-25, 16,281 B, sha256 `b410e7135dc48523452dfd14f2288a1374f9d26f6774337a554190811e1a856d`). Not a CRC: it sums every unsigned byte of a 91-entry / 78-file two-disk manifest into one 32-bit accumulator and compares with `0x0440E075`, printing `%d%%` progress per entry and one final GOOD/NO GOOD (no per-file verdict/table). First run 2026-12-19: all names present, byte-sum `0x0440E0EC` (delta +119, `GOOD` after synthetic -119 on scratch `O3.ANM`); host replica `tools/analysis/verify_disk_qa.py`.
 - **Startup selectors** — adapter `1–4` and drive `1–3` prompts (video/disk test switches).
 - No debug hotkeys, DEBUG/TEST/CHEAT strings, or command-line parse exist.
 Details: [`docs/tools/staging-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/tools/staging-triggers.md).
+Secrets/easter-eggs inventory + `$VERIFY.EXE` full run/decode: [Secrets & Easter Eggs](Secrets-and-Easter-Eggs).
 
 ### Address mapping (pinned 2026-11-08)
 `runtime segment = link segment + 0x17D`; `file = link_phys + 0x3400 = runtime_phys + 0x1C30`;

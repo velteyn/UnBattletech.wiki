@@ -7,6 +7,7 @@
 - **[Rebuild Progress](Rebuild-Progress)**
 - **[Engine Recovery Plan](Engine-Recovery-Plan)**
 - **[Main Loop](Main-Loop)**
+- **[Secrets & Easter Eggs](Secrets-and-Easter-Eggs)**
 - **[Open Questions](Open-Questions)**
 
 ### Repository

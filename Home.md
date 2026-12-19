@@ -40,6 +40,7 @@ faithful as the RE is complete and verified.
 - **[Combat/movement function map](https://github.com/velteyn/UnBattletech/blob/main/docs/engine/segments-19ef-1000.md)** — runtime segments `0x1000`/`0x19EF` (recovered Spice86 codegen, 254 functions)
 - **[Open Questions](Open-Questions)** — unresolved findings (the ES-vs-DS game-state segment issue is **resolved**: `0x2A0F` = game state)
 - **[Work In Progress](https://github.com/velteyn/UnBattletech/blob/main/docs/WIP.md)** — living list of open gaps + next actions (update each session)
+- **[Secrets & Easter Eggs](Secrets-and-Easter-Eggs)** — in-game secrets/gags + the authors' own bench (`$VERIFY.EXE` decode & first run, `DEMOFILE`, startup selectors)
 - **[Sources & evidence policy](https://github.com/velteyn/UnBattletech/blob/main/docs/SOURCES.md)** — what each source (binary, manual, walkthroughs, personal playtesting, sibling games) is authoritative for
 
 > **Docs are canonical per topic** (`docs/INDEX.md`). A 2026-09-28 pass moved mis-placed behaviour to
