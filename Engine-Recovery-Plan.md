@@ -16,7 +16,7 @@ cross-checked against sibling binaries.
 **Executable bytes and witnessed runtime artifacts are the only ground truth; docs, wiki and
 megamemory are caches of interpretations.** Run `python3 tools/verify_fixture.py`.
 
-- Frozen manifest `fixtures/unbtech_exe.json` pins `UNBTECH.exe` size `260528` / SHA-256
+- Frozen manifest `fixtures/unbtech_exe.json` pins the locally created unpacked working copy `UNBTECH.exe` (derived from shipped packed `BTECH.EXE` with `exepack.exe -d`; not an original artifact) size `260528` / SHA-256
   `e29007761fadd8679521d1fb1dc6b488f87c718ed8a4636cb4ffbe4bc4ed5306`, 4 byte-anchored
   prologue slices, 17 DS data-table byte fixtures (`file = 0x3A1B0 + DS_offset` for runtime
   `DS=0x3858`), the tracked 209-record combat corpus, and optional local live captures

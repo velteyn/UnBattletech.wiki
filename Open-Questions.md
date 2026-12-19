@@ -196,7 +196,7 @@ colour-combine semantics; complete shared-function/engine spec (subsystems A–H
 
 ## 7b. Golden rule — fixture-first evidence (binding, 2026-12-17)
 
-`fixtures/unbtech_exe.json` + `python3 tools/verify_fixture.py`: binary SHA-256
+`fixtures/unbtech_exe.json` + `python3 tools/verify_fixture.py`: derived working-copy `UNBTECH.exe` (locally unpacked from shipped `BTECH.EXE`; not original) SHA-256
 `e29007761fadd8679521d1fb1dc6b488f87c718ed8a4636cb4ffbe4bc4ed5306` (260528 B), 4 byte-anchored
 prologue slices, 17 DS data-table byte fixtures (`file = 0x3A1B0 + DS_offset` for DS=0x3858),
 tracked 209-record combat corpus, optional local live captures. File offset+bytes are primary
