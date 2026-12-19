@@ -17,3 +17,5 @@ Open: what populates the composer table (combat suspected — E4 staging); objec
 **GAME5 re-rig (2026-12-17 corrected):** fresh boot → adapter 3 → drive 3 → SPACE → Load (7-row fresh index 4) → slot Five. Party (any story slot 0–3 occupied) shows **8 rows** with Allocate inserted at index 2 and Load retained at index 5. 12 WPs re-armed on slot0.
 
 **World render C slice audit (2026-12-19):** see `Engine-Recovery-Plan.md` / `docs/engine/viewport.md` — verified `207F:1314→207F:18EF→06C3/245C/24D7` pipeline; C missing `18EF` composer, `A400` atlas/0260, planar→chunky, `phase_render` hook; static 1DE9 anchors file `0x21B5D/0x21BDD/0x21BFD`.
+
+**World render deep audit (2026-12-19):** A400 world atlas = BTTLTECH.ICN via 0800:4621→063B→049D→0260 (live match except animated tiles 105/111/113); `0x424` shadow = bit7-cleared `0x664` via 1886/11BB; static tile-type map 1DE9:B0B anchored file 0x205CB; no MTP→grid mapping; capture-first W3 fixture plan in Engine-Recovery-Plan / docs/engine/viewport.md.

@@ -155,3 +155,26 @@ Proposed W0 shared map-window core 64K → W1 `18EF` composer/commit/chunky → 
 live hashes (not gates; cursor unrecorded): AC strip `0x97f0ee3e`, full chunky `0xfa1baa06`,
 map region `0x3622a872`, left panel `0xa50bcf3d`, A400 `0x65552d71`; 11:39 plane set
 incoherent (must not pair). Docs `engine/viewport.md`/WIP/AGENTS synced.
+
+**2026-12-19 world-map deep audit (A400 atlas + block grids + fixture plan):** `063B` reads
+raw[2:] → `049D` fmt1 `22F8`/fmt2 `2368` → 32000 B nibble → `0260` expands 0x1F40 source
+bytes into 4 EGA planes 0..0x1F3F (8000 B/plane = 250×32 B tiles; tiles FA..FF stale); tile
+index is linear 32-byte planar/128-byte nibble chunks. `MAP*.MTP` never reaches A400;
+**world A400 = BTTLTECH.ICN** via `0800:4621`/DS:0xA9A; `MAP.ICN` (`135D:055A`) is the
+overhead/star-map atlas; `0800:240B`/`0A9F` overwrites 10 animated tiles DS:0x4B0
+`57 58 59 5A 5B 69 6A 6B 6F 71` when [3988]==0. Independent proof: BTTLTECH decode+0260 vs
+coherent 11:55 live A400 planes 0/1/2/3 differs **0/9/4/2 bytes**, all in animated tiles
+105/111/113. Earlier hash `A400=0x65552d71` not reproduced by full-plane FNV test → hash
+definition OPEN. Block grids: nine 0x40 cells 1DE9:564..7A3 via DS:0x170; `0x664` primary
+center; `0x424` shadow center is bit7-cleared copy of 0x664 via 1886+11BB (`value-0x80` at
+0x1CEC3 bytes `8A D8 80 EB 80 C3`); `0800:2DA8` ramp 0x90++ writes arg6=4; `104E/0BFB`
+segments static 24×24 tile-type map 1DE9:B0B (768 B, 703 nonzero, file `0x205CB`, fixture
+anchor `TABLE_1DE9_B0B_TILE_TYPES`, matches runtime segments). No MTP raw-tile→grid-code
+mapping; 0x424/0x664 zero in EXE; exact grid population OPEN. W2/W3: capture full 1DE9 64K
+(or subset)+A400/AC00/A000 planes+cursor A44B/A44D+w5800 phase+adapter on fresh MAP1 fixed
+cursor animation parked; 11:55 `map_plane{0..3}.bin` coherent (11:39 incoherent
+15877/21600); no artifact records cursor; reference hashes chunky A000 `0xfa1baa06`/map
+`0x3622a872`/left `0xa50bcf3d`; AC strip `0x97f0ee3e` not reproducible OPEN. Order: W0 →
+W3a capture-first → W1a ICN/0260 gate → W1b composer/commit/chunky → W2 CLI/world hook →
+later 104E/0BFB grid. Routine file offsets in audit sometimes off by a few bytes; pin by
+bytes/labels. Docs viewport/file-formats/WIP/AGENTS synced.
