@@ -373,3 +373,44 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   3920 + weapon_map 396C match). Open: post-round 09ED 0xc8 presentation; residual no-target
   wrap extension; 0C63 quirk; 16AB presentation; manual redraw. (v27–v29 closed enemy ammo
   alias, no-target slot 0x17 edge, 193B cross-row.)
+
+> **2026-12-19 L-AI-3b audit (read-only):** canonical `combat-system.md` §20.3f. Death
+> prompt `0800:0467..051B`: gate `[014A]==0 || [01A8]!=0`; `[014A]==0` prints
+> `C614[0]==FF ? DS:F1 "Jason" : DS:F7 "Rex"` + DS:FB death text; always prints DS:12F
+> prompt; `0800:1A13(1)` Yes → `4DC7`, No → `[0152]=1`; loop exits iff `[0152]!=0`.
+> `0800:4DC7` restart: D452..455=FF; story0..7 byte0=FF; records1..7 byte0=FF;
+> C618[0..5]=0; D30C..D36F=0; 0x45DE[0..0x20]=0; C614[0]=0; C620[0]=8; credits 0x14;
+> holdings 0; D456=1; D138 blocks OR 1F; C615=8/C623=0x50/C616=9/C617=7/C61F=0/C624=0/
+> C622=0/4621=0; D562=0x96; D55E[10..17]=FE; **8 raw RNG draws** (i=0..3,k∈{0,0xC};
+> draw&1 → D55E[i+k]=0x92); D33F=0x32/D340=0; D450/451/557=0; marker arrays zero;
+> 40A6/409A/3978/396C split 0..3 vs 4..11; cursor 0xC45/0xC019; [53D0]:64=0/:FC=1;
+> 398E/374A=0; 01A8=0; 014A=1; 0152 untouched; UI calls HARNESS.
+> `04F9` gate `183B:117C..124C` 4 conditions; `0DAB:04F9` actor max s8 C61D(+9) records
+> 0..7, Yes/No per record, attempt loop 2 raw draws marker `(d1&3)+12*(d2&1)`, 16 word
+> markers scan/clear, src=k>=12?k-8:k, refusal `(C799==3||C79A==2||C743==0)&&maxTech<4`,
+> grant copies story[src][1..7C], byte0=323E[src], C79D/C620/D55E/C79A/C799/C743/C744;
+> 2 draws/attempt, no credits. Weapon swap: C61F=rec0+0xB, C6A7=rec8+0xB, C6EB=rec12+0xB,
+> 395C=393C+0x20; 094B weapons flag `C6EB+0x11*slot` slot4..11 → records16..23 = story0..7
+> +0xB (address quirk; GAME5 20 00 FF 22 22 02 FF 4E; semantics OPEN); C625!=FF →
+> 15E6(C6A7[slot]); C625==FF interactive C61F=C6A7[slot]. Recommended L-AI-3b1 death/
+> restart subset, L-AI-3b2 04F9+swap. No code changed.
+>
+> **2026-12-19 C1 spawner audit (read-only):** canonical `combat-system.md` §20.3e/§20.1
+> corrected: `[DS:0x5436]:0x2DF8` is static EXE (3 far ptrs 27E8:02F0/036D/03EA → runtime
+> 2965 LOCUST/WASP/STINGER file 0x2B570/0x2B5ED/0x2B66A; not runtime-allocated from 1A00;
+> COMMANDO 0x2B6E7). `0DAB:0D3D` file 0x9BED len0x725, only caller 183B:02E4 normal encounter:
+> 1314/1DF8; 4 position draws `(RNG&7)+0xA` + sign each; clear slots12..23 only; records
+> 8..15 (8 gate draws; wsum=7x(RNG&3) → DS:2CF4[wsum] weapon; C615=2D6; C623=10*C615;
+> C616=2D6; C618[0..6]=RNG&3; C621=RNG&3; C622=2D6+2D6; 2D6 rejection (RNG&7)>5 via
+> 0800:19DD); story4..7 (4 gate draws + selector %3 → far [DS:2DF8+4sel] copy 0x7D,
+> D55E[8+i]=sel?92:0, guard party story i-4 byte0!=FF); shared-scan placement
+> (prop 1DE9:7AD[idx] >0xF && <t0150=0x55; parity idx; packed X/Y; inf slots16..23 one
+> cell; mech slots12..15 2-cell; 17-col inf / 9-col mech advance quirks; unbounded original
+> → C HARNESS cap). Writes only C614[8..15], C724[4..7], D55E[8..15], 406A/4004/4036/
+> 4014/4046[12..23], 40A2[8..15] (consumer OPEN). Derived pin seed 04 03 02 / cursor
+> 0x0215/0xC035 / party occupied / synthetic prop 0x20: origin (12,22), 92 draws, end RNG
+> DB D6 35, records 10,13,15 + story7 WASP, active {15,18,21,23}; confirm first test.
+> Fixture anchors added (SPAWNER_0DAB_0D3D, MECH_TEMPLATES_27E8, DS_2DF8_enemy_template_ptrs,
+> DS_2CF4_equip_index, DS_0150_terrain_gate, RNG_SEED_4FC0). Recommended C1a
+> `battle_spawn_enemies` + data + exact placement/staged map; C1b integration/28DB.
+> No code changed.

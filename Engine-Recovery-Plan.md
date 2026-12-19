@@ -232,3 +232,12 @@ rejects, prefix-bounds-stream, fmt2 routing, `2368` wrap/negative-repeat/16-bit 
 file-backed BTTLTECH header/FNV/live diff, MAP/STARLEAG. HARNESS/OPEN: live-artifact paths
 loud-skip when absent; `render_icn_load` stricter than `049D` (fmt1/2 only, truncated
 rejected); W2 CLI/`phase_render` hook, W3 dither capture, A400 block grids/left panel OPEN.
+
+**2026-12-19 L-AI-3b + C1 audit:** canonical docs `combat-system.md` §20.3e/§20.3f. C1
+spawner `0DAB:0D3D` stage/RNG/placement decoded; static template table corrected (EXE
+DS:0x2DF8 → LOCUST/WASP/STINGER, not runtime-allocated); fixture anchors added
+(`SPAWNER_0DAB_0D3D`, `MECH_TEMPLATES_27E8`, `DS_2DF8_enemy_template_ptrs`,
+`DS_2CF4_equip_index`, `DS_0150_terrain_gate`, `RNG_SEED_4FC0`). L-AI-3b death prompt/
+`0800:4DC7` restart (exact state + 8 raw RNG draws), `04F9` salvage grant (actor max Tech,
+2 draws/marker attempt, story copy), weapon swap/C6EB address quirk (`C6EB+0x11*slot` =
+story0..7 +0xB, GAME5 bytes verified). Next builders: L-AI-3b1, C1a. No code changed.
