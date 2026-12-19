@@ -2,7 +2,7 @@
 
 > **Canonical owner:** this chapter owns the inventory of in-game secrets, jokes and
 > author/dev artifacts. The operational staging APIs and exploit details stay in
-> [`tools/staging-triggers.md`](tools/staging-triggers.md); the full run record and
+> [`docs/tools/staging-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/tools/staging-triggers.md); the full run record and
 > reverse-engineering of `$VERIFY.EXE` is in §2 below.
 >
 > Evidence rule: every claim below is either byte-verified (file offset / decrypted BLD
@@ -13,8 +13,8 @@
 ### 1.1 Secret Phoenix Hawk LAM
 The big hidden reward: in `ENDMECH.BLD` (the corridor with the Y21 machine), moving south
 along the western corridor and through the apparently blocked corridor reveals **your
-father's hidden Phoenix Hawk LAM**. Story summary: [`story/story-arc.md`](story/story-arc.md)
-(§ cache/Phoenix Hawk LAM), walkthrough: [`walkthrough/bt-walkthrough-1.md`](walkthrough/bt-walkthrough-1.md).
+father's hidden Phoenix Hawk LAM**. Story summary: [`docs/story/story-arc.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/story/story-arc.md)
+(§ cache/Phoenix Hawk LAM), walkthrough: [`docs/walkthrough/bt-walkthrough-1.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/walkthrough/bt-walkthrough-1.md).
 
 ### 1.2 Hidden Star League cache
 The end-game cache is a multi-flag secret spanning several BLDs:
@@ -23,7 +23,7 @@ The end-game cache is a multi-flag secret spanning several BLDs:
   `D30C[0x32]` (`F4 32 01`);
 - `ENTRANCE.BLD` tests `F7 36` + the code-key flags; `FINDIT.BLD` locates the cache.
 - **Orphan flag:** `D30C[0x35]` is set alongside `0x36` in `HUT.BLD` but has **no
-  `F7 35` consumer in any BLD** (purpose open; [`story/story-system.md`](story/story-system.md) §Cache entry).
+  `F7 35` consumer in any BLD** (purpose open; [`docs/story/story-system.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/story/story-system.md) §Cache entry).
 
 ### 1.3 Double agents
 Several recruitable Crescent Hawks are secretly Kuritan double agents; `PARTY.BLD` has the
@@ -98,7 +98,7 @@ paragraph `0x2b2`):
 There is **no per-file checksum table** anywhere in the binary: the tool can say only
 "all expected files exist and their combined byte-sum matches" or not. The earlier
 static note that it printed GOOD/NO GOOD *per file* was wrong and is corrected in
-[`tools/staging-triggers.md`](tools/staging-triggers.md) §2.
+[`docs/tools/staging-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/tools/staging-triggers.md) §2.
 
 ### 2.2 Was it ever run here before?
 No. Git history shows only the static discovery commit `777ffa8` (2026-11-08,
@@ -129,7 +129,7 @@ patch an asset to make the sum pass; resolve with a pristine 1988 disk/archive i
 fix provenance. ❓ Open.
 
 ### 2.4 Host-side replica
-[`tools/analysis/verify_disk_qa.py`](../tools/analysis/verify_disk_qa.py) reproduces the
+[`tools/analysis/verify_disk_qa.py`](https://github.com/velteyn/UnBattletech/blob/main/tools/analysis/verify_disk_qa.py) reproduces the
 same check without DOSBox-X: it parses the lists, names, lengths and constant from the
 local `$VERIFY.EXE` (falling back to an embedded verified manifest), reports any missing
 files, the per-entry byte sums, the aggregate delta, and `GOOD`/`NO GOOD` (exit 0/1).
@@ -148,7 +148,7 @@ saves or files absent from the 1988 manifest.
 ## 3. Other author artifacts (summary)
 
 The full byte-verified details are canonical in
-[`tools/staging-triggers.md`](tools/staging-triggers.md) §"The authors' own bench":
+[`docs/tools/staging-triggers.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/tools/staging-triggers.md) §"The authors' own bench":
 - **`DEMOFILE`** — 1,023-byte attract-mode key macro (player/recorder; replay flag
   `[0x3938]`, cursor `0x2710`, data at `0x27B0`; seeds shared RNG `25 13 90`; recorder
   gate `[0x458C]` permanently 0 in the shipped build). We reuse the same play-back model
