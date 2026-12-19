@@ -73,7 +73,7 @@ Legend: 🟢 solid/verified · 🟡 partial/inferred · 🔴 open/absent
 
 **Active: C99 recreation (`btech-c/`).** From-scratch C99 + SDL2 port built main-loop-first in rings,
 each gated by differential tests against the original. Last gates (2026-12-19): clean build,
-`--selftest` 26 OK (includes BLD text-window 03F5/07CB library, render event bridge, interactive menu/YesNo input, FA 9-patch frames, all 47 F5 dispatch cases, BldLink/F2/FB waits, loop runtime F1/F2/F3a, world entry F3b + TRAINING), `combat_diff.py` 209/209, full-loop strict 0 known-open, round_ledger 0 known-open/4 controls, live_shots_diff 141/141 (4 known-open notes after immutable overlay); `replay_corpus.py check` 209/209 needs the Unicorn venv.
+`--selftest` 27 OK (includes BLD text-window 03F5/07CB library, render event bridge, interactive menu/YesNo input, FA 9-patch frames, all 47 F5 dispatch cases, BldLink/F2/FB waits, loop runtime F1/F2/F3a, world entry F3b + TRAINING), `combat_diff.py` 209/209, full-loop strict 0 known-open, round_ledger 0 known-open/4 controls, live_shots_diff 141/141 (4 known-open notes after immutable overlay); `replay_corpus.py check` 209/209 needs the Unicorn venv.
 Ring status/gates: [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 
 **Frozen historical: Godot 4 / C# prototype (`BattleTechCHI/`).** Frozen until the C99 loop is green;
