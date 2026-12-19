@@ -99,7 +99,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 
 ## Recreation status
 
-- **Active C99 track (`btech-c/`)**: differential-gated against the original; `--selftest` 17 OK and
+- **Active C99 track (`btech-c/`)**: differential-gated against the original; `--selftest` 18 OK and
   `combat_diff.py` 209/209 (2026-12-17). Ring table + gates:
   [`btech-c/README.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/README.md).
 - **Frozen Godot prototype (`BattleTechCHI/`)**: a re-implementation of this spec, never diffed
