@@ -143,7 +143,7 @@ len 64 sha `e3a878f2…`; `TABLE_1DE9_211D` file `0x21BDD` len 32 sha `513e0371�
 `TABLE_1DE9_213D` file `0x21BFD` len 32 sha `d81bed15…` (byte-identical to tracked runtime
 map segments; fixture anchors added). Verified EGA pipeline: `207F:1314` → `207F:18EF`
 (13×12 tiles from `A400` into `AC00`; 182 calls; `1C83=13`, `1BDF=13 iff Y odd else 0`,
-`1B71=156/169`; tile=prop>>3, stride 0x28) → `1F3D:06C3`→`245C`/`24D7` commit cols 13..39
+`1B71=156/169`; **tile=prop** (A400+prop*32; old audit prop>>3 wrong), stride 0x28) → `1F3D:06C3`→`245C`/`24D7` commit cols 13..39
 to `A000`; no RNG; `0800:051B` marker/unit layer separate; EGA left-panel writer OPEN.
 C gaps: `13D9/1314/1DF8` exist but 0x3000 raw cap too small for world grid1 `0x90..0x9F`
 (needs 64K segment); missing `18EF` composer, `A400` atlas/`0260`, planar→chunky, 24D7
@@ -178,3 +178,17 @@ cursor animation parked; 11:55 `map_plane{0..3}.bin` coherent (11:39 incoherent
 W3a capture-first → W1a ICN/0260 gate → W1b composer/commit/chunky → W2 CLI/world hook →
 later 104E/0BFB grid. Routine file offsets in audit sometimes off by a few bytes; pin by
 bytes/labels. Docs viewport/file-formats/WIP/AGENTS synced.
+
+**2026-12-19 world render W0/W1 landed (`aa362d1`):** new `map_window.c/.h` 64K segment
+core (`map_window_13d9/rebuild_1314/base_1df8/base_calc`; 16-bit offset wrap/bounds guards;
+battle wrappers delegate, `battle_map_13d9` public; private `MAP_WINDOW_EMBEDDED` copy in
+battle.c for playtest helpers). `render.c/.h`: `render_world_compose/compose_stats` (exact
+182-call `18EF` walk: wrappers push/pop DI, `1C83=13`, `1BDF=13 iff Y odd else 0`,
+`1B71=156/169`, GC[5]=2/GC[8]=0 latch 4-plane byte copy, **tile=prop**, only cols 13..39/
+rows 0..199 written), `render_world_commit` (24D7 mode2 clamp, 4-plane 27 B/row×200 copy),
+`render_planar_to_chunky`. Live A400/AC00 capture X odd/Y odd: 155/156 body blocks exact
+A400 tile copies tile ids 15..249 (observed not gate). New group 36 `selftest_world_compose`
+(36 OK data/no-data; 35 prior groups/26 BLD pins unchanged): W0 64K grid1 0x90/0x9F/0x3000
+cap guard/edges/wrapper parity/guarded 1DF8; W1 five cursor parities vs literal reference
+walk, call census, exact coverage/no strays, commit, chunky. `phase_render` still heartbeat;
+W1a ICN/0260, W2 CLI/hook, W3 capture open. Docs viewport/WIP/README/PLAN/AGENTS synced.
