@@ -152,7 +152,8 @@ OPEN decode links: A400 source chain (0/240 naive layout), `0x424/0x664` populat
 left panel, cursor/unit/marker overlay, movement/scroll, palette loader `1F3D:0525`.
 Proposed W0 shared map-window core 64K → W1 `18EF` composer/commit/chunky → W2 CLI
 `--render-world MAP1 OUT.ppm` + optional `phase_render` hook → W3 capture diff. Reference
-live hashes (not gates; cursor unrecorded): AC strip `0x97f0ee3e`, full chunky `0xfa1baa06`,
+live hashes (not gates; 11:55 has no cursor; input-side v2 cursor 0x0215/0xC033 mismatched):
+AC strip `0x97f0ee3e`, full chunky `0xfa1baa06`,
 map region `0x3622a872`, left panel `0xa50bcf3d`, A400 `0x65552d71`; 11:39 plane set
 incoherent (must not pair). Docs `engine/viewport.md`/WIP/AGENTS synced.
 
@@ -173,8 +174,12 @@ anchor `TABLE_1DE9_B0B_TILE_TYPES`, matches runtime segments). No MTP raw-tile�
 mapping; 0x424/0x664 zero in EXE; exact grid population OPEN. W2/W3: capture full 1DE9 64K
 (or subset)+A400/AC00/A000 planes+cursor A44B/A44D+w5800 phase+adapter on fresh MAP1 fixed
 cursor animation parked; 11:55 `map_plane{0..3}.bin` coherent (11:39 incoherent
-15877/21600); no artifact records cursor; reference hashes chunky A000 `0xfa1baa06`/map
-`0x3622a872`/left `0xa50bcf3d`; AC strip `0x97f0ee3e` not reproducible OPEN. Order: W0 →
+15877/21600); no cursor with 11:55 planes; reference hashes chunky A000 `0xfa1baa06`/map
+`0x3622a872`/left `0xa50bcf3d`/A400 `0x65552d71`/AC strip `0x97f0ee3e` all reproducible
+from the coherent 11:55 set (AC strip = per y,p `AC00[p][y*40+13:y*40+40]`). Cursor
+`0x0215/0xC033` is recorded input-side in live-capture4/base_cursor + ai_round_game5_v2
+(not paired with 11:55 planes; v2 cross-pair fails 24 803 plane bytes). No full 64K 1DE9
+artifact exists. Order: W0 →
 W3a capture-first → W1a ICN/0260 gate → W1b composer/commit/chunky → W2 CLI/world hook →
 later 104E/0BFB grid. Routine file offsets in audit sometimes off by a few bytes; pin by
 bytes/labels. Docs viewport/file-formats/WIP/AGENTS synced.
@@ -241,3 +246,24 @@ DS:0x2DF8 → LOCUST/WASP/STINGER, not runtime-allocated); fixture anchors added
 `0800:4DC7` restart (exact state + 8 raw RNG draws), `04F9` salvage grant (actor max Tech,
 2 draws/marker attempt, story copy), weapon swap/C6EB address quirk (`C6EB+0x11*slot` =
 story0..7 +0xB, GAME5 bytes verified). Next builders: L-AI-3b1, C1a. No code changed.
+
+**2026-12-19 W3a capture feasibility audit (read-only):** no existing artifact is a complete
+W3a capture. Outputs-only 11:55 `viewport-live/map_plane{0..3}.bin` (coherent 4×64K; FNV
+f9e43459/3958c23a/b224948f/81ddc098; AC00==A000 strip 21600/21600; A400 65552d71/chunky
+A000 fa1baa06/map 3622a872/left a50bcf3d/AC strip 97f0ee3e reproducible; prop only 155/156
+body match at X odd/Y odd; no 1DE9/cursor/party/adapter). Inputs-only live-capture4/v2
+(1DE9 0..0x2FFF, cursor 0x0215/0xC033, dither, grids, party; no VRAM; with EXE 1DE9:0x3000
+reproduces 1314 576/576, blocks 9/9, 0x2CD..2D2 6/6). Do not pair 11:39 planes, live-snapshot
+11:24, mode13, renders/* (ac00.bin is 1DE9:0xAC00 phys 0x28A90 not composition seg 0xAC00
+phys 0xAC000; render_capture.py/render_diff.py AC00 gate wrong buffer; a000.bin mode-13h
+linear top 32768; no full segment). Minimal W3a = one paused same-frame dump: 1DE9 64K +
+2A0F 64K + four GC[4]-selected VRAM planes (IO 0x3CE/0x3CF) + regs/mode/palette/screenshot/
+meta; render_capture.py cannot do it; headless Spice86 feasible but repo dll stale (2026-11-07
+vs newer MCP source) and audit did not run it. Proposed fixture `/mnt/data/opencode/
+w3a-world-map1/` (seg_1de9/seg_2a0f/plane0..3/meta/explain) or tracked JSON; verify_fixture
+structural checks + C group 38 `selftest_world_capture` G1 1314 (satisfiable from v2),
+G2 18EF vs captured AC00 except pinned explain cells, G3 commit 21600/21600, G4 chunky FNV
+per capture, future G5 grids from B0B+dither. OPEN 0DF8 ring, 9F9 past FF, B0B geometry,
+0x101D overlap, marker-overlay 0800:051B geometry, renders ac00 identity. Owner decisions:
+fresh MAP1 vs GAME5, 64K vs 0x3000, stage dither vs boot replay, tracked vs local, cursor
+parity. No code changed; docs viewport/main-loop/WIP/wiki/memory synced.
