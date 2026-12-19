@@ -168,7 +168,7 @@ coherent 11:55 live A400 planes 0/1/2/3 differs **0/9/4/2 bytes**, all in animat
 definition OPEN. Block grids: nine 0x40 cells 1DE9:564..7A3 via DS:0x170; `0x664` primary
 center; `0x424` shadow center is bit7-cleared copy of 0x664 via 1886+11BB (`value-0x80` at
 0x1CEC3 bytes `8A D8 80 EB 80 C3`); `0800:2DA8` ramp 0x90++ writes arg6=4; `104E/0BFB`
-segments static 24×24 tile-type map 1DE9:B0B (768 B, 703 nonzero, file `0x205CB`, fixture
+segments static tile-type/region map 1DE9:B0B (768 B, 703 nonzero, file `0x205CB`, fixture
 anchor `TABLE_1DE9_B0B_TILE_TYPES`, matches runtime segments). No MTP raw-tile→grid-code
 mapping; 0x424/0x664 zero in EXE; exact grid population OPEN. W2/W3: capture full 1DE9 64K
 (or subset)+A400/AC00/A000 planes+cursor A44B/A44D+w5800 phase+adapter on fresh MAP1 fixed
@@ -192,3 +192,23 @@ A400 tile copies tile ids 15..249 (observed not gate). New group 36 `selftest_wo
 cap guard/edges/wrapper parity/guarded 1DF8; W1 five cursor parities vs literal reference
 walk, call census, exact coverage/no strays, commit, chunky. `phase_render` still heartbeat;
 W1a ICN/0260, W2 CLI/hook, W3 capture open. Docs viewport/WIP/README/PLAN/AGENTS synced.
+
+**2026-12-19 block-grid derivation audit:** byte-exact fresh MAP1 frame is **NOT derivable
+from shipped data alone**. `1DE9:B0B` is 768 B static (old 24×24 label inconsistent; geometry
+OPEN; block-corner stride 0x10). `207F:104E` reads a 4×4 corner window at `0xAFA+wArg04` =
+`B0B+(wArg04−0x11)` (world `wArg04=(A44B|A44D)>>8`); nine 0x40 cells at `0x564+0x40*k` come
+from overlapping 2×2 groups. `0BFB` midpoint-subdivides edges (`0D07` top/bottom, `0D79`
+left/right, `0DF8` interior ring) with dither `[0x9FB+[0x9F9]]`, storing high nibbles only.
+Live cursor 0x0215/0xC033 → w=0xC2; Python replica matches NW corners and top row/left
+column **68/72 each** (4 misses = 4×4 party marker in centre cell 4). **Blocker:** `0800:50C8`
+fills 0x100-byte dither table `1DE9:9FB..AFA` from RNG at main-loop entry (one draw/byte;
+play-history dependent, not shipped constant; zeroing changes 7/9 top edge, 8/9 left edge).
+`0x664` gets 2DA8 0x90++ ramp (world arg6=4), `0x424` shadow via 1886/11BB (value≥0x80 →
+value−0x80 else N/E/S/W bits); 135D:055A/079C overhead fill; 1314 reproduces live 0x7AD
+576/576. OPEN: 0DF8 ring-walk, party-marker bounds local, 0x9F9 indexing past 0xFF, B0B
+geometry, 0x101D overlap. Minimal W3a capture: 256 B dither 9FB..AFA + A44B/A44D + party
+position/units + adapter/map + A400/AC00 (or full 64K 1DE9 for templates 0x301D..0x341D/
+MTP 0x101D); derive 0x564..0x7A3/0x424/0x7AD to check. Needs map_window 104E/0BFB/0D07/0D79/
+0DF8/1886/11BB + 2DA8 marker helper with explicit dither parameter; world.c keep raw MTP
+bytes. Owner decisions: fresh MAP1 cursor (0x0C3C/0xC04F vs post-training), staged dither vs
+boot RNG replay, capture 0x3000 vs 64K. Docs viewport/main-loop/WIP/AGENTS synced.
