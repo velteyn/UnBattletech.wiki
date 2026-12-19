@@ -248,7 +248,7 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
   0xFAE0 (0006 0xFAE6, 03AB 0xFE8B, 1BFE 0x116DE), 1AE8 base 0x14650 (000C 0x1465C),
   183B seg 0x11B8.
 - Open: residual no-target wrap extension (`bp-2==0x00FF`, C bounds 2 phases), 16AB presentation,
-  0C63 trailing C614 loop, manual redraw, 0800:0E4B map renderer/32AE/3750 writer.
+  manual redraw, 0800:0E4B map renderer/32AE/3750 writer.
   (v27 ammo alias, v28 no-target slot 0x17, v29 193B cross-row, v30 Path B row/pilot skill/heat
   fixes closed.)
 
