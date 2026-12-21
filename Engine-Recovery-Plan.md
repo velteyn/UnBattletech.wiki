@@ -261,9 +261,30 @@ linear top 32768; no full segment). Minimal W3a = one paused same-frame dump: 1D
 meta; render_capture.py cannot do it; headless Spice86 feasible but repo dll stale (2026-11-07
 vs newer MCP source) and audit did not run it. Proposed fixture `/mnt/data/opencode/
 w3a-world-map1/` (seg_1de9/seg_2a0f/plane0..3/meta/explain) or tracked JSON; verify_fixture
-structural checks + C group 38 `selftest_world_capture` G1 1314 (satisfiable from v2),
+structural checks + C future-group `selftest_world_capture` G1 1314 (satisfiable from v2),
 G2 18EF vs captured AC00 except pinned explain cells, G3 commit 21600/21600, G4 chunky FNV
 per capture, future G5 grids from B0B+dither. OPEN 0DF8 ring, 9F9 past FF, B0B geometry,
 0x101D overlap, marker-overlay 0800:051B geometry, renders ac00 identity. Owner decisions:
 fresh MAP1 vs GAME5, 64K vs 0x3000, stage dither vs boot replay, tracked vs local, cursor
 parity. No code changed; docs viewport/main-loop/WIP/wiki/memory synced.
+
+**2026-12-21 L-AI-3b1 death prompt + `0800:4DC7` restart landed (`41e85fc`, group 38):**
+loop.c/.h/state.h/bld.h/main.c (+528/-8). APIs: `LoopDeathPromptCb` (party_wipe/name/user;
+nonzero Yes), `LoopDeathPromptResult` SKIP/CONTINUE/EXIT, `loop_death_prompt(GameState*,
+BldState*, cb, user)` exact gate `[014A]==0 || [01A8]!=0`, name `C614[0]==FF ? "Jason":"Rex"`,
+Yes->restart, No->w0152=1, continue iff w0152==0; `loop_restart_new_game(GameState*,
+BldState*)` exact 4DC7 vector + exactly 8 raw draws from shared roller (`rng_draw_from`
+exposed; `rng_draw` wraps &g). `[01A8]` = existing `BldState.menu_sel[0x11]`
+(`BLD_MENU_SEL_01A8`); `D562=D55E+4` -> `d55e[4]`; new BldState fields d517[64], d557,
+cache_45de[33], d138[6], pos_396c/3978/409a/40a6[12], ui_53d0_64/fc, ui_53b0_398e,
+ui_53ec_374a and GameState.b4621. D452..455 map to room.stored, story/units/state[0..0x63],
+credits/holdings/cursor/thresholds, slot byte arrays; `[0152]` untouched. `loop_run`
+deliberately unchanged (inline gate would alter existing BLD/world pins). New
+`selftest_loop_restart` group **38** (38 OK data/no-data; 37 prior groups/26 BLD pins
+unchanged): gate truth table, Jason/Rex, Yes/No, NULL=Yes, sentinel-filled vector, 8 draws
+from actual roller/end state, explicit-GameState by-value isolation, twin determinism,
+`[0152]` untouched. HARNESS/OPEN: callback UI/presentation calls, GameState/BldState mirror
+segment identity, 12-vs-24-slot mirrors, roles of 45DE/D138/[53D0]/[53B0]/[53EC]/[4621]/
+D557-hi, second `[0152]` writer, loop wiring. Gates clean 0 warnings/38 OK data+no-data/
+ASan+UBSan/209/ai/full-loop strict/ledger/live_shots(4 notes,7 controls)/fixture/bld_tools
+green. Docs combat-system §20.3f/main-loop/WIP/README/PLAN/AGENTS/wiki/memory synced.

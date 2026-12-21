@@ -395,6 +395,19 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 > 15E6(C6A7[slot]); C625==FF interactive C61F=C6A7[slot]. Recommended L-AI-3b1 death/
 > restart subset, L-AI-3b2 04F9+swap. No code changed.
 >
+> **2026-12-21 L-AI-3b1 landed (`41e85fc`, group 38):** loop.c/.h, state.h, bld.h, main.c.
+> `LoopDeathPromptCb`/`LoopDeathPromptResult`/`loop_death_prompt` (gate `[014A]==0 ||
+> [01A8]!=0`; `[01A8]` = existing `BldState.menu_sel[0x11]`; Jason/Rex; Yes restart/No
+> w0152=1; callback HARNESS UI), `loop_restart_new_game` exact 0800:4DC7 vector + exactly 8
+> raw draws from shared roller (`rng_draw_from` exposed; `rng_draw` wraps &g), D562=D55E+4,
+> new BldState fields d517[64]/d557/cache_45de[33]/d138[6]/pos_396c/3978/409a/40a6[12]/
+> ui_53d0_64/fc/ui_53b0_398e/ui_53ec_374a and GameState.b4621; `[0152]` untouched; `loop_run`
+> deliberately unchanged. New `selftest_loop_restart` group 38 (38 OK data/no-data; 37 prior
+> groups/26 BLD pins unchanged). HARNESS/OPEN: callback UI/presentation calls; mirror
+> segment identity/12-vs-24-slot mirrors/unmapped-role fields/second 0152 writer; loop
+> wiring; L-AI-3b2 04F9/swap remains OPEN. Gates clean 0 warnings/38 OK data+no-data/ASan+
+> UBSan/209/ai/full-loop strict/ledger/live_shots(4 notes,7 controls)/fixture/bld_tools green.
+>
 > **2026-12-19 C1 spawner audit (read-only):** canonical `combat-system.md` §20.3e/§20.1
 > corrected: `[DS:0x5436]:0x2DF8` is static EXE (3 far ptrs 27E8:02F0/036D/03EA → runtime
 > 2965 LOCUST/WASP/STINGER file 0x2B570/0x2B5ED/0x2B66A; not runtime-allocated from 1A00;
