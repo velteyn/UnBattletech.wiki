@@ -288,3 +288,22 @@ segment identity, 12-vs-24-slot mirrors, roles of 45DE/D138/[53D0]/[53B0]/[53EC]
 D557-hi, second `[0152]` writer, loop wiring. Gates clean 0 warnings/38 OK data+no-data/
 ASan+UBSan/209/ai/full-loop strict/ledger/live_shots(4 notes,7 controls)/fixture/bld_tools
 green. Docs combat-system §20.3f/main-loop/WIP/README/PLAN/AGENTS/wiki/memory synced.
+
+**2026-12-21 C1a enemy spawner library landed (`a12fb6d`, group 39):** new spawner.c/.h,
+battle.h/c mirrors (`story[8][0x7D]`, `unit_40a2[16]`), main.c, Makefile/CMakeLists.
+`battle_spawn_enemies(BattleState*, u8 rng[3], BattleSpawnResult*)` implements exact
+`0DAB:0D3D` stages 1-6: 1314/1DF8, 4 origin draws, clear slots 12..23, records 8..15
+(7×RNG&3 weapon sum → DS:2CF4, 2D6 19DD/19F3 rejection, C615/C623/C616/C618/C621/C622),
+story 4..7 (%3 template copy, party story i-4 guard, D55E[8+i]), shared 17-col infantry
+scan, mech 11F5 extra x++/counter++, 9-col x+=3 advance, second-cell `(x ^ A44B)&1`,
+packed transforms, exact failures; static LOCUST/WASP/STINGER 125B templates (FNV
+74BF06D6/1059981C/CAC424B6), equip table 22B, t0150=0x55, HARNESS cap 0x10000. Pin confirmed
+by independent literal reference walk: 92 draws/6 rejections/end RNG DB D6 35/records
+10,13,15/story7 WASP/D55E[15]=0x92/active {15,18,21,23} at (0x020B,0xC03F)/(0x0207,0xC03F)/
+(0x0208,0xC03F)/(0x0209,0xC03F). Correction: party story 3 empty → 91 draws; party story 0
+empty → still 92 (story4 gate even). OPEN: 40A2 consumer/C620 band/D55E/pathological
+termination/sprite link/slots4..11, 28DB trace, C1b integration into 183B/loop.
+`selftest_combat_spawner` group 39 (39 OK data/no-data; 38 prior groups/26 BLD pins
+unchanged). Gates clean make/CMake 0 warnings/ASan+UBSan/combat_diff 209/209/AI/full-loop
+strict/ledger/live_shots(4 notes,7 controls)/fixture/bld_tools green. Docs combat-system
+§20.3e/WIP/README/PLAN/AGENTS/wiki synced.

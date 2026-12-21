@@ -427,3 +427,26 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 > DS_2CF4_equip_index, DS_0150_terrain_gate, RNG_SEED_4FC0). Recommended C1a
 > `battle_spawn_enemies` + data + exact placement/staged map; C1b integration/28DB.
 > No code changed.
+
+> **2026-12-21 C1a enemy spawner library landed (`a12fb6d`, group 39):** new `spawner.c/.h`
+> + battle.h/c mirrors (`story[8][0x7D]`, `unit_40a2[16]`) + main.c + build files. API
+> `battle_spawn_enemies(BattleState*, u8 rng[3], BattleSpawnResult*)` with draws/rejections/
+> rng_end/masks/x/y/selector/cap_hit/candidates; static `battle_spawn_templates[3][0x7D]`
+> LOCUST/WASP/STINGER (FNV 74BF06D6/1059981C/CAC424B6), equipment table 22B, t0150=0x55,
+> HARNESS cap 0x10000. Implements stages exact per ASM: 1314/1DF8, 4 origin draws, clear
+> slots 12..23 only, records 8..15 (weapon sum 7×(RNG&3)→DS:2CF4, 2D6 via 19DD/19F3
+> rejections, C615/C623/C616/C618/C621/C622), story 4..7 (%3 template copy, party guard
+> story i-4, D55E[8+i]=sel?92:0), shared 17-column infantry scan, mech scan with 11F5 extra
+> x++/counter++, 9-column x+=3 advance, second-cell `(x ^ A44B)&1`, packed X/Y transforms,
+> exact failure writes. Confirm pin by independent literal reference walk: seed 04 03 02 /
+> cursor 0x0215/0xC035 / party occupied / synthetic prop 0x20 -> 92 draws, 6 rejections,
+> end RNG DB D6 35, records 10,13,15 values, story7 WASP, D55E[15]=0x92, active
+> {15,18,21,23} at (0x020B,0xC03F)/(0x0207,0xC03F)/(0x0208,0xC03F)/(0x0209,0xC03F).
+> **Correction:** emptying party story **3** yields 91 draws (story slot 7 guard); party
+> story 0 empty still yields 92 (story4 gate even). HARNESS: cap deterministic remaining
+> failure writes; props mirror fallback. OPEN: 40A2 consumer, C620 band, D55E semantics,
+> pathological termination, sprite link, slots 4..11 alive/targeting, 28DB path trace,
+> C1b integration into 183B/loop. `selftest_combat_spawner` group 39 (39 OK data/no-data;
+> 38 prior groups/26 BLD pins unchanged); gates clean make/CMake 0 warnings, ASan/UBSan,
+> combat_diff 209/209, AI/full-loop strict/ledger/live_shots(4 notes,7 controls)/fixture/
+> bld_tools green. Docs combat-system §20.3e/WIP/README/PLAN/AGENTS/wiki synced.
