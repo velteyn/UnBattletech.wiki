@@ -215,8 +215,12 @@ geometry, 0x101D overlap. Minimal W3a capture: 256 B dither 9FB..AFA + A44B/A44D
 position/units + adapter/map + A400/AC00 (or full 64K 1DE9 for templates 0x301D..0x341D/
 MTP 0x101D); derive 0x564..0x7A3/0x424/0x7AD to check. Needs map_window 104E/0BFB/0D07/0D79/
 0DF8/1886/11BB + 2DA8 marker helper with explicit dither parameter; world.c keep raw MTP
-bytes. Owner decisions: fresh MAP1 cursor (0x0C3C/0xC04F vs post-training), staged dither vs
-boot RNG replay, capture 0x3000 vs 64K. Docs viewport/main-loop/WIP/AGENTS synced.
+bytes. **Correction (2026-12-22):** real fresh new-game cursor is `0x0C45/0xC019` (MAP1 tile
+34,12); old `0x0C3C/0xC04F` is building-entry staging. Normal new-game dither is deterministic
+from EXE seed `04 03 02` + 256 draws; 0x664/0x424/0x564 derive from MAP1 load + static B0B;
+capture still recommended until `104E/0BFB/0DF8` implemented. Owner decisions: fresh MAP1
+cursor vs post-training, staged dither vs boot RNG replay, capture 0x3000 vs 64K. Docs
+viewport/main-loop/WIP/AGENTS synced.
 
 **2026-12-19 world render W1a landed (`ffc9157`):** `render.c/.h` adds
 `render_expand_0260` (exact `207F:0260`: CX=0x1F40 iterations, 4 source bytes -> one byte

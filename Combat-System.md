@@ -474,3 +474,26 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 > make+CMake 0 warnings/40 OK/ASan+UBSan/combat_diff 209/209/AI/full-loop strict/ledger/
 > live_shots(4 notes,7 controls)/fixture/bld_tools green. Docs combat-system §20.3f/WIP/
 > README/PLAN/AGENTS/wiki synced.
+
+> **2026-12-22 new-game/startup + Training Center audits:** (1) **Original new game starts on
+> MAP1 exterior**, not auto-entered into a BLD: `0800:4DC7` cursor `A44B=0xC45/A44D=0xC019`
+> (tile `(34,12)`, opposite Citadel `(34,10)`). Old `0x0C3C/0xC04F` is `1CD3:0027`
+> building-entry staging. Normal new-game RNG uses EXE seed `04 03 02`; `50C8` dither fills
+> 256 draws (FNV `c4701a84`, first16 `04 8d 58 90 b0 28 f5 b8 d9 e7 65 9f 15 3e f7 ab`);
+> `4DC7` 8 draws `96 AA 16 0D 0A 1C 3C FB` → state `2A D1 C0`, D55E[D/F]=92; `2DA8(4,1)`
+> MAP1 load seeds 8 draws `B6 4D 0B 5E 99 20 48 94` → state `54 C0 A8` (272 total), stock
+> rows Price `{C20,C45,C0F}`/PC `{C02C,C014,C06D}`/Trend `{63,51,35}`, ramp `90..CF`; entry
+> `48B7(0x0F)` = O15.ANM + 1 raw draw `43` (`AA 81 50`). **Seed correction:** `25 13 90`
+> at `0800:522C` is attract/DEMOFILE replay seed, not normal new-game seed. `051B` arms
+> record0 (`C614=0/C620=8`) via 4072/400C/403E (story slots remain FF). (2) **Training
+> Center entry**: start map slot0 `(23,57)`; step trigger + `Will you enter the Training
+> Center?` Yes → `0FDC:0008(0)` → written quiz `1467:08A8` only when **index==0**, `D320==0`,
+> `(3938|458C)==0` (old "index ≠0" inverted). Quiz = 3 dedup `RNG%10` parts, 16×16 silhouette
+> via 4× `1F3D:031C` fg15 rects + `01FB` mask (not an image asset), menu `0x25` 20 answers
+> `DS:4DE2`, correct table `DS:28EC [2,4,5,7,8,10,18,15,0,16]`; cracked `0x104DE=0xEB` always
+> passes, pristine fail writes `D320=0xFF` and aborts. Then TRAINING.BLD `_ip=0`: window6
+> clear/frame0 `"Greetings, cadet Youngblood..."` → `"Are you ready to accept your first
+> training mission?"` Yes/No (Yes default); Yes→briefing (`F2`,`FB`)→menu7 Locust/Wasp/
+> Chameleon (default Locust)→`F5 01` (1 raw RNG+48B7; `0629` mission engine stub currently
+> takes C fail branch); No→`"Well, you'll never graduate..."` talk/exit. Current C app gaps:
+> no font load in main SDL path (text invisible), quiz absent, new-game staging not wired.

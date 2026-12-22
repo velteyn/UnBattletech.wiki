@@ -97,3 +97,5 @@ python3 tools/bld/bld_json_converter.py roundtrip original/bld/
 ```
 
 All 26 BLD files converted to JSON are in [`json/`](https://github.com/velteyn/UnBattletech/tree/main/json).
+
+**2026-12-22 seed correction:** `0800:522C` `25 13 90` is the attract/demo replay seed, not normal new game; normal new game uses EXE image seed `04 03 02`. Legacy helper name `bld_rng_seed_new_game` writes the demo seed.
