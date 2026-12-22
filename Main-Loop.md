@@ -41,3 +41,5 @@ question → Yes `32B3` load menu window 3 One..Six/Cancel) → `51E0` `0000(0)`
 So O15 is AFTER the prompt answers on the key path (not before); `25 13 90`/`3938=1` belong
 to the no-key attract `51F9` path. Boot platform policy skips only the 1988 adapter/drive
 questions. Exact wrapped prompt lines / `[5402]:458C` nonzero writer / live save load OPEN.
+
+**2026-12-22 start location clarification:** new game starts on MAP1 tile (34,12) (`A44B=0x0C45/A44D=0xC019`), one tile south of the House Steiner Citadel entrance slot 1 (34,10) — the building where `CITADEL.BLD` lets you `Request to see Katrina` (the remembered 'palace'). 5 Up word-steps gives `Will you enter the Citadel?`. Training Center is a separate building, slot 0 at (23,57).
