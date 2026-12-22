@@ -345,3 +345,17 @@ wait → `4DC7` → first-time/load prompts (window 6/3) → `0000(0)` → `O15.
 (fixed caller `0800:0023`, 6 frames, ~146 retraces) → MAP1. `WWOODBT.SIF` = PC music
 sequence; `ANIMATE.ICN` = map-tile animation source; O15 not an orphan; prompt precedes O15.
 Docs main-loop/combat-system/story/anm-format/file-formats/memory-map/WIP/README/PLAN synced.
+
+**2026-12-22 master completion plan + unknown register (docs `3da5600`):**
+[`docs/complete-rebuild-plan.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/complete-rebuild-plan.md)
+defines milestones M0–M7 with exit gates: M0 capture/bench rails + tracked unknown IDs; M1
+ANM/title presentation (`INFOCOM`→`BTTITLE`/dither→`WWOODBT` music wait→first-time/load prompt→
+load menu/O15) + live original save load/save; M2 block grids/`phase_render` map + sprites/
+2-frame walk/traversal; M3 natural spawner + combat residuals + presentation/loop wiring;
+M4 `0FDC:0629` grading/all eight missions + every building/campaign branch; M5 economy/
+equipment/character + complete save mapping; M6 remaining ANM/UI/audio policy; M7 scripted
+full campaign + GAME1..6 load→save/original-emulator acceptance + release gates. §5 lists
+stable unknown IDs (`U-START/SAVE/R/B/C/E/A-*`) with required closure artifact per item;
+current baseline 42 OK groups / 209 combat corpus / full-loop strict / ledger exact, world
+map visual renderer + live save load still OPEN. Plan rule: no milestone on code alone —
+only evidence artifacts + real SDL user play; unknown closed / HARNESS / out-of-scope.
