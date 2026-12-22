@@ -507,3 +507,18 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 > 051B record0 arms 400C/403E/4072=cursor. HARNESS/OPEN: O15.ANM presentation, adapter/drive/title/
 > first-time/load prompts skipped (platform policy), stock-row persistence into staged BLD, one-unit
 > world, map viewport (phase_render heartbeat). Group 41 (41 OK data/no-data; 26 BLD pins intact).
+
+> **2026-12-22 slice 1B Training written quiz + TRAINING opening landed (`737b084`, group 42)
++ 70 Hz retrace pacing (`cecc79e`):** new `training.c/.h` implements `1467:08A8` (gate
+> index0 / D320==0 / (3938|458C)==0 before BLD load; BTSTATS.CMP background; 3 dedup `RNG%10`
+> picks; 16×16 silhouette via four `031C` fg15 rects + `01FB` mask from `DS:28C4/28D8`; menu
+> `0x25` 20 answers; correct `DS:28EC`; pristine fail text + `D320=0xFF` + abort; local
+> patched `0x104DE=0xEB` modelled by `--quiz-cracked`) and TRAINING.BLD opening through
+> `F5 01`. Corrections: normal new game has `3938=0` (`0800:5126`; `3938=1` only attract
+> `0800:51F9`); `D320=0xFF` cooldown = 255 retraces (~3.6 s at 70 Hz); re-entry while
+> nonzero shows *"We haven't prepared the training course…"* (reachable, not dead text).
+> Real Xvfb/SDL user play verified pristine fail/cooldown/re-entry and cracked pass →
+> greeting Yes/No → No decline; Yes briefing (`F2` 50 retraces) → mech menu (default 0) →
+> Wasp `F5 01` → mission fail text → back. `0FDC:0629` body and world map viewport OPEN.
+> SDL loop now waits one vertical retrace (`plat_wait_retrace` 14 ms) per iteration
+> (`1F3D:0006(1)`) and clears `g_fb` on prompt answer/quiz fail/BLD return.

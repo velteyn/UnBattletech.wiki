@@ -253,3 +253,12 @@ Completed June 2026:
 - **Keyboard injection address**: the BIOS head/tail live at `0x0040:0x001A`/`0x001C` = decimal **1050**/**1052** (an off-by-one reads a garbage pointer).
 
 **2026-12-22 C slice 1A (`2bb1041`, group 41):** exact new-game startup on MAP1 in `btech-c` (`loop_new_game_state`/`loop_new_game`, `LoopWorldRuntime` dither/block_grid/stock rows, 273-draw cold boot end `AA 81 50`, cursor `C45/C019`), default SDL startup + live font load; 41 OK data+no-data, gates green. Next: slice 1B Training written quiz + TRAINING opening user play; boot title/ANIM/music + first-time/load prompt + original save load slice queued.
+
+**2026-12-22 C slice 1B (`737b084`, group 42) + pacing (`cecc79e`):** `btech-c` training.c/.h
+written quiz `1467:08A8` + TRAINING.BLD opening through `F5 01`; persistent new-game BldState
+into staged BLD; default pristine + `--quiz-cracked`; real Xvfb/SDL user-play verified
+(walk prompt, quiz fail/cooldown/re-entry, cracked pass, greeting Yes/No, decline, briefing,
+mech menu, Wasp, mission fail text, back). SDL loop paced ~70 Hz retrace (`plat_wait_retrace`).
+42 OK data/no-data; all gates green. Next: startup title/INFOCOM/BTTITLE/WWOODBT music/
+first-time+load prompt/O15 presentation + live original-save load wiring; world render W2/W3;
+`0FDC:0629` mission engine.

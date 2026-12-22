@@ -332,3 +332,16 @@ story 8..11 identity, menu geometry, C625/C620 aliases. `selftest_battle_salvage
 0 warnings/40 OK/ASan+UBSan/combat_diff 209/209/AI/full-loop strict/ledger/live_shots(4
 notes,7 controls)/fixture/bld_tools green. Docs combat-system §20.3f/WIP/README/PLAN/
 AGENTS/wiki synced.
+
+**2026-12-22 slice 1B Training quiz/opening (`737b084`, group 42) + pacing (`cecc79e`):**
+`training.c/.h` implements `1467:08A8` quiz and TRAINING.BLD opening through `F5 01` with
+persistent new-game BldState carry-in/sync-back; `--quiz-cracked` selects local patched
+semantics (default pristine). Real Xvfb/SDL user-play verified full walk→prompt→quiz→fail/
+cooldown/`We haven't prepared…` and cracked pass→greeting/No/Yes brief→mech menu→Wasp→
+mission fail→back. `plat_wait_retrace` paces SDL loop to ~70 Hz (`1F3D:0006(1)`) and UI
+cleared between world/BLD while map renderer OPEN. Boot/title audit: `INFOCOM` 700 retraces
+or key → `BTTITLE`/border/tinyland/mechshap/ANIMATE/BTTLTECH + dither → `WWOODBT.SIF` music
+wait → `4DC7` → first-time/load prompts (window 6/3) → `0000(0)` → `O15.ANM` window 4
+(fixed caller `0800:0023`, 6 frames, ~146 retraces) → MAP1. `WWOODBT.SIF` = PC music
+sequence; `ANIMATE.ICN` = map-tile animation source; O15 not an orphan; prompt precedes O15.
+Docs main-loop/combat-system/story/anm-format/file-formats/memory-map/WIP/README/PLAN synced.

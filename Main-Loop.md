@@ -27,3 +27,17 @@ Open: what populates the composer table (combat suspected — E4 staging); objec
 **2026-12-22 slice 1A landed (`2bb1041`, group 41):** default no-arg SDL startup runs exact MAP1 new game: seed `04 03 02` → 50C8 dither 256 → 4DC7 8 → 2DA8(4,1) 8 → 48B7(0x0F) 1 = **273 draws** end `AA 81 50`; cursor `C45/C019` (tile 34,12); live font installed in normal SDL path. O15.ANM presentation/map viewport remain OPEN; platform policy skips adapter/drive prompts.
 
 **2026-12-22 decided C startup platform policy:** skip 1988 boot hardware/disk questions (no adapter prompt, fixed EGA/VGA 320x200 16-color w4FBA=2; no floppy/HDD/disk-drive prompt or disk-swap messages; read assets from project/data directory). Preserve original sequence from title onward: title/copyright screen with PC-speaker music -> key press -> top-left viewport animation (door opening to fist/lance emblem) -> 'Is this your first time playing BattleTech?' -> No -> 'Do you want to load an old game?' -> Load menu / New Game -> exact MAP1 start at Training Center phase 0x0C45/0x0C019.
+
+**2026-12-22 retrace pacing + boot/title audit:** SDL `loop_run` waits one vertical retrace
+(`plat_wait_retrace` 14 ms ≈ 70 Hz, original `1F3D:0006(1)`) per iteration (`cecc79e`), so
+D320/D329/etc. timers and the per-iteration encounter RNG advance at original speed.
+**Verified boot/title order** (byte audit): after skipped hardware prompts → `INFOCOM.CMP`
+static (~700 retraces/key skip, no music) → `BTTITLE.CMP` + border/tinyland/mechshap,
+`ANIMATE.ICN`/`BTTLTECH.ICN` atlas, 256-byte dither seed `04 03 02` → `0800:476D`
+`WWOODBT.SIF` PC-speaker music wait key-or-end → key: drain + `4DC7` reset → window 6
+copyright + `Is this your first time playing BattleTech?` (default Yes; No → load-old-game
+question → Yes `32B3` load menu window 3 One..Six/Cancel) → `51E0` `0000(0)` → `48B7(0x0F)`
+`O15.ANM` door-fist animation window 4 (88×88 at 8,8; 6 frames; ~146 retraces) → MAP1 loop.
+So O15 is AFTER the prompt answers on the key path (not before); `25 13 90`/`3938=1` belong
+to the no-key attract `51F9` path. Boot platform policy skips only the 1988 adapter/drive
+questions. Exact wrapped prompt lines / `[5402]:458C` nonzero writer / live save load OPEN.
