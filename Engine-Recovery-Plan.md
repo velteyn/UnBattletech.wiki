@@ -307,3 +307,24 @@ termination/sprite link/slots4..11, 28DB trace, C1b integration into 183B/loop.
 unchanged). Gates clean make/CMake 0 warnings/ASan+UBSan/combat_diff 209/209/AI/full-loop
 strict/ledger/live_shots(4 notes,7 controls)/fixture/bld_tools green. Docs combat-system
 §20.3e/WIP/README/PLAN/AGENTS/wiki synced.
+
+**2026-12-22 L-AI-3b2 salvage + swap subset landed (`bbcb104`, group 40):** battle.c/.h/
+main.c. `battle_salvage_gate` exact 183B:117C..124C 4-bit gate; `battle_salvage_wrecks`
+exact 0DAB:04F9: actor signed max `(s8)(+9)` strict > from 0; qualified record Yes/No;
+2 raw draws/attempt `k=(d1&3)+12*(d2&1)`; 16 marker wrap-scan/clear/count; `src=k>=12?k-8:k`;
+refusal gate `(story[src][0x75]==3||[0x76]==2||[0x1F]==0)&&maxTech<4`; grant story copy
+1..0x7C, byte0=wreck_type[src], [0x79]=record i, rec[0xC]=dst, units[dst].d55e, [0x76]/
+[0x75]=1, [0x20]/[0x1F] set if zero; no credits. `BattleLootResult` `weapons_flag` +
+`c6eb_bytes[8]`; `battle_loot_apply_swaps`/`battle_weapon_swap_15e6` 094B tail: C625!=FF ->
+15E6 per 395C marker; C625==FF interactive compare; occupied <=1 direct C61F=arg else menu
+chain/duplicate/cancel. **Corrections:** literal C6EB+0x11*slot = story[0] offsets 0x0B,
+0x1C,0x2D,0x3E,0x4F,0x60,0x71 then story[1]+0x05 (not story[slot-4]+0xB; GAME5 20 00 FF 22
+22 02 FF 4E); C6EB compare file 0x9851 not 0x9852; 15E6 multi-unit does not write C61F;
+save body game-state runtime segment 0x2A0F (selector 0x2892+0x17D), not 0x3092. HARNESS:
+callbacks/text/menu, 16-word no-marker guard, story_hi[4][0x7D] slots 8..11. OPEN:
+C743/C744/C799/C79A/C79D meanings, C6EB flag semantics, bit7 window meaning/writer,
+story 8..11 identity, menu geometry, C625/C620 aliases. `selftest_battle_salvage` v45 group
+40 (40 OK data/no-data; 39 prior groups/26 BLD pins unchanged). Gates clean make+CMake
+0 warnings/40 OK/ASan+UBSan/combat_diff 209/209/AI/full-loop strict/ledger/live_shots(4
+notes,7 controls)/fixture/bld_tools green. Docs combat-system §20.3f/WIP/README/PLAN/
+AGENTS/wiki synced.
