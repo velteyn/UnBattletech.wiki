@@ -23,3 +23,5 @@ Open: what populates the composer table (combat suspected — E4 staging); objec
 **Block-grid derivation audit (2026-12-19):** `104E/0BFB` cells depend on RNG-filled 256 B dither table `1DE9:9FB..AFA` (`0800:50C8`, one draw/byte) → byte-exact fresh MAP1 frame requires capture-first W3a fixture (dither+cursor+party/adapter+A400/AC00 or full 64K 1DE9; B0B 768 B geometry OPEN).
 
 **2026-12-22 new-game startup note:** normal new-game seed is image `04 03 02`, not `25 13 90` (that is attract/DEMOFILE seed at `0800:522C`); `48B7(0x0F)` O15.ANM consumes one raw draw; new game starts MAP1 exterior cursor `0xC45/0xC019`.
+
+**2026-12-22 slice 1A landed (`2bb1041`, group 41):** default no-arg SDL startup runs exact MAP1 new game: seed `04 03 02` → 50C8 dither 256 → 4DC7 8 → 2DA8(4,1) 8 → 48B7(0x0F) 1 = **273 draws** end `AA 81 50`; cursor `C45/C019` (tile 34,12); live font installed in normal SDL path. O15.ANM presentation/map viewport remain OPEN; platform policy skips adapter/drive prompts.

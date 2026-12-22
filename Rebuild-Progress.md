@@ -251,3 +251,5 @@ Completed June 2026:
 - **Game-state segment question (CRITICAL)**: live state (credits/state/story/units) was observed at `ES:0x2A0F` while `DS:0x1DE9` reads zero. See [Open Questions](Open-Questions) — this blocks state-driven playtesting until resolved.
 - **"Freeze" is usually a BIOS key wait**: when the emulated game looks stuck it is normally spinning in the BIOS `int 16h` wait wrapper at `19FC:B57` inside a building/dialog (cycles still advancing), not an `w014A=2` main-loop stall. Deliver a key via the BIOS buffer to resume.
 - **Keyboard injection address**: the BIOS head/tail live at `0x0040:0x001A`/`0x001C` = decimal **1050**/**1052** (an off-by-one reads a garbage pointer).
+
+**2026-12-22 C slice 1A (`2bb1041`, group 41):** exact new-game startup on MAP1 in `btech-c` (`loop_new_game_state`/`loop_new_game`, `LoopWorldRuntime` dither/block_grid/stock rows, 273-draw cold boot end `AA 81 50`, cursor `C45/C019`), default SDL startup + live font load; 41 OK data+no-data, gates green. Next: slice 1B Training written quiz + TRAINING opening user play; boot title/ANIM/music + first-time/load prompt + original save load slice queued.

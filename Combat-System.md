@@ -497,3 +497,13 @@ Roll 2D6 ≥ TN to hit. Damage grouped for cluster weapons. Hit location via loo
 > Chameleon (default Locust)→`F5 01` (1 raw RNG+48B7; `0629` mission engine stub currently
 > takes C fail branch); No→`"Well, you'll never graduate..."` talk/exit. Current C app gaps:
 > no font load in main SDL path (text invisible), quiz absent, new-game staging not wired.
+
+> **2026-12-22 slice 1A exact new-game startup landed (`2bb1041`, group 41):** `loop_new_game_state`
+> / `loop_new_game` / `loop_new_game_bld` / `loop_world_runtime`; default no-arg SDL startup starts
+> exact MAP1 new game and loads live font `testdata/font_live.bin`. Verified RNG chain: seed `04 03
+> 02`, 50C8 dither 256 draws (FNV `c4701a84`), 4DC7 8 (state `2A D1 C0`), 2DA8 8 (state `54 C0 A8`),
+> 48B7(0F) 1 (`AA 81 50`) = 273 draws. Cursor `C45/C019` (tile 34,12); 2DA8 tail [0150]=55, D346=0,
+> block ramp 1DE9:664 `90..CF`, stock Price `{C20,C45,C0F}`/PC `{C02C,C014,C06D}`/Trend `{63,51,35}`;
+> 051B record0 arms 400C/403E/4072=cursor. HARNESS/OPEN: O15.ANM presentation, adapter/drive/title/
+> first-time/load prompts skipped (platform policy), stock-row persistence into staged BLD, one-unit
+> world, map viewport (phase_render heartbeat). Group 41 (41 OK data/no-data; 26 BLD pins intact).
