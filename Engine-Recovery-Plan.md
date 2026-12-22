@@ -359,3 +359,14 @@ stable unknown IDs (`U-START/SAVE/R/B/C/E/A-*`) with required closure artifact p
 current baseline 42 OK groups / 209 combat corpus / full-loop strict / ledger exact, world
 map visual renderer + live save load still OPEN. Plan rule: no milestone on code alone —
 only evidence artifacts + real SDL user play; unknown closed / HARNESS / out-of-scope.
+
+**2026-12-22 audio policy decided (user-directed, docs audio patch):** sound is a small part
+of the game and will be reproduced in **rudimentary SDL2 square-wave form** from original
+data — `WWOODBT.SIF` title stream (`204B:0298` PC tick path) and the already-decoded
+`DS:0x5008` cue table (`0800:19BF`/`1000:7C52`, cue 1..18; 3-byte tones + `0x3E9..0x3EC`
+commands) + `E4` hooks. SDL2 audio queue/device callback with a tiny `{freq=1193182/divisor,
+duration_ms}` event player; `--mute`/no-device/headless falls back to silent; exact
+PC-speaker PIT/IRQ/Tandy/SN76489 timing is HARNESS/out-of-scope. Selftests verify SIF/cue
+parsing and event order without an audio device; real play checks audible title music/cues.
+See `complete-rebuild-plan.md` "Decided audio policy" + M6.2, `main-loop.md` boot note,
+`combat-system.md` §28.1.
