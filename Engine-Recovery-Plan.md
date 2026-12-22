@@ -347,7 +347,7 @@ sequence; `ANIMATE.ICN` = map-tile animation source; O15 not an orphan; prompt p
 Docs main-loop/combat-system/story/anm-format/file-formats/memory-map/WIP/README/PLAN synced.
 
 **2026-12-22 master completion plan + unknown register (docs `3da5600`):**
-[`docs/complete-rebuild-plan.md`](https://github.com/velteyn/UnBattletech/blob/main/docs/complete-rebuild-plan.md)
+[`btech-c/PLAN.md`](https://github.com/velteyn/UnBattletech/blob/main/btech-c/PLAN.md)
 defines milestones M0–M7 with exit gates: M0 capture/bench rails + tracked unknown IDs; M1
 ANM/title presentation (`INFOCOM`→`BTTITLE`/dither→`WWOODBT` music wait→first-time/load prompt→
 load menu/O15) + live original save load/save; M2 block grids/`phase_render` map + sprites/
@@ -368,5 +368,7 @@ commands) + `E4` hooks. SDL2 audio queue/device callback with a tiny `{freq=1193
 duration_ms}` event player; `--mute`/no-device/headless falls back to silent; exact
 PC-speaker PIT/IRQ/Tandy/SN76489 timing is HARNESS/out-of-scope. Selftests verify SIF/cue
 parsing and event order without an audio device; real play checks audible title music/cues.
-See `complete-rebuild-plan.md` "Decided audio policy" + M6.2, `main-loop.md` boot note,
+See `btech-c/PLAN.md` "Decided audio policy" + M6.2, `main-loop.md` boot note,
 `combat-system.md` §28.1.
+
+**2026-12-22 plan-file consolidation:** the temporary `docs/complete-rebuild-plan.md` was merged into the existing canonical C plan `btech-c/PLAN.md` (Part I master completion plan M0–M7 + unknown register + audio policy; Part II historical ring/slice record), eliminating duplicate plan docs. `docs/complete-rebuild-plan.md` no longer exists; the Godot `docs/rebuild/roadmap.md` remains frozen historical, `docs/WIP.md` owns live open status.
