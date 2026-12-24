@@ -261,4 +261,6 @@ into staged BLD; default pristine + `--quiz-cracked`; real Xvfb/SDL user-play ve
 mech menu, Wasp, mission fail text, back). SDL loop paced ~70 Hz retrace (`plat_wait_retrace`).
 42 OK data/no-data; all gates green. Next: startup title/INFOCOM/BTTITLE/WWOODBT music/
 first-time+load prompt/O15 presentation + live original-save load wiring; world render W2/W3;
-`0FDC:0629` mission engine.
+`0FDC:0629` mission engine (later landed M4.1 `e03ac64`, 52 OK).
+
+**2026-12-24 M4.1 mission engine (`e03ac64`, group 52):** `mission.c/.h` exact `0FDC:0629` args 0..9 + `0D49`/`134B`/`19F3`/`19DD`/grading/epilogue + `TRAINING.BLD` routing after F5 01; `BldLink.mission` yield/resume; loop `loop_mission_*` host wiring; 52 OK data/no-data, 26 BLD pins/51 prior groups unchanged; real SDL arg0 mission to pass `MISSION DONE arg=0 ticks=201 pass=1`; residual host callbacks/HARNESS documented.
