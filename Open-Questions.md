@@ -305,7 +305,7 @@ save in THEATER.BLD, not a ComStar stock seeder (see `docs/economy.md`).
 **How stock holdings change (live + machine-decoded 2026-12-15, canonical in `docs/economy.md`):**
 ComStar buy/sell itself is flat **1 cr/unit** for all three stocks (no moving quote; overbuy/oversell
 clamp with mirrored messages; broke-buy and wrong-stock-sell gates). The economy tick changes
-holdings on `D323` wrap only while `bD310==0` (pre-entry boot/title/load windows) and `wealth >=
+holdings on `D323` wrap only while `bD310==0` (pre-invasion; `D310`=`D30C[4]` invasion flag set by `0FDC:0629` mission grading — old "world-map-active/writer 0FDC:1075" corrected M3.1 `5ff15cd`; boot/title/load windows before invasion) and `wealth >=
 threshold` (`D340:D33F`; 50 new game, 3000 in GAME5): per stock `i=0..2`, `cx = RNG & mask[i]`
 with masks at `[0x3858:0x2A2] = {255,7,1}`; `cx != 0 → holdings[i] = holdings[i]*100 / divisor[i]`
 (divisors at `[0x3858:0x2A8] = {96,90,48}`); `cx == 0 → holdings[i] = holdings[i]*divisor[i] / 110`;
@@ -340,7 +340,7 @@ MAP1's slots 1/2 reproduce the live **Citadel `(34,10)`** / **ComStar `(51,10)`*
 While Jason is a **cadet**, the account ticks **+15 cr** iff **wealth (credits + 3 stock holdings)
 < 50** (`fn0800_29F5` threshold from `D33F/D340`; `ADD [0xD370],15`), every time the free-running
 `D323` countdown hits 0 (256 main-loop passes ≈ 5 min). The "finite" behavior is the wealth cap,
-not a day count. `D310≠0` (arena latch) suppresses it; the same block grows stocks
+not a day count. `D310≠0` (invasion flag `D30C[4]`; old "arena latch" label corrected M3.1 `5ff15cd`) suppresses it; the same block grows stocks
 (`holdings×100÷divisor`, BakPhar clamp). Full rule + live confirmation in `docs/economy.md` and
 `docs/story/story-system.md` §17.11.
 
