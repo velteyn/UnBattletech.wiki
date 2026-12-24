@@ -264,3 +264,5 @@ first-time+load prompt/O15 presentation + live original-save load wiring; world 
 `0FDC:0629` mission engine (later landed M4.1 `e03ac64`, 52 OK).
 
 **2026-12-24 M4.1 mission engine (`e03ac64`, group 52):** `mission.c/.h` exact `0FDC:0629` args 0..9 + `0D49`/`134B`/`19F3`/`19DD`/grading/epilogue + `TRAINING.BLD` routing after F5 01; `BldLink.mission` yield/resume; loop `loop_mission_*` host wiring; 52 OK data/no-data, 26 BLD pins/51 prior groups unchanged; real SDL arg0 mission to pass `MISSION DONE arg=0 ticks=201 pass=1`; residual host callbacks/HARNESS documented.
+
+**2026-12-24 M4.2a BLD helpers (`2a8b323`, 53 OK):** `137F`/`1441` `[54EC]` writes + ledger corrected **0/5/10/7** (value3 7 draws, file 0xE3C2); `152F` save/restore + STINGER `2965:3EA`; `1762` ammo-purchase screen; `1467:0002` modes; `17B9` contract + 0B5E initial wrap; `0CDE` geometry; `183B:000A` conditional rules/host callback; `text_menu_set_top` +2; `4CAC(1)` body + `135D:0004` tail. Group 53 `selftest_bld_helpers`; 52 prior groups/26 BLD pins unchanged; fresh pins unchanged; real SDL regression clean; residual HARNESS/OPEN documented.
