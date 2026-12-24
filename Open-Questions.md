@@ -33,7 +33,11 @@ game folder (`GAME1`–`GAME6`): loading slot 5 puts you on the **map with your 
 to the code: `b0057` (prop `0x1F`, d6 ∈ {2,5}) `++` capped at 2 (story/citadel progression);
 `b0058` (prop `0x1F`, d6 ∈ {1,6}) one-shot latch `0→0xFF`; `b0056` (prop `0x20`) `++` cap 2, `b0055`
 `++` cap 3 — on cap `b0000=0` and `wE484=1`. Property IDs `0x1C–0x23` are nibble-packed skill/
-inventory flags (offsets `0x24`/`0x25`). Repo: `docs/story/story-system.md` §17.5.
+inventory flags (offsets `0x24`/`0x25`). **M4.4a `59275a0` corrections:** the handler is a
+budget-spending loop (2D6: budget 1, or `((roll-8)>>1)+1` when ≥8); prop `0x1F` sub 3 clears record
+`+0x1F` and sets `E484=1` (not `0xC79B`), sub 4 calls `163E(+0x55,1)`; prop `0x20` r1>3 calls
+`163E(+0x53,2)`, else r2≤3→`b0056` cap2/E484 and r2>3→`b0055` cap3/E484; `163E` starts `RNG&3`
+without span modulo. Repo: `docs/story/story-system.md` §17.5/M4.4a.
 
 ## 3. Tile attributes / terrain collision — SOLVED (2026-09-28, roadmap B6)
 
