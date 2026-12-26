@@ -367,7 +367,7 @@ PC-speaker sound cues, not display; sprite-id + every-4th-pass timing).
 Residuals closed later 2026-10-13 (REA + Ghidra 12.1.4): cue workers `27C5:02A3/02EB/0345/03A8/040B`
 (count×(inner+delay); `0x3EB` vs `0x3EC` = leaf `0747` vs `07DA`); stream reader `1732`
 (far-ptr table `DS:[0x1F6+id*4]`, ops `FD/FE/FF`, re-armed per pass); `0B5E` = 0-based u16 menu
-(Enter/Space confirm, ESC ignored — restore branch unreachable); 11-bar pairing + heat args; `2DA8` = unit refresh/setup (C state subset `cb0b264`; graphics/host tables OPEN)
+(Enter/Space confirm, ESC ignored — restore branch unreachable); 11-bar pairing + heat args; `2DA8` = unit refresh/setup (C state subset `cb0b264`; full graphics/host tables closed M4.4b1 `743530c`)
 (not cell-draw); `207F:104E` = tile-attr lookup. **OPEN micros** (need live combat trace):
 per-mech stream bytes, `0xFF`-op intent, leaf PIT details, actuator outcome enum.
 **Boot wall**: space-mash auto-Continue parks in the blank state — prefer the Load-Game route
